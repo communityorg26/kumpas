@@ -285,6 +285,12 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .pk.p0{color:var(--red);border-color:var(--red)}.pk.p1{color:var(--sky);border-color:var(--sky);top:44px}
 .mt.selB{background:var(--sky);color:#fff;border-color:var(--sky)}
 .mt.sel.selB{background:linear-gradient(90deg,var(--sun) 50%,var(--sky) 50%)}
+.plBar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:4px 0 14px}
+.plBar>b{font:800 17px var(--disp)}.plOpts{display:flex;gap:8px;flex-wrap:wrap}
+.plOpt{display:grid;gap:0;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 14px;min-height:0}
+.plOpt b{font-size:15px;font-weight:800}.plOpt span{font-size:12px;color:var(--soft);font-weight:600}
+.plOpt.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card));box-shadow:0 3px 0 var(--blue)}
+.plBar .tmLine{margin:0}.plStep{font-size:17px;margin:0 0 10px}
 .settings{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
 .settings label{color:var(--soft);font-weight:600;font-size:15px}
 .settings b{display:block;font:800 20px/1.1 var(--disp);color:var(--ink);margin-bottom:2px}
@@ -1425,6 +1431,8 @@ function renderModes(){
   $('#vModes').innerHTML=`<div class="wrap">
   <button class="btn alt" data-act="home">← All sets</button>
   <div class="mHead"><span class="chip" style="--c:${COLORS[s.subject]||'var(--sky)'}">${esc(s.subject||'General')}</span><h1>${esc(s.title)}</h1><p>${(()=>{const f=FMT_OF(s.game),w=f==='word'?'word':f==='tf'?'statement':f==='pair'?'pair':'question';return n+' '+w+(n===1?'':'s')+'. Choose a game: every game uses these same '+w+'s.'})()}</p></div>
+  <div class="plBar"><b>1. Who is playing?</b><div class="plOpts">${[[1,'1 player','or the whole class'],[3,'Teams','take turns'],[2,'2 players','Red vs Blue'+(isPro()?'':' · Pro')]].map(([v,t,d])=>`<button class="plOpt${S.players===v?' on':''}" data-act="pl-pick" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>${S.players===3?`<span class="tmLine">${teamCfg().names.map((n,k)=>`<i style="--tc:${TEAM_COLS[k]}">${esc(n)}</i>`).join('')}<button type="button" class="link" data-act="teams">Edit teams</button></span>`:''}</div>
+  <h2 class="plStep">2. Pick a game</h2>
   ${(()=>{const pm=s.game&&MODES.find(m=>m.k===s.game);if(!pm||!modeFits(pm,s)||(isGuest()&&!s.classSet&&!GUEST_MODES.includes(pm.k)))return'';
     return`<button class="pickBanner" style="--mc:${MODE_COL[pm.k]}" data-act="mode" data-k="${pm.k}"><i>${PICT[pm.k]}</i><span><small>Made for this set</small><b>${pm.name}</b><em>${esc(pm.desc)}</em></span><strong>Play<svg viewBox="0 0 16 16" width="16" height="16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></strong></button><h2 class="otherG">Other games for this set</h2>`})()}
   <div class="modes">${MODES.filter(m=>m.k!==s.game&&modeFits(m,s)&&(!isGuest()||s.classSet||GUEST_MODES.includes(m.k))).map(m=>{const gl=isGuest()&&!s.classSet&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}${m.k==='catch'?' dk':''}" style="--mc:${MODE_COL[m.k]}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
@@ -1437,13 +1445,11 @@ function renderModes(){
     <div><h3>Two players</h3><p>Red stands on the left side of the camera, Blue on the right. Each gets their own ring and score.</p></div>
   </div>
   <div class="settings">
-    <label for="plSel"><b>Players</b>Who is playing<select id="plSel"><option value="1" ${S.players===1?'selected':''}>1 player (or the whole class)</option><option value="3" ${S.players===3?'selected':''}>Teams: take turns</option><option value="2" ${S.players===2?'selected':''}>2 players: Red vs Blue${isPro()?'':' (Pro)'}</option></select>${S.players===3?`<span class="tmLine">${teamCfg().names.map((n,k)=>`<i style="--tc:${TEAM_COLS[k]}">${esc(n)}</i>`).join('')}<button type="button" class="link" data-act="teams">Edit teams</button></span>`:''}</label>
     <label for="cvSel"><b>Camera preview</b>What shows in the corner<select id="cvSel">${[['hidden','Hidden (recommended)'],['outline','Hand outline only (no face)'],['video','Camera video']].map(([v,t])=>`<option value="${v}" ${S.camView===v?'selected':''}>${t}</option>`).join('')}</select></label>
     ${TTS.ok&&MODES.some(m=>m.k==='spell'&&modeFits(m,s))?`<label for="vcSel"><b>Read-aloud voice</b>Used by Hear the word in Spell It<span class="vcRow"><select id="vcSel">${voiceOpts()}</select><button class="mini" type="button" id="vcTest">Test</button></span><select id="vrSel" aria-label="Speaking speed">${[[0.75,'Slow'],[0.9,'Normal'],[1.05,'Fast']].map(([v,t])=>`<option value="${v}" ${(+store.get('kumpas.vrate',0.9))===v?'selected':''}>${t} speed</option>`).join('')}</select></label>`:''}
     <label for="holdSel"><b>Choose by holding still</b>Also pick an answer by keeping the ring on it<select id="holdSel">${[[0,'Off: close your hand to choose'],[1200,'On: hold 1.2 s'],[1700,'On: hold 1.7 s (young kids)']].map(([v,t])=>`<option value="${v}" ${v==hold?'selected':''}>${t}</option>`).join('')}</select></label>
   </div></div>`;
   if($('#vcSel')){$('#vcSel').onchange=e=>{store.set('kumpas.voice',e.target.value);speak('Necessary. N, E, C, E, S, S, A, R, Y.')};$('#vrSel').onchange=e=>{store.set('kumpas.vrate',+e.target.value);speak('Necessary.')};$('#vcTest').onclick=()=>speak('Hello! Spell the word: necessary.',/filipino/i.test(s.subject||''))}
-  $('#plSel').onchange=e=>{const v=+e.target.value;if(v===3){setPlayers(3);renderModes();return teamModal()}if(v===2&&!isPro()){e.target.value='1';setPlayers(1);return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(v)};
   $('#cvSel').onchange=e=>{S.camView=e.target.value;store.set('kumpas.camview2',S.camView);camView()};
   $('#holdSel').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold2',hold)};
 }
@@ -3419,6 +3425,7 @@ document.addEventListener('click',e=>{
   else if(a==='cls-del'){const c=curClass();if(!c)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete “'+c.name+'” for good';return}
     U.db.collection('classes').doc(c.code).delete().then(()=>{U.classes=U.classes.filter(x=>x.code!==c.code);show('vHome');renderHome();toast('Class deleted')}).catch(()=>toast('Could not delete the class.'))}
   else if(a==='cls-leave'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to leave';b.classList.add('warn');return}leaveClass(id)}
+  else if(a==='pl-pick'){const v=+b.dataset.v;if(v===2&&!isPro())return upgradeModal('2-player Red vs Blue is a Pro feature.');setPlayers(v);renderModes();if(v===3)teamModal()}
   else if(a==='mode'){if(isGuest()&&!(S.set&&S.set.classSet)&&!GUEST_MODES.includes(b.dataset.k))return loginGate('Log in free to play '+MODES.find(m=>m.k===b.dataset.k).name+'.');startMode(b.dataset.k)}
   else if(a==='again'){if(isGuest()&&!(S.set&&S.set.classSet)&&!GUEST_MODES.includes(S.mode))return loginGate('Log in free to keep playing.');startMode(S.mode)}
   else if(a==='modes'){if(S.set){show('vModes');renderModes()}}
