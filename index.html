@@ -461,6 +461,9 @@ html.acctLoading #classBand,html.acctLoading #setGrid,html.acctLoading #tabs,htm
 .wsClues li.done{background:color-mix(in srgb,var(--h) 35%,var(--card));border-color:var(--h)}.wsClues li.done b{color:var(--ink);letter-spacing:0}
 .wsClues li.done::before{content:"✓";background:var(--h)}
 @media(max-width:760px){.wsArea{grid-template-columns:1fr}.wsGrid{max-width:94vw}}
+.playing #vPlay,.playing #vPlay *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qnav{display:flex;gap:8px;margin-left:auto}.qnav[hidden]{display:none}.qnav .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px}.qnav .btn:disabled{opacity:.4}
+@media(max-width:600px){.qnav .btn{padding:8px 10px;font-size:14px}}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -670,8 +673,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <div class="acctLoader" role="status"><span class="spin"></span>Loading your account…</div>
     <div id="classBand"></div>
     <div class="grid" id="setGrid"></div>
-    <p class="libFoot" id="libFoot">Your sets are saved to your account. <button class="link" data-act="export">Export my sets</button> to keep a backup file, or <button class="link" data-act="import">import sets</button> from a file.</p>
-    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <p class="libFoot" id="libFoot">Your sets are saved to your account. <button class="link" data-act="export">Export my sets</button> to keep a backup file.</p>
   </div>
 </section>
 
@@ -682,6 +684,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <button class="btn alt" data-act="modes">Quit</button>
     <button class="btn alt fsExit" data-act="full">Exit full screen</button>
     <div class="pinfo"><b id="pTitle"></b><span id="pProg"></span></div>
+    <div class="qnav" id="qNav" hidden><button class="btn alt" id="qPrev" data-act="qprev" title="Go back to a question you skipped"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Previous</button><button class="btn alt" id="qNext" data-act="qnext" title="Skip this one for now">Next<svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="pscore" id="pScore"></div>
   </div>
   <div id="stage"></div>
@@ -978,8 +981,33 @@ const S={set:null,mode:null,scores:[0,0],filter:'all',level:'all',q:'',page:'hom
 let tos=[],ivs=[],raf=0;
 const later=(f,ms)=>{const t=setTimeout(f,ms);tos.push(t);return t};
 const every=(f,ms)=>{const t=setInterval(f,ms);ivs.push(t);return t};
+/* no copying questions out of a game (to paste into an AI) */
+['copy','cut','contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(document.body.classList.contains('playing')&&!e.target.closest('input,textarea')){e.preventDefault();if(ev==='copy'||ev==='cut')toast('Copying is turned off during games.')}}));
+/* Previous / Next: skip a question and come back to it later */
+function qNav(len,get,set,render,label){
+  const skipped=new Set(),seen=new Set();let cur=-1;
+  const left=()=>{const n=len();for(let k=0;k<n;k++)if(k!==cur&&(!seen.has(k)||skipped.has(k)))return true;return false};
+  const nav={
+    pick(i){const n=len();while(i<n&&seen.has(i)&&!skipped.has(i))i++;
+      if(i>=n){const s=[...skipped].sort((a,b)=>a-b)[0];if(s===undefined){cur=-1;S.qnav=null;qnavUI();return -1}if(s!==cur)toast('Now the '+label+' you skipped.');i=s}
+      skipped.delete(i);seen.add(i);cur=i;S.qFinish=null;S.qnav=ctl;setTimeout(qnavUI,0);return i},
+  };
+  const ctl={
+    canPrev:()=>[...skipped].some(k=>k<cur),
+    pos:()=>cur,total:len,label,
+    next(){if(S.qFinish){const f=S.qFinish;cleanup();f();return}
+      if(get()!==cur){cleanup();render();return}
+      if(!left())return toast('This is the last one left.');
+      skipped.add(cur);cleanup();set(cur+1);render()},
+    prev(){const p=[...skipped].filter(k=>k<cur).sort((a,b)=>b-a)[0];if(p===undefined)return toast('No skipped '+label+' before this one.');
+      if(get()===cur)skipped.add(cur);cleanup();set(p);render()}
+  };
+  return nav;
+}
+function qnavUI(){const q=$('#qNav');if(!q)return;const c=S.qnav&&$('#vPlay').classList.contains('show')?S.qnav:null;q.hidden=!c;if(!c)return;
+  $('#qPrev').disabled=!c.canPrev();}
 function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null}
-function show(id){cleanup();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
+function show(id){cleanup();S.qnav=null;setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
 document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
 let toastT=0;
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
@@ -1176,7 +1204,7 @@ const answerOf=it=>it.c[it.a];
 function optsOf(it){return shuffle(it.c.map((t,k)=>({t,ok:k===it.a})))}
 function promptHTML(){return S.set.prompt?`<p class="prompt">${esc(S.set.prompt)}</p>`:''}
 function endGame(correct,total){
-  cleanup();
+  cleanup();S.qnav=null;qnavUI();
   let head,sub,st=0;
   if(two()){const[a,b]=S.scores;head=a===b?'It’s a tie!':(a>b?'Red':'Blue')+' wins!';sub=`Red ${a} points · Blue ${b} points`}
   else{const r=total?correct/total:0;st=r>=1?3:r>=.7?2:r>=.4?1:0;head=S.scores[0]+' points';sub=correct+' of '+total+' correct'}
@@ -1197,6 +1225,7 @@ function startMode(k){
 
 /* ---------- Answer board (Quiz, True or False, Wheel) ---------- */
 function board(host,{head,opts,cls,timed,explain,onDone}){
+  const finish=(v,ms)=>{let fired=false;const f=()=>{if(fired)return;fired=true;if(S.qFinish===f)S.qFinish=null;onDone(v)};S.qFinish=f;later(f,ms)};
   const T=20000,t0=performance.now(),picks=[null,null],pt=[0,0];let done=false,iv=0;
   host.innerHTML=`<div class="qwrap">${timed?'<div class="timer"><i></i></div>':''}${promptHTML()}${head}</div>
   <div class="tiles">${opts.map((o,k)=>`<button class="tile ${cls?cls[k]:'t'+k%4}${o.icon?' tfTile':''}" data-k="${k}">${o.icon?`<i class="tfIco">${o.icon==='yes'?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#11a464" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#ef4a2f" stroke-width="3.4" stroke-linecap="round"/></svg>'}</i>`:`<b>${k+1}</b>`}<span>${esc(o.t)}</span></button>`).join('')}</div><p class="fb">${two()?'Red and Blue: both choose an answer.':''}</p>`;
@@ -1209,12 +1238,12 @@ function board(host,{head,opts,cls,timed,explain,onDone}){
       const parts=[0,1].map(p=>{const k=picks[p];if(k!=null&&opts[k].ok){const n=100+Math.round(50*pt[p]);addPts(p,n);return PN[p]+' +'+n}return PN[p]+(k==null?' did not answer':' missed')});
       const any=picks.some(k=>k!=null&&opts[k].ok);
       fb.className='fb '+(any?'good':'no');fb.textContent=parts.join(' · ')+(any?'':'. '+explain);any?sfx.ok():sfx.bad();
-      later(()=>onDone(any),2300);return;
+      finish(any,2300);return;
     }
     const k=picks[0],ok=k!=null&&opts[k].ok;
     if(ok){const n=100+Math.round(50*pt[0]);addPts(0,n);fb.className='fb good';fb.textContent='Correct! +'+n;sfx.ok()}
     else{fb.className='fb no';fb.textContent=(k==null?'Time is up. ':'Not quite. ')+explain;sfx.bad()}
-    later(()=>onDone(ok),1900);
+    finish(ok,1900);
   }
   tiles.forEach((b,i)=>b.onclick=()=>{
     if(done)return;
@@ -1231,14 +1260,16 @@ function board(host,{head,opts,cls,timed,explain,onDone}){
 const GAMES={
 quiz(){
   const list=shuffle(S.set.items);let i=0,correct=0;
-  const next=()=>{if(i>=list.length)return endGame(correct,list.length);const it=list[i];setProg('Question '+(i+1)+' of '+list.length);
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
+  const next=()=>{if((i=NAV.pick(i))<0)return endGame(correct,list.length);const it=list[i];setProg('Question '+(i+1)+' of '+list.length);
     board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2>`,opts:optsOf(it),timed:true,explain:'The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}})};
   next();
 },
 tf(){
   const list=shuffle(S.set.items);let i=0,correct=0;
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
-    if(i>=list.length)return endGame(correct,list.length);
+    if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],wrong=it.c.filter((_,k)=>k!==it.a),truth=!wrong.length||Math.random()<.5,shown=truth?answerOf(it):wrong[Math.random()*wrong.length|0];
     setProg('Question '+(i+1)+' of '+list.length);
     board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2><p class="claim">Answer: <b>${esc(shown)}</b></p>`,opts:[{t:'True',ok:truth,icon:'yes'},{t:'False',ok:!truth,icon:'no'}],cls:['t3','t0'],timed:true,
@@ -1250,8 +1281,9 @@ match(){
   const all=shuffle(S.set.items),pages=[];for(let i=0;i<all.length;i+=5)pages.push(all.slice(i,i+5));
   if(pages.length>1&&pages[pages.length-1].length<2){pages[pages.length-2].push(...pages.pop())}
   let pi=0,miss=0,matched=0;
+  const NAV=qNav(()=>pages.length,()=>pi,v=>{pi=v},()=>next(),'rounds');
   const next=()=>{
-    if(pi>=pages.length)return endGame(matched,matched+miss);
+    if((pi=NAV.pick(pi))<0)return endGame(matched,matched+miss);
     const pg=pages[pi],right=shuffle(pg.map((it,i)=>({i,t:answerOf(it)})));let sel=[null,null],left=pg.length;
     setProg('Round '+(pi+1)+' of '+pages.length);
     stage().innerHTML=`<p class="hint">${S.set.prompt?esc(S.set.prompt)+' ':''}Choose a question, then its answer${Hd.on?' (or grab it with a closed hand and drop it on its answer)':''}.${two()?' Each match scores for the player who makes it.':''}</p>
@@ -1305,9 +1337,10 @@ wheel(){
 },
 pop(){
   const list=shuffle(S.set.items);let i=0,correct=0,bl=[],last=0,W=0,H=0;
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
     cancelAnimationFrame(raf);
-    if(i>=list.length)return endGame(correct,list.length);
+    if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],opts=optsOf(it);let done=false,missed=false;
     setProg('Question '+(i+1)+' of '+list.length);
     stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div><div class="sky" id="sky"></div><p class="fb">${two()?'First to pop the right balloon wins the points.':''}</p>`;
@@ -1337,9 +1370,10 @@ pop(){
 },
 catch(){
   const list=shuffle(S.set.items);let i=0,correct=0;
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
     cancelAnimationFrame(raf);
-    if(i>=list.length)return endGame(correct,list.length);
+    if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],opts=optsOf(it);let done=false,missed=false;
     setProg('Question '+(i+1)+' of '+list.length);
     stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div>
@@ -1379,8 +1413,9 @@ catch(){
 },
 mole(){
   const list=shuffle(S.set.items);let i=0,correct=0;
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
-    if(i>=list.length)return endGame(correct,list.length);
+    if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],opts=optsOf(it);let done=false,missed=false,cyc=0;
     setProg('Question '+(i+1)+' of '+list.length);
     stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div>
@@ -1408,8 +1443,9 @@ memory(){
   const all=shuffle(S.set.items),pages=[];for(let k=0;k<all.length;k+=6)pages.push(all.slice(k,k+6));
   if(pages.length>1&&pages[pages.length-1].length<2)pages[pages.length-2].push(...pages.pop());
   let pi=0,tries=0,found=0;
+  const NAV=qNav(()=>pages.length,()=>pi,v=>{pi=v},()=>next(),'rounds');
   const next=()=>{
-    if(pi>=pages.length)return endGame(found,Math.max(found,tries));
+    if((pi=NAV.pick(pi))<0)return endGame(found,Math.max(found,tries));
     const pg=pages[pi],cards=shuffle(pg.flatMap((it,n)=>[{n,t:it.q,side:'q'},{n,t:answerOf(it),side:'a'}]));let open=[],left=pg.length,busy=false;
     setProg('Board '+(pi+1)+' of '+pages.length);
     stage().innerHTML=`<p class="hint">Flip two cards to find a question and its answer.</p><div class="memGrid c${cards.length>8?4:3}">${cards.map((c,k)=>`<button class="mem" data-k="${k}"><i class="back"></i><span class="${c.side}" data-fit="11">${esc(c.t)}</span></button>`).join('')}</div><p class="fb"></p>`;
@@ -1450,8 +1486,9 @@ spell(){
   let i=0,correct=0;const freeHear=/spell/i.test((S.set.title||'')+' '+(S.set.subject||''));
   const fil=/filipino|tagalog/i.test(S.set.subject||'');
   const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=fil?'fil-PH':'en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
-    if(i>=list.length)return endGame(correct,list.length);
+    if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],word=answerOf(it),chars=[...word];let missed=false,hints=0,done=false;
     setProg('Word '+(i+1)+' of '+list.length);
     const slots=chars.map((ch,n)=>({n,ch,fixed:!LET.test(ch),tile:null}));
@@ -1506,8 +1543,9 @@ guess(){
   if(!list.length)list=shuffle(S.set.items);
   let i=0,correct=0;
   const LIVES=6,BC=['#ef4a2f','#1f8fe8','#ffc21a','#11a464','#7c3aed','#ff8fa3'];
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
-    if(i>=list.length)return endGame(correct,list.length);
+    if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],word=answerOf(it),chars=[...word],need=new Set(chars.filter(ch=>LET.test(ch)).map(norm));
     const got=new Set(),wrong=new Set();let done=false;
     setProg('Word '+(i+1)+' of '+list.length);
@@ -1546,8 +1584,9 @@ drag(){
   const all=shuffle(S.set.items),pages=[];for(let i=0;i<all.length;i+=3)pages.push(all.slice(i,i+3));
   if(pages.length>1&&pages[pages.length-1].length<2)pages[pages.length-2].push(...pages.pop());
   let pi=0,right=0,miss=0;
+  const NAV=qNav(()=>pages.length,()=>pi,v=>{pi=v},()=>next(),'rounds');
   const next=()=>{
-    if(pi>=pages.length)return endGame(right,right+miss);
+    if((pi=NAV.pick(pi))<0)return endGame(right,right+miss);
     const pg=pages[pi],ans=pg.map(answerOf),low=new Set(ans.map(a=>a.toLowerCase()));
     const decoys=shuffle(pg.flatMap(it=>it.c.filter((c,k)=>k!==it.a))).filter((c,k,a)=>!low.has(c.toLowerCase())&&a.findIndex(x=>x.toLowerCase()===c.toLowerCase())===k).slice(0,2);
     const chips=shuffle([...pg.map((it,n)=>({t:answerOf(it),n})),...decoys.map(t=>({t,n:-1}))]);
@@ -1679,7 +1718,7 @@ function renderEditor(){
     <label class="visOpt${isPro()?'':' proOnly'}"><input type="radio" name="vis" data-f="visibility" value="private" ${ed.visibility==='private'?'checked':''}><span><b>Only me${isPro()?'':' <i class="plan pro">Pro</i>'}</b>Private. Only you (and classes you add it to) can see it.</span></label>
   </div>
   <details class="panel quick"><summary>Quick add: paste many questions at once</summary>
-    <p>One question per line, correct answer first:<br><code>Question | Correct answer | Wrong answer | Wrong answer | Wrong answer</code><br>Tip: ask Claude to write your questions in this format, then paste them here.</p>
+    <p>One question per line, correct answer first:<br><code>Question | Correct answer | Wrong answer | Wrong answer | Wrong answer</code></p>
     <textarea id="edQuick" rows="6" placeholder="Largest planet in our solar system | Jupiter | Saturn | Earth | Mars"></textarea>
     <button class="btn" data-act="ed-quick" style="margin-top:10px">Add these questions</button>
   </details>
@@ -1725,7 +1764,7 @@ function quickAdd(){
   renderEditor();toast('Added '+lines.length+' question'+(lines.length===1?'':'s'));
 }
 
-/* ---------- Import / export ---------- */
+/* ---------- Export ---------- */
 function exportSets(){
   if(!custom.length)return toast('You have no sets of your own to export yet.');
   const blob=new Blob([JSON.stringify({app:'kumpas',version:1,sets:custom},null,2)],{type:'application/json'});
@@ -1733,15 +1772,6 @@ function exportSets(){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Exported '+custom.length+' set'+(custom.length===1?'':'s'));
 }
 let sT=0;$('#searchIn').addEventListener('input',e=>{clearTimeout(sT);sT=setTimeout(()=>{S.q=e.target.value.trim();renderHome()},150)});
-$('#importFile').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.sets;if(!Array.isArray(arr))throw 0;let n=0;const added=[];
-    arr.forEach(s=>{if(!s||typeof s.title!=='string'||!Array.isArray(s.items))return;
-      const items=s.items.filter(it=>it&&typeof it.q==='string'&&Array.isArray(it.c)&&it.c.length>=2).map(it=>({q:String(it.q),c:it.c.slice(0,4).map(String),a:clamp(+it.a||0,0,Math.min(3,it.c.length-1))}));
-      if(items.length&&custom.length<setLimit()){const ns={id:newId(),title:s.title,subject:String(s.subject||''),prompt:String(s.prompt||''),items,visibility:s.visibility==='private'&&isPro()?'private':'public'};custom.push(ns);added.push(ns);n++}});
-    saveCustom(added);S.filter='mine';renderHome();toast(n?'Imported '+n+' set'+(n===1?'':'s')+(custom.length>=setLimit()?' (plan limit reached)':''):custom.length>=setLimit()?'Your plan is full. Delete a set or go Pro to import more.':'No sets found in that file.')}
-  catch(err){toast('That file could not be read. Choose a file exported from Kumpas.')}
-};
 
 /* ---------- Hand control ---------- */
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -2610,6 +2640,8 @@ document.addEventListener('click',e=>{
   else if(a==='folder'){S.folder=id;renderFoldersPage()}
   else if(a==='folder-rm'){const f=U.folders.find(x=>x.id===S.folder);if(f){f.items=f.items.filter(x=>x!==id);saveFolders();renderFoldersPage()}}
   else if(a==='folder-ren'){const f=U.folders.find(x=>x.id===S.folder);if(f)openModal(`<h2>Rename folder</h2><form id="renFolder" class="nfForm"><input id="rfName" maxlength="40" value="${esc(f.name)}" aria-label="Folder name"><button class="btn" type="submit">Save</button></form>`)}
+  else if(a==='qnext'){if(S.qnav)S.qnav.next()}
+  else if(a==='qprev'){if(S.qnav)S.qnav.prev()}
   else if(a==='hist-del'){const p=U.practice;if(!p)return;p.history=histList().filter(r=>r.h!==id);savePractice();renderHistory();toast('Deleted from history')}
   else if(a==='hist-clear'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to clear everything';b.classList.add('warn');return}
     const p=U.practice;if(!p)return;p.history=[];p.recent=[];savePractice();S.hq='';renderHistory();toast('History cleared')}
@@ -2674,7 +2706,6 @@ document.addEventListener('click',e=>{
     custom=custom.filter(s=>s.id!==id);delArm=null;saveCustom([],[id]);renderHome();toast('Set deleted');
   }
   else if(a==='export'){if(isGuest())return loginGate('Log in to export your sets.');exportSets()}
-  else if(a==='import'){if(isGuest())return loginGate('Log in to import sets.');$('#importFile').click()}
   else if(a==='ed-add'){ed.items.push(blank());renderEditor();const n=ed.items.length-1;$('#q'+n).focus()}
   else if(a==='ed-del'){ed.items.splice(+b.dataset.i,1);if(!ed.items.length)ed.items.push(blank());renderEditor()}
   else if(a==='ed-quick')quickAdd();
