@@ -238,6 +238,18 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .tasks li{gap:10px}.tasks .btn{min-height:40px;padding:6px 16px}.tdone{opacity:.7}
 .plan.late{background:var(--red);color:#fff}
 .stRow{align-items:center}.stRow .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pband{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:14px 24px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px 20px;margin:-6px 0 22px}
+.pband.empty1{display:block;background:color-mix(in srgb,var(--sun) 16%,var(--card));border-color:color-mix(in srgb,var(--sun) 50%,var(--line))}
+.pband h2{font-size:24px}.pband p{margin:4px 0 0;color:var(--soft)}
+.pStreak{display:flex;gap:10px;align-items:center}.pStreak svg{width:48px;height:48px;flex:none}
+.pStreak b{display:block;font:800 24px/1.05 var(--disp)}.pStreak span{color:var(--soft);font-size:14px;font-weight:600}
+.pWeek{display:flex;gap:6px}.pWeek span{display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--soft)}
+.pWeek i{width:22px;height:22px;border-radius:50%;background:var(--line)}.pWeek .on i{background:#ff7a1a}.pWeek .today{color:var(--ink)}.pWeek .today i{outline:2px solid var(--ink);outline-offset:2px}
+.pStats{display:flex;gap:20px}.pStats b{display:block;font:800 26px/1 var(--disp)}.pStats span{color:var(--soft);font-size:13px;font-weight:700}
+.pActs{display:grid;gap:8px;justify-items:end}.pRecent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.streakMsg{color:#d85f00!important;font:800 22px/1.2 var(--disp)!important}
+@media(max-width:900px){.pband{grid-template-columns:1fr 1fr}.pActs{grid-column:1/-1;justify-items:start}.pRecent{justify-content:flex-start}}
+@media(max-width:560px){.pband{grid-template-columns:1fr}}
 .searchRow{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 8px 4px 14px;margin:-8px 0 14px}
 .searchRow[hidden]{display:none}
 .searchRow:focus-within{border-color:var(--blue)}
@@ -667,7 +679,7 @@ function renderHome(){
   const list=(S.filter==='community'?(U.community||[]).map(x=>({...x,id:'p|'+x.id,builtin:true,community:true})):allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)))).filter(lvOk).filter(qOk);
   $('#libFoot').hidden=g||!canCreate();
   $('#tabs').hidden=g;
-  $('#classBand').innerHTML=(isTeacher()?'':joinBoxHTML())+classBandHTML();
+  $('#classBand').innerHTML=practiceBandHTML()+(isTeacher()?'':joinBoxHTML())+classBandHTML();
   const mt=document.querySelector('#tabs [data-f=mine]');mt.hidden=!U.user||!canCreate();
   if(mt.hidden&&S.filter==='mine'){S.filter='all';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f==='all'))}
   if(g&&S.filter==='mine'){document.querySelector('#tabs [data-f=mine]').textContent='My sets';$('#setGrid').innerHTML=`<button class="makeNew" data-act="acct"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></i><b>Log in to see your sets</b><span>Your own sets live in your free account.</span></button>`;return}
@@ -739,6 +751,8 @@ function endGame(correct,total){
   <h2>${head}</h2><p>${sub}</p>
   <div class="row" style="justify-content:center;margin-top:8px"><button class="big" data-act="again">Play again</button><button class="big alt" data-act="modes">Another game</button><button class="big alt" data-act="home">All sets</button></div></div>`;
   setProg('Finished');sfx.win();recordResult(correct,total);
+  const pr=recordPractice(correct,total);
+  if(pr&&pr.isNewDay){stage().querySelector('.end p').insertAdjacentHTML('afterend',`<p class="streakMsg">${pr.streak>1?pr.streak+'-day streak! Keep it going tomorrow.':'Day 1 of your practice streak!'}</p>`)}
 }
 function startMode(k){
   if(two()&&!isPro())setPlayers(1);
@@ -1125,6 +1139,7 @@ async function onUser(u){
     d=(await ref.get()).data();
   }
   U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;U.admin=d.admin===true||isOwnerAcct();store.set('kumpas.signedIn',true);
+  loadPractice().then(()=>{if($('#vHome').classList.contains('show'))renderHome()});
   U.proReq=null;U.db.collection('proRequests').doc(u.uid).get().then(r=>{U.proReq=r.exists?r.data():null}).catch(()=>{});
   custom=[];
   U.community=[];U.communityLoaded=false;
@@ -1634,6 +1649,58 @@ async function loadSessions(){
 const joinBoxHTML=()=>`<div class="codeJoin"><div><h2>Got a game code?</h2><p>Type the code from your teacher’s screen to play. No account needed.</p></div>
   <form id="homeCode" class="joinForm"><input id="homeCodeIn" inputmode="numeric" maxlength="7" placeholder="123 456" aria-label="Game code" autocomplete="off"><button class="btn" type="submit">Join</button></form></div>`;
 
+/* ---------- Practice: streaks, stats and Review my mistakes ---------- */
+const dayKey=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const canPractice=()=>!!U.user&&!U.user.isAnonymous&&!!U.db;
+async function loadPractice(){
+  U.practice=null;if(!canPractice())return;
+  try{const d=await U.db.collection('practice').doc(U.user.uid).get();U.practice=d.exists?d.data():null}catch(e){console.error(e)}
+}
+function liveStreak(p){
+  if(!p||!p.lastDay)return 0;
+  const y=new Date();y.setDate(y.getDate()-1);
+  return p.lastDay===dayKey()||p.lastDay===dayKey(y)?(p.streak||0):0;
+}
+function recordPractice(correct,total){
+  if(!canPractice()||two()||!S.set||!total)return null;
+  const p=JSON.parse(JSON.stringify(U.practice||{streak:0,best:0,lastDay:'',days:[],answered:0,right:0,games:0,recent:[],missed:[]}));
+  const today=dayKey(),y=new Date();y.setDate(y.getDate()-1);
+  if(p.lastDay!==today){p.streak=p.lastDay===dayKey(y)?(p.streak||0)+1:1;p.lastDay=today;p.days=(p.days||[]).concat(today).slice(-60)}
+  p.best=Math.max(p.best||0,p.streak);
+  p.answered=(p.answered||0)+total;p.right=(p.right||0)+correct;p.games=(p.games||0)+1;
+  const key=S.set.srcId||S.set.id;
+  if(!S.set.review){p.recent=[{id:key,title:S.set.title,mode:S.mode,correct,total,day:today}].concat((p.recent||[]).filter(r=>r.id!==key)).slice(0,12)}
+  /* missed questions: add the ones answered wrong, remove the ones now answered right */
+  let missed=(p.missed||[]).slice();
+  (S.answers||[]).forEach((v,i)=>{const it=S.set.items[i];if(!it||v===null)return;const same=m=>m.q===it.q&&m.c[m.a]===it.c[it.a];
+    if(v===1)missed=missed.filter(m=>!same(m));else if(!missed.some(same))missed.unshift({q:it.q,c:it.c.slice(0,4),a:it.a,from:S.set.title})});
+  p.missed=missed.slice(0,60);
+  const isNewDay=!U.practice||U.practice.lastDay!==today;
+  U.practice=p;
+  U.db.collection('practice').doc(U.user.uid).set({...p,updatedAt:now()}).catch(e=>console.error(e));
+  return{streak:p.streak,isNewDay};
+}
+function practiceBandHTML(){
+  if(!canPractice())return'';
+  const p=U.practice;
+  if(!p||!p.games)return`<div class="pband empty1"><div><h2>Start a practice streak</h2><p>Play any set today. Come back tomorrow to keep your streak going.</p></div></div>`;
+  const st=liveStreak(p),acc=p.answered?Math.round(p.right/p.answered*100):0,nm=(p.missed||[]).length;
+  const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const k=dayKey(d);return{k,on:(p.days||[]).includes(k),lab:d.toLocaleDateString([], {weekday:'narrow'})}});
+  return`<div class="pband">
+    <div class="pStreak"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c3 9 13 13 13 25a13 13 0 0 1-26 0c0-6 3-10 6-13 0 5 2 8 5 9-1-8 0-15 2-21z" fill="${st?'#ff7a1a':'#c8cde8'}"/><path d="M24 26c3 3 6 5 6 10a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3z" fill="${st?'#ffc21a':'#e4e7f5'}"/></svg>
+      <div><b>${st}-day streak</b><span>${st&&p.lastDay!==dayKey()?'Play today to keep it':'Best: '+(p.best||st)+((p.best||st)===1?' day':' days')}</span></div></div>
+    <div class="pWeek" aria-label="Days practiced this week">${week.map(w=>`<span class="${w.on?'on':''}${w.k===dayKey()?' today':''}"><i></i>${esc(w.lab)}</span>`).join('')}</div>
+    <div class="pStats"><div><b>${p.answered}</b><span>questions answered</span></div><div><b>${acc}%</b><span>right</span></div></div>
+    <div class="pActs">${nm?`<button class="btn" data-act="review">Review my mistakes (${nm})</button>`:'<span class="small">No mistakes to review. Great job!</span>'}
+      ${(p.recent||[]).length?`<div class="pRecent"><span class="small">Keep practicing:</span>${p.recent.slice(0,4).map(r=>getSet(r.id)?`<button class="mini" data-act="open" data-id="${esc(r.id)}">${esc(r.title)}</button>`:'').join('')}</div>`:''}</div>
+  </div>`;
+}
+function startReview(){
+  const m=(U.practice&&U.practice.missed)||[];if(!m.length)return;
+  S.set={id:'review',title:'Review my mistakes',subject:'Practice',prompt:'',items:shuffle(m).slice(0,15).map(x=>({q:x.q,c:x.c.slice(),a:x.a})),builtin:true,classSet:true,review:true};
+  S.players=1;startMode('quiz');
+}
+
 /* ---------- Global actions ---------- */
 let delArm=null,delT=0;
 document.addEventListener('click',e=>{
@@ -1656,6 +1723,7 @@ document.addEventListener('click',e=>{
   else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
   else if(a==='join')openJoin('');
   else if(a==='results')openResults();
+  else if(a==='review')startReview();
   else if(a==='search-clear'){S.q='';$('#searchIn').value='';renderHome();$('#searchIn').focus()}
   else if(a==='level'){store.set('kumpas.level',b.dataset.f);renderHome()}
   else if(a==='as-task')assignTask(false);
