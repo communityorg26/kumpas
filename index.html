@@ -92,13 +92,15 @@ h1,h2,h3{font-family:var(--disp);line-height:1.05;letter-spacing:-.01em;margin:0
 .mHead h1{font-size:clamp(32px,4.5vw,48px);margin-top:8px}
 .mHead p{color:var(--soft);margin:8px 0 0}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.modes{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))!important;gap:18px!important}
-.mode{position:relative;border:0;border-radius:24px;padding:0 0 16px;background:var(--mc);color:#fff;display:grid;gap:4px;text-align:left;min-height:0;align-content:start;overflow:hidden;box-shadow:0 7px 0 color-mix(in srgb,var(--mc) 60%,#000);transition:transform .15s}
+.modes{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important}
+@media(max-width:1100px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:560px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+.mode{position:relative;border:0;border-radius:18px;padding:0 0 12px;background:var(--mc);color:#fff;display:grid;gap:4px;text-align:left;min-height:0;align-content:start;overflow:hidden;box-shadow:0 7px 0 color-mix(in srgb,var(--mc) 60%,#000);transition:transform .15s}
 .mode:nth-child(odd){transform:rotate(-.8deg)}.mode:nth-child(even){transform:rotate(.6deg)}
 .mode:hover{transform:translateY(-4px) rotate(0)}
-.mode svg{width:100%;height:auto;aspect-ratio:5/3;display:block;background:linear-gradient(#ffffff1f,#ffffff00);margin-bottom:6px}
-.mode b{font:800 25px/1.05 var(--disp);padding:0 18px}
-.mode span{font-size:15px;line-height:1.35;padding:0 18px;opacity:.92}
+.mode svg{width:100%;height:auto;aspect-ratio:5/3;display:block;background:linear-gradient(#ffffff1f,#ffffff00);margin-bottom:2px;padding:4px 6px 0}
+.mode b{font:800 19px/1.05 var(--disp);padding:0 12px}
+.mode span{font-size:13px;line-height:1.3;padding:0 12px;opacity:.92}
 .mode.dk{color:#1b1600}
 .mode:disabled{opacity:.45;cursor:not-allowed}
 .catchSky{cursor:none;touch-action:none}
@@ -209,8 +211,8 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .cur::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--rc) calc(var(--p)*360deg),#ffffff59 0);-webkit-mask:radial-gradient(circle,transparent 29px,#000 30px);mask:radial-gradient(circle,transparent 29px,#000 30px)}
 .cur::after{content:"";position:absolute;left:28px;top:28px;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--dc);box-shadow:0 2px 8px #0006}
 .cur.click::after{background:var(--rc)}
-.cur.scrolling::before{background:none;border:5px solid var(--rc);-webkit-mask:none;mask:none;border-radius:40px;inset:-14px 12px}
-.cur.scrolling::after{left:30px;top:calc(28px + var(--dir,0)*22px);width:20px;height:20px;transition:top .15s}
+.cur.grab::before{background:var(--rc);-webkit-mask:radial-gradient(circle,transparent 18px,#000 19px);mask:radial-gradient(circle,transparent 18px,#000 19px);inset:12px}
+.cur.grab::after{left:30px;top:30px;width:20px;height:20px;background:var(--rc)}
 .hh{outline:5px solid var(--sun)!important;outline-offset:4px;transform:scale(1.03)}
 .hhB{outline:5px solid var(--sky)!important;outline-offset:4px;transform:scale(1.03)}
 .sc{margin-left:14px}.sc b{font:800 30px/1 var(--disp)}.sc.r b{color:var(--red)}.sc.bl b{color:var(--sky)}
@@ -434,7 +436,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <div class="heroIn">
       <div>
         <h1>Class games you play with your hands</h1>
-        <p>Pick a set, then pick a game. Turn on Hand control and students answer by pointing at the screen: hold still on an answer or pinch to choose, and make a peace sign to scroll. A mouse or touch screen works too.</p>
+        <p>Pick a set, then pick a game. Turn on Hand control and students answer by pointing at the screen: open your hand to move, then close it to choose. Keep it closed to drag or scroll. A mouse or touch screen works too.</p>
       </div>
       <div class="heroPic" aria-hidden="true">
         <svg viewBox="0 0 440 230">
@@ -864,7 +866,7 @@ catch:`<svg viewBox="0 0 200 120" aria-hidden="true"><g fill="#fff" opacity=".9"
   <rect x="78" y="46" width="48" height="22" rx="11" fill="#1d43dc"/><path d="M102 30v10" stroke="#1d43dc" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 5"/>
   <path d="M62 82h80l-10 30H72z" fill="#ef4a2f"/><path d="M58 78h88" stroke="#12163a" stroke-width="6" stroke-linecap="round"/><g stroke="#fff" stroke-width="3" opacity=".6"><path d="M80 88l3 18M102 88v18M124 88l-3 18"/></g>
   <circle cx="160" cy="100" r="11" fill="#fff"/><circle cx="160" cy="100" r="4" fill="#1d43dc"/></svg>`};
-let hold=store.get('kumpas.hold',1200);
+let hold=store.get('kumpas.hold2',0);
 function renderModes(){
   const s=S.set,n=s.items.length;
   $('#vModes').innerHTML=`<div class="wrap">
@@ -874,19 +876,19 @@ function renderModes(){
   ${isTeacher()&&!s.sessionCode?`<div class="hostPanel"><div><h3>Assign with a game code</h3><p>Students join on their own phones or computers with a code and their name. No accounts needed. You see their scores live.</p></div>
     <div class="addRow"><select id="hostMode" aria-label="Game for students">${MODES.filter(m=>n>=m.min).map(m=>`<option value="${m.k}">${m.name}</option>`).join('')}</select><button class="btn" data-act="host">Get a game code</button></div></div>`:''}
   <div class="howto">
-    <div><h3>Point</h3><p>Turn on Hand control and raise a hand toward the camera. Your index finger moves a ring on the screen.</p></div>
-    <div><h3>Choose</h3><p>Hold the ring still on an answer until it fills up, or pinch thumb and index finger together.</p></div>
-    <div><h3>Scroll</h3><p>Make a peace sign (two fingers up). Move your hand up to scroll up, down to scroll down. Open your hand to stop.</p></div>
+    <div><h3>Open hand: move</h3><p>Turn on Hand control and show an open hand to the camera. Moving your hand moves the ring and highlights what it is on.</p></div>
+    <div><h3>Close hand: choose</h3><p>Close your hand into a fist to pick the answer under the ring. Open it again before the next choice.</p></div>
+    <div><h3>Closed + move: drag</h3><p>Keep your fist closed and move to scroll the page. In Match Up, close on a question, carry it to its answer, then open your hand to drop.</p></div>
     <div><h3>Two players</h3><p>Red stands on the left side of the camera, Blue on the right. Each gets their own ring and score.</p></div>
   </div>
   <div class="settings">
     <label for="plSel"><b>Players</b>Who is playing<select id="plSel"><option value="1" ${S.players===1?'selected':''}>1 player (or the whole class)</option><option value="2" ${S.players===2?'selected':''}>2 players: Red vs Blue${isPro()?'':' (Pro)'}</option></select></label>
     <label for="cvSel"><b>Camera preview</b>What shows in the corner<select id="cvSel">${[['outline','Hand outline only (no face)'],['video','Camera video'],['hidden','Hide the preview']].map(([v,t])=>`<option value="${v}" ${S.camView===v?'selected':''}>${t}</option>`).join('')}</select></label>
-    <label for="holdSel"><b>Hold time</b>How long to hold before choosing<select id="holdSel">${[[800,'Short (0.8 s)'],[1200,'Normal (1.2 s)'],[1700,'Long (1.7 s), for young kids']].map(([v,t])=>`<option value="${v}" ${v==hold?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label for="holdSel"><b>Choose by holding still</b>Also pick an answer by keeping the ring on it<select id="holdSel">${[[0,'Off: close your hand to choose'],[1200,'On: hold 1.2 s'],[1700,'On: hold 1.7 s (young kids)']].map(([v,t])=>`<option value="${v}" ${v==hold?'selected':''}>${t}</option>`).join('')}</select></label>
   </div></div>`;
   $('#plSel').onchange=e=>{const v=+e.target.value;if(v===2&&!isPro()){e.target.value='1';setPlayers(1);return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(v)};
   $('#cvSel').onchange=e=>{S.camView=e.target.value;store.set('kumpas.camview',S.camView);camView()};
-  $('#holdSel').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold',hold)};
+  $('#holdSel').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold2',hold)};
 }
 
 /* ---------- Game helpers ---------- */
@@ -981,7 +983,7 @@ match(){
     if(pi>=pages.length)return endGame(matched,matched+miss);
     const pg=pages[pi],right=shuffle(pg.map((it,i)=>({i,t:answerOf(it)})));let sel=[null,null],left=pg.length;
     setProg('Round '+(pi+1)+' of '+pages.length);
-    stage().innerHTML=`<p class="hint">${S.set.prompt?esc(S.set.prompt)+' ':''}Choose a question, then its answer.${two()?' Each match scores for the player who makes it.':''}</p>
+    stage().innerHTML=`<p class="hint">${S.set.prompt?esc(S.set.prompt)+' ':''}Choose a question, then its answer${Hd.on?' (or grab it with a closed hand and drop it on its answer)':''}.${two()?' Each match scores for the player who makes it.':''}</p>
     <div class="match"><div class="col">${pg.map((it,i)=>`<button class="mt" data-s="L" data-i="${i}">${esc(it.q)}</button>`).join('')}</div>
     <div class="col">${right.map(r=>`<button class="mt" data-s="R" data-i="${r.i}">${esc(r.t)}</button>`).join('')}</div></div><p class="fb"></p>`;
     const fb=stage().querySelector('.fb');
@@ -1203,7 +1205,7 @@ const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function camView(){cam.dataset.view=S.camView}
 function handUI(){$('#handBtn').classList.toggle('on',Hd.on);$('#handTxt').textContent='Hand control: '+(Hd.busy?'Starting…':Hd.on?'On':'Off')}
-function camHelp(){toast((two()?'Red stands on the left, Blue on the right. Point, then hold still or pinch.':'One player at a time. Point, then hold still or pinch to choose.')+' Peace sign + move up or down to scroll.',6000)}
+function camHelp(){toast((two()?'Red stands on the left, Blue on the right. ':'One player at a time. ')+'Open hand to move, close your hand to choose. Keep it closed and move to drag or scroll.',7000)}
 async function handOn(){
   if(Hd.busy)return;Hd.busy=true;handUI();camView();cam.classList.add('show','loading');$('#camMsg').textContent='Starting camera…';
   try{
@@ -1257,6 +1259,10 @@ function drawCam(Ls){
   });
   if(!Ls.length){g2.fillStyle='#ffffffcc';g2.font='700 20px Nunito,sans-serif';g2.textAlign='center';g2.fillText('Raise a hand',W/2,H/2+(two()?24:8));g2.textAlign='left'}
 }
+/* Gestures: OPEN hand moves the ring and highlights. CLOSE the hand (fist) to choose.
+   Keep the fist closed and move to drag: scrolls the page, or carries a Match Up card to its answer. */
+const isFist=L=>!ext(L,8,6)&&!ext(L,12,10)&&!ext(L,16,14)&&!ext(L,20,18);
+const isOpenHand=L=>[[8,6],[12,10],[16,14],[20,18]].filter(([a,b])=>ext(L,a,b)).length>=3;
 function handTick(now){
   if(!Hd.on)return;Hd.raf=requestAnimationFrame(handTick);
   const dt=Math.min(100,now-Hd.last);Hd.last=now;
@@ -1268,15 +1274,19 @@ function handTick(now){
     Ls.forEach(L=>{
       const side=1-L[9].x,p=two()&&side>=.5?1:0;
       if(used[p])return;used[p]=true;
-      const c=CU[p],tip=L[8],fx=1-tip.x;
-      const nx=two()?(p?(fx-.54)/.42:(fx-.04)/.42):(fx-.18)/.64;
-      c.seen=now;c.tx=clamp(nx)*innerWidth;c.ty=clamp((tip.y-.12)/.6)*innerHeight;
-      c.vc=isV(L)?Math.min(c.vc+1,6):Math.max(c.vc-1,0);
-      if(!c.scroll&&c.vc>=3){c.scroll=true;c.y0=L[9].y;c.pinch=false}else if(c.scroll&&c.vc===0)c.scroll=false;
-      if(c.scroll){c.sy=L[9].y;return}
-      const pr=dist(L[4],L[8])/(dist(L[0],L[9])||.1);
-      if(!c.pinch&&pr<.3){c.pinch=true;if(c.target&&now>c.cool)handClick(c,c.target,now,p)}
-      else if(c.pinch&&pr>.45)c.pinch=false;
+      const c=CU[p],pc=L[9],fx=1-pc.x;   /* palm center: steady whether the hand is open or closed */
+      const nx=two()?(p?(fx-.54)/.42:(fx-.04)/.42):(fx-.2)/.6;
+      c.seen=now;c.tx=clamp(nx)*innerWidth;c.ty=clamp((pc.y-.15)/.55)*innerHeight;
+      const f=isFist(L),o=isOpenHand(L);
+      c.fc=f?Math.min((c.fc||0)+1,4):o?Math.max((c.fc||0)-1,0):(c.fc||0);
+      if(!c.closed&&c.fc>=2){            /* hand just closed: choose / grab */
+        c.closed=true;c.dragY=null;
+        if(c.target&&now>c.cool){c.grab=c.target;handClick(c,c.target,now,p)}else{c.grab=null;c.scrolling=true}
+      }else if(c.closed&&c.fc===0){       /* hand opened again: drop */
+        c.closed=false;
+        if(c.grab&&c.grab.classList.contains('mt')&&c.target&&c.target!==c.grab&&c.target.classList.contains('mt')){c.cool=0;handClick(c,c.target,now,p)}
+        c.grab=null;c.scrolling=false;
+      }
     });
   }
   CU.forEach((c,p)=>moveCursor(c,p,now,dt));
@@ -1286,24 +1296,19 @@ function handTick(now){
 }
 function moveCursor(c,p,now,dt){
   const el=c.el;
-  if(now-c.seen>600||(p===1&&!two())){el.classList.remove('show','scrolling');setTarget(c,null,p);c.cx=-1;c.scroll=false;c.vc=0;return}
+  if(now-c.seen>600||(p===1&&!two())){el.classList.remove('show','grab');setTarget(c,null,p);c.cx=-1;c.closed=false;c.fc=0;c.grab=null;c.scrolling=false;return}
   el.classList.add('show');el.dataset.p=two()?String(p):'';
   if(c.cx<0){c.cx=c.tx;c.cy=c.ty}
-  el.classList.toggle('scrolling',c.scroll);
-  if(c.scroll){
-    /* joystick: hand above where the peace sign started scrolls up, below scrolls down */
-    const off=c.sy-c.y0,dead=.03,mag=Math.max(0,Math.abs(off)-dead);
-    if(mag>0)window.scrollBy(0,Math.sign(off)*mag*innerHeight*3*dt/1000);
-    el.style.setProperty('--dir',off<-dead?'-1':off>dead?'1':'0');
-    setTarget(c,null,p);c.dwell=0;el.style.setProperty('--p','0');
-    el.style.transform=`translate(${c.cx.toFixed(1)}px,${c.cy.toFixed(1)}px)`;return;
-  }
+  const py=c.cy;
   c.cx+=(c.tx-c.cx)*.35;c.cy+=(c.ty-c.cy)*.35;
+  el.classList.toggle('grab',!!c.closed);
   el.style.transform=`translate(${c.cx.toFixed(1)}px,${c.cy.toFixed(1)}px)`;
+  if(c.closed&&c.scrolling){window.scrollBy(0,-(c.cy-py)*1.6);setTarget(c,null,p);el.style.setProperty('--p','0');return}
   const hit=document.elementFromPoint(c.cx,c.cy),t=hit&&hit.closest('button:not(:disabled),select,summary');
   if(t!==c.target){setTarget(c,t,p);if(t!==c.done)c.done=null}
   let pr=0;
-  if(t&&t!==c.done&&now>c.cool&&!c.pinch){c.dwell+=dt;const need=t.dataset.fast?Math.min(450,hold*.4):hold;pr=clamp(c.dwell/need);if(c.dwell>=need){handClick(c,t,now,p);pr=0}}
+  /* optional: also choose by holding still (Hold time setting); off by default */
+  if(hold>0&&t&&t!==c.done&&now>c.cool&&!c.closed){c.dwell+=dt;const need=t.dataset.fast?Math.min(450,hold*.4):hold;pr=clamp(c.dwell/need);if(c.dwell>=need){handClick(c,t,now,p);pr=0}}
   el.style.setProperty('--p',pr.toFixed(3));
 }
 
