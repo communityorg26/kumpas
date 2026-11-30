@@ -18,10 +18,13 @@ service cloud.firestore {
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
     function roles() { return ['teacher', 'student', 'parent', 'other']; }
-    function maxSets() { return me().plan == 'pro' ? 200 : 3; }
+    // the app owner is always Pro and admin
+    function ownerEmail() { return signedIn() && request.auth.token.email == 'campomanes.camille10@gmail.com' && request.auth.token.email_verified == true; }
+    function isPro() { return ownerEmail() || me().plan == 'pro'; }
+    function maxSets() { return isPro() ? 200 : 3; }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
-    function isAdmin() { return signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('admin', false) == true; }
+    function isAdmin() { return ownerEmail() || (signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('admin', false) == true); }
     function okSet(id) {
       return request.resource.data.keys().hasOnly(['ownerId', 'ownerName', 'title', 'subject', 'prompt', 'items', 'visibility', 'updatedAt'])
         && request.resource.data.ownerId == request.auth.uid
@@ -31,7 +34,7 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.items.size() <= 200
         && request.resource.data.visibility in ['public', 'private']
-        && (request.resource.data.visibility == 'public' || me().plan == 'pro')
+        && (request.resource.data.visibility == 'public' || isPro())
         && id in getAfter(/databases/$(db)/documents/libraries/$(request.auth.uid)).data.ids;
     }
 
@@ -73,27 +76,35 @@ service cloud.firestore {
     }
 
     match /classes/{code} {
-      // anyone signed in who knows the code can open the class (that is how joining works)
-      allow get: if signedIn();
-      // teachers can list only their own classes
-      allow list: if signedIn() && resource.data.teacherId == request.auth.uid;
+      // open classes: anyone signed in with the code. Private (locked) classes: the teacher, members and added students only.
+      allow get: if signedIn() && (resource == null
+        || resource.data.teacherId == request.auth.uid
+        || resource.data.get('locked', false) == false
+        || request.auth.token.email in resource.data.get('invites', [])
+        || exists(/databases/$(db)/documents/classes/$(code)/members/$(request.auth.uid)));
+      // teachers list their own classes; students find classes their teacher added them to
+      allow list: if signedIn() && (resource.data.teacherId == request.auth.uid
+        || request.auth.token.email in resource.data.get('invites', []));
       allow create: if signedIn()
         && me().role == 'teacher'
         && request.resource.data.teacherId == request.auth.uid
         && request.resource.data.code == code
-        && request.resource.data.keys().hasOnly(['name', 'teacherId', 'teacherName', 'code', 'sets', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'teacherId', 'teacherName', 'code', 'sets', 'tasks', 'invites', 'locked', 'live', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 60
         && request.resource.data.sets is list && request.resource.data.sets.size() <= 50;
       allow update: if signedIn()
         && resource.data.teacherId == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'sets'])
-        && request.resource.data.sets is list && request.resource.data.sets.size() <= 50;
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'sets', 'tasks', 'invites', 'locked', 'live'])
+        && request.resource.data.sets is list && request.resource.data.sets.size() <= 50
+        && request.resource.data.get('tasks', []).size() <= 100
+        && request.resource.data.get('invites', []).size() <= 300;
       allow delete: if signedIn() && resource.data.teacherId == request.auth.uid;
 
       match /members/{uid} {
         allow read: if isOwner(uid) || isClassTeacher(code);
         allow create, update: if isOwner(uid)
           && exists(/databases/$(db)/documents/classes/$(code))
+          && (classDoc(code).get('locked', false) == false || request.auth.token.email in classDoc(code).get('invites', []))
           && request.resource.data.keys().hasOnly(['name', 'email', 'joinedAt']);
         allow delete: if isOwner(uid) || isClassTeacher(code);
       }
@@ -103,7 +114,7 @@ service cloud.firestore {
         allow create: if signedIn()
           && request.resource.data.uid == request.auth.uid
           && exists(/databases/$(db)/documents/classes/$(code)/members/$(request.auth.uid))
-          && request.resource.data.keys().hasOnly(['uid', 'name', 'setId', 'setTitle', 'mode', 'score', 'correct', 'total', 'answers', 'at'])
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'setId', 'setTitle', 'mode', 'score', 'correct', 'total', 'answers', 'taskId', 'at'])
           && (!('answers' in request.resource.data) || (request.resource.data.answers is list && request.resource.data.answers.size() <= 200))
           && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 100000;
         allow update, delete: if false;
@@ -117,7 +128,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && me().role == 'teacher'
         && request.resource.data.hostId == request.auth.uid
-        && request.resource.data.keys().hasOnly(['hostId', 'hostName', 'set', 'mode', 'open', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['hostId', 'hostName', 'set', 'mode', 'open', 'classCode', 'createdAt'])
         && request.resource.data.mode in ['quiz', 'tf', 'match', 'wheel', 'pop']
         && request.resource.data.open == true;
       allow update: if signedIn()

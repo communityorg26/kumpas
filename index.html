@@ -224,6 +224,20 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .qp{font-variant-numeric:tabular-nums;text-align:right}
 .qlist .plan.rt{background:var(--red);color:#fff;font-size:12px}
 @media(max-width:600px){.qlist li{grid-template-columns:36px minmax(0,1fr) 46px}.qbar{grid-column:2/4;grid-row:2}.rt{grid-column:2;justify-self:start}}
+.assign{background:var(--sun);color:#1b1600;border-radius:22px;padding:18px 20px;margin:0 0 14px;display:grid;gap:12px}
+.assign h2{font-size:26px}.assign .small{color:#4a3b00;margin:0}
+.aGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.assign label{color:#1b1600}.assign select,.assign input{background:#fff;color:#12163a;border:2px solid #fff;margin:0}
+.assign input[type=date]{min-height:44px;border-radius:10px;padding:6px 10px;font-size:16px;width:100%}
+.liveBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--red);color:#fff;border-radius:18px;padding:12px 16px;margin:0 0 14px}
+.liveBar b{font:800 20px/1 var(--disp)}.liveBar span{flex:1;opacity:.95}.liveBar .btn{background:#fff;color:#12163a;box-shadow:0 4px 0 #0003}
+.taskRow{flex:1;border:0;background:none;text-align:left;padding:0;display:grid;gap:2px}.taskRow b{font-size:16px}.taskRow span{color:var(--soft);font-size:14px;font-weight:600}
+.tDone{color:var(--soft);font-size:14px;font-weight:800;white-space:nowrap}
+.invForm{display:grid;gap:8px;margin-top:12px}.invForm textarea{font-size:16px}
+.lockOpt{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:14px;color:var(--ink);margin-top:10px}.lockOpt input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin:0}
+.tasks li{gap:10px}.tasks .btn{min-height:40px;padding:6px 16px}.tdone{opacity:.7}
+.plan.late{background:var(--red);color:#fff}
+.stRow{align-items:center}.stRow .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .resList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .resRow{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
 .resRow:hover{border-color:var(--blue)}
@@ -440,6 +454,8 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 
 <section class="view" id="vResults"></section>
 
+<section class="view" id="vTask"></section>
+
 <div class="cur" id="cur0"></div><div class="cur" id="cur1"></div>
 <div id="cam" data-view="outline"><div class="vbox"><video id="vid" playsinline muted></video><canvas id="camCv" width="320" height="240"></canvas></div><p id="camMsg">Starting camera…</p></div>
 <div id="modal" class="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
@@ -451,6 +467,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
    2. Leave apiKey empty to run without login (sets save in this browser only). */
 const FIREBASE_CONFIG={apiKey:"AIzaSyByvUAqn3k4GtaGkxsLZQ-4v_0jLhLQeeU",authDomain:"kumpas-a8705.firebaseapp.com",projectId:"kumpas-a8705",storageBucket:"kumpas-a8705.firebasestorage.app",messagingSenderId:"341582693891",appId:"1:341582693891:web:590fd1b6457be95c98b036",measurementId:"G-WSKR7053XR"};
 const FREE_SET_LIMIT=3,PRO_SET_LIMIT=200;
+const OWNER_EMAILS=['campomanes.camille10@gmail.com'];   /* app owner: always Pro and admin */
 const GUEST_SETS=['b-fos','b-comp','b-math'];   /* sets guests can play without logging in */
 const GUEST_MODES=['quiz','tf'];
 const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20;     /* classes a teacher can create */               /* games guests can play without logging in */
@@ -1018,7 +1035,8 @@ function moveCursor(c,p,now,dt){
 
 /* ---------- Accounts: login, cloud saving, Free / Pro ---------- */
 const U={user:null,plan:'free',auth:null,db:null,on:false,signup:false};
-const isPro=()=>U.plan==='pro';
+const isOwnerAcct=()=>!!U.user&&!U.user.isAnonymous&&OWNER_EMAILS.includes((U.user.email||'').toLowerCase());
+const isPro=()=>U.plan==='pro'||isOwnerAcct();
 const isGuest=()=>!U.user||!!U.user.isAnonymous;
 const guestSet=s=>GUEST_SETS.includes(s.id);
 const setLimit=()=>isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
@@ -1049,7 +1067,7 @@ async function onUser(u){
     else await ref.update({role});
     d=(await ref.get()).data();
   }
-  U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;U.admin=d.admin===true;store.set('kumpas.signedIn',true);
+  U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;U.admin=d.admin===true||isOwnerAcct();store.set('kumpas.signedIn',true);
   U.proReq=null;U.db.collection('proRequests').doc(u.uid).get().then(r=>{U.proReq=r.exists?r.data():null}).catch(()=>{});
   custom=[];
   U.community=[];U.communityLoaded=false;
@@ -1193,7 +1211,7 @@ function canAddSet(n=1){
   upgradeModal(isPro()?'You have reached '+PRO_SET_LIMIT+' sets. Delete some to make room.':'The Free plan holds '+FREE_SET_LIMIT+' of your own sets. Delete one, or go Pro for more.');
   return false;
 }
-document.addEventListener('submit',e=>{const id=e.target.id;if(id==='jCodeForm'){e.preventDefault();joinCode()}else if(id==='jNameForm'){e.preventDefault();joinStart()}else if(id==='homeCode'){e.preventDefault();openJoin($('#homeCodeIn').value);if(S.join.code.length===6)joinCode()}else if(id==='lgForm'){e.preventDefault();emailLogin()}else if(id==='joinForm'){e.preventDefault();joinClass($('#joinCode').value)}else if(id==='clsForm'){e.preventDefault();createClass($('#clsName').value)}});
+document.addEventListener('submit',e=>{const id=e.target.id;if(id==='jCodeForm'){e.preventDefault();joinCode()}else if(id==='jNameForm'){e.preventDefault();joinStart()}else if(id==='homeCode'){e.preventDefault();openJoin($('#homeCodeIn').value);if(S.join.code.length===6)joinCode()}else if(id==='lgForm'){e.preventDefault();emailLogin()}else if(id==='joinForm'){e.preventDefault();joinClass($('#joinCode').value)}else if(id==='clsForm'){e.preventDefault();createClass($('#clsName').value)}else if(id==='invForm'){e.preventDefault();addInvites()}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!U.modalLock)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!U.modalLock)closeModal()});
 
@@ -1215,87 +1233,15 @@ let roleResolve=null;
 function pickRole(){return new Promise(res=>{roleResolve=res;openModal(`<h2>Welcome to Kumpas!</h2><p>Who will use this account? This sets up the right tools for you.</p>
   <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="roleBtn" data-act="role" data-r="${k}">${ROLE_ICON[k]}<b>${r.name}</b><span>${r.desc}</span></button>`).join('')}</div>
   <p class="small">Only the Kumpas team can change this later. <button class="link" data-act="role-out">Sign out</button></p>`,true)})}
-async function loadClasses(){
-  U.classes=[];U.joined=[];
-  if(!U.user)return;
-  if(isTeacher()){
-    const q=await U.db.collection('classes').where('teacherId','==',U.user.uid).get();
-    U.classes=q.docs.map(x=>({...x.data(),code:x.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  }else if(U.role==='student'){
-    const m=await U.db.collection('memberships').doc(U.user.uid).get();
-    const codes=m.exists&&Array.isArray(m.data().classes)?m.data().classes:[];
-    const docs=await Promise.all(codes.map(c=>U.db.collection('classes').doc(c).get().catch(()=>null)));
-    U.joined=docs.filter(x=>x&&x.exists).map(x=>({...x.data(),code:x.id}));
-  }
-}
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);crypto.getRandomValues(r);return[...r].map(n=>A[n%A.length]).join('')}
 function newClassModal(){
   if(U.classes.length>=classLimit())return upgradeModal(isPro()?'You have reached '+PRO_CLASS_LIMIT+' classes.':'The Free plan includes '+FREE_CLASS_LIMIT+' classes. Go Pro for up to '+PRO_CLASS_LIMIT+'.');
   openModal(`<h2>New class</h2><p>Students join with a code. You choose which sets they can play.</p><form id="clsForm"><label for="clsName">Class name<input id="clsName" maxlength="60"></label><p class="err" id="clsErr"></p><button class="btn wide" type="submit">Create class</button></form>`);
 }
-async function createClass(name){
-  name=name.trim();if(!name)return($('#clsErr').textContent='Type a class name.');
-  try{
-    let code=null;
-    for(let t=0;t<6&&!code;t++){const c=genCode(),ex=await U.db.collection('classes').doc(c).get();if(!ex.exists)code=c}
-    if(!code)throw new Error('no code');
-    const c={name,teacherId:U.user.uid,teacherName:U.user.displayName||U.user.email||'Teacher',code,sets:[],createdAt:now()};
-    await U.db.collection('classes').doc(code).set(c);
-    U.classes.push({...c});closeModal();openClass(code);toast('Class created. Share the code '+code+' with your students.',6000);
-  }catch(e){console.error(e);$('#clsErr').textContent='Could not create the class. Check your internet connection.'}
-}
-const curClass=()=>U.classes.find(x=>x.code===S.cls);
-async function openClass(code){
-  S.cls=code;show('vClass');renderClass();
-  const c=curClass();if(!c)return;
-  try{
-    const ref=U.db.collection('classes').doc(code);
-    const[m,r]=await Promise.all([ref.collection('members').get(),ref.collection('results').orderBy('at','desc').limit(300).get()]);
-    c._members=m.docs.map(x=>({uid:x.id,...x.data()})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-    c._results=r.docs.map(x=>x.data());
-    if(S.cls===code&&$('#vClass').classList.contains('show'))renderClass();
-  }catch(e){console.error(e);toast('Could not load students and scores.')}
-}
-function renderClass(){
-  const v=$('#vClass'),c=curClass();if(!c){v.innerHTML='';return}
-  const mem=c._members,res=c._results;
-  const pool=[...custom.map(s=>({id:s.id,title:s.title,mine:true})),...BUILTIN.filter(s=>!s.pro||isPro()).map(s=>({id:s.id,title:s.title})),...(U.community||[]).map(s=>({id:'p|'+s.id,title:s.title+' (Community)'}))].filter(s=>!c.sets.some(x=>x.id===s.id));
-  const gname=k=>(MODES.find(m=>m.k===k)||{name:k}).name;
-  const when=r=>r.at&&r.at.toDate?r.at.toDate().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
-  v.innerHTML=`<div class="wrap">
-  <button class="btn alt" data-act="home">← Home</button>
-  <div class="clsHead"><div><span class="chip">Class</span><h1>${esc(c.name)}</h1><p>${c.sets.length} set${c.sets.length===1?'':'s'} · ${mem?mem.length+' student'+(mem.length===1?'':'s'):'loading students…'}</p></div>
-    <div class="codeBox"><span>Join code</span><b>${esc(c.code)}</b><button class="mini" data-act="copy-code">Copy code</button></div></div>
-  <div class="clsGrid">
-    <section class="panel"><h2>Sets for this class</h2>
-      ${c.sets.length?`<ul class="clist">${c.sets.map(s=>`<li><span>${esc(s.title)}</span><button class="mini" data-act="cls-rm" data-id="${esc(s.id)}">Remove</button></li>`).join('')}</ul>`:'<p class="small">No sets yet. Add one so your students can play it.</p>'}
-      ${pool.length?`<div class="addRow"><select id="clsAdd" aria-label="Set to add">${pool.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select><button class="btn" data-act="cls-add">Add set</button></div>`:''}
-    </section>
-    <section class="panel"><h2>Students</h2>
-      ${mem?(mem.length?`<ul class="clist">${mem.map(m=>`<li><span>${esc(m.name||m.email)}</span><button class="mini" data-act="cls-kick" data-id="${esc(m.uid)}">Remove</button></li>`).join('')}</ul>`:`<p class="small">No students yet. Students log in, choose Student, and type the code <b>${esc(c.code)}</b>.</p>`):'<p class="small">Loading…</p>'}
-    </section>
-  </div>
-  <section class="panel"><h2>Scores</h2>
-    ${res?(res.length?`<div class="scroll"><table class="scores"><thead><tr><th>Student</th><th>Set</th><th>Game</th><th class="num">Score</th><th class="num">Correct</th><th>When</th></tr></thead><tbody>${res.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.setTitle)}</td><td>${esc(gname(r.mode))}</td><td class="num">${esc(r.score)}</td><td class="num">${esc(r.correct)}/${esc(r.total)}</td><td class="nw">${esc(when(r))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">Scores show up here when students finish a game from this class.</p>'):'<p class="small">Loading…</p>'}
-  </section>
-  <p><button class="link danger" data-act="cls-del">Delete this class</button></p></div>`;
-}
 async function saveClassSets(c){try{await U.db.collection('classes').doc(c.code).update({sets:c.sets})}catch(e){console.error(e);toast('Could not update the class.')}}
 function syncClasses(){
   if(!isTeacher())return;
   U.classes.forEach(c=>{let ch=false;c.sets=c.sets.map(x=>{const m=custom.find(s=>s.id===x.id);if(m){const n=cleanSet(m);if(JSON.stringify(n)!==JSON.stringify(x)){ch=true;return n}}return x});if(ch)saveClassSets(c)});
-}
-async function joinClass(raw){
-  const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==6)return toast('Class codes have 6 letters and numbers.');
-  if(U.joined.some(c=>c.code===code))return toast('You are already in that class.');
-  try{
-    const ref=U.db.collection('classes').doc(code),snap=await ref.get();
-    if(!snap.exists)return toast('No class found with code '+code+'. Check with your teacher.',5000);
-    await ref.collection('members').doc(U.user.uid).set({name:userName(),email:U.user.email||'',joinedAt:now()});
-    await U.db.collection('memberships').doc(U.user.uid).set({classes:firebase.firestore.FieldValue.arrayUnion(code)},{merge:true});
-    U.joined.push({...snap.data(),code});renderHome();toast('You joined '+snap.data().name);
-  }catch(e){console.error(e);toast('Could not join the class. Try again.')}
 }
 async function leaveClass(code){
   try{
@@ -1304,23 +1250,177 @@ async function leaveClass(code){
     U.joined=U.joined.filter(c=>c.code!==code);renderHome();toast('You left the class.');
   }catch(e){console.error(e);toast('Could not leave the class.')}
 }
+async function loadClasses(){
+  U.classes=[];U.joined=[];
+  if(!U.user||U.user.isAnonymous)return;
+  if(isTeacher()){
+    const q=await U.db.collection('classes').where('teacherId','==',U.user.uid).get();
+    U.classes=q.docs.map(x=>({...x.data(),code:x.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  }else if(U.role==='student'){
+    const m=await U.db.collection('memberships').doc(U.user.uid).get();
+    let codes=m.exists&&Array.isArray(m.data().classes)?m.data().classes:[];
+    /* classes where the teacher added this student's email */
+    const em=(U.user.email||'').toLowerCase();
+    if(em){try{const inv=await U.db.collection('classes').where('invites','array-contains',em).get();
+      for(const d of inv.docs){if(!codes.includes(d.id)){await addMeTo(d.id);codes=codes.concat(d.id);toast('You were added to '+d.data().name)}}}catch(e){console.error(e)}}
+    const docs=await Promise.all(codes.map(c=>U.db.collection('classes').doc(c).get().catch(()=>null)));
+    U.joined=docs.filter(x=>x&&x.exists).map(x=>({...x.data(),code:x.id}));
+    await Promise.all(U.joined.map(c=>U.db.collection('classes').doc(c.code).collection('results').where('uid','==',U.user.uid).get()
+      .then(r=>{c._mine=r.docs.map(x=>x.data())}).catch(()=>{c._mine=[]})));
+  }
+}
+async function addMeTo(code){
+  await U.db.collection('classes').doc(code).collection('members').doc(U.user.uid).set({name:userName(),email:(U.user.email||'').toLowerCase(),joinedAt:now()});
+  await U.db.collection('memberships').doc(U.user.uid).set({classes:firebase.firestore.FieldValue.arrayUnion(code)},{merge:true});
+}
+async function createClass(name){
+  name=name.trim();if(!name)return($('#clsErr').textContent='Type a class name.');
+  try{
+    let code=null;
+    for(let t=0;t<6&&!code;t++){const c=genCode(),ex=await U.db.collection('classes').doc(c).get();if(!ex.exists)code=c}
+    if(!code)throw new Error('no code');
+    const c={name,teacherId:U.user.uid,teacherName:U.user.displayName||U.user.email||'Teacher',code,sets:[],tasks:[],invites:[],locked:true,live:null,createdAt:now()};
+    await U.db.collection('classes').doc(code).set(c);
+    U.classes.push({...c});closeModal();openClass(code);toast('Class created. Add your students by email, or share the code.',6000);
+  }catch(e){console.error(e);$('#clsErr').textContent='Could not create the class. Check your internet connection.'}
+}
+const curClass=()=>U.classes.find(x=>x.code===S.cls);
+async function openClass(code){
+  S.cls=code;show('vClass');renderClass();
+  const c=curClass();if(!c)return;
+  try{
+    const ref=U.db.collection('classes').doc(code);
+    const[m,r]=await Promise.all([ref.collection('members').get(),ref.collection('results').orderBy('at','desc').limit(500).get()]);
+    c._members=m.docs.map(x=>({uid:x.id,...x.data()})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    c._results=r.docs.map(x=>x.data());
+    if(S.cls===code&&$('#vClass').classList.contains('show'))renderClass();
+  }catch(e){console.error(e);toast('Could not load students and scores.')}
+}
+async function saveClass(c,fields){
+  try{await U.db.collection('classes').doc(c.code).update(fields);return true}
+  catch(e){console.error(e);toast(e.code==='permission-denied'?'Could not update the class: the database rules need publishing again.':'Could not update the class.');return false}
+}
+const gname=k=>(MODES.find(m=>m.k===k)||{name:k}).name;
+const fmtDay=d=>{if(!d)return'';const t=new Date(d+'T23:59:59');return t.toLocaleDateString([], {month:'short',day:'numeric'})};
+const overdue=d=>d&&new Date(d+'T23:59:59')<new Date();
+function renderClass(){
+  const v=$('#vClass'),c=curClass();if(!c){v.innerHTML='';return}
+  const mem=c._members,res=c._results,tasks=c.tasks||[],inv=(c.invites||[]).filter(e=>!(mem||[]).some(m=>(m.email||'').toLowerCase()===e));
+  const pool=[...custom.map(s=>({id:s.id,title:s.title,mine:true})),...BUILTIN.filter(s=>!s.pro||isPro()).map(s=>({id:s.id,title:s.title})),...(U.community||[]).map(s=>({id:'p|'+s.id,title:s.title+' (Community)'}))];
+  const when=r=>r.at&&r.at.toDate?r.at.toDate().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  const doneCount=t=>new Set((res||[]).filter(r=>r.taskId===t.id).map(r=>r.uid)).size;
+  v.innerHTML=`<div class="wrap">
+  <button class="btn alt" data-act="home">← Home</button>
+  <div class="clsHead"><div><span class="chip">Class · ${c.locked?'Private':'Open with code'}</span><h1>${esc(c.name)}</h1><p>${mem?mem.length+' student'+(mem.length===1?'':'s'):'loading students…'} · ${tasks.length} task${tasks.length===1?'':'s'}</p></div>
+    <div class="codeBox"><span>Class code</span><b>${esc(c.code)}</b><button class="mini" data-act="copy-code">Copy code</button></div></div>
+  ${c.live?`<div class="liveBar"><b>Live now</b><span>Game code ${esc(fmtCode(c.live))}</span><button class="btn" data-act="host-view" data-id="${esc(c.live)}">Open live screen</button></div>`:''}
+  <section class="assign"><h2>Give your class a set</h2>
+    <div class="aGrid">
+      <label for="asSet">Set<select id="asSet">${pool.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select></label>
+      <label for="asMode">Game<select id="asMode">${MODES.map(m=>`<option value="${m.k}">${m.name}</option>`).join('')}</select></label>
+      <label for="asDue">Due date (for tasks)<input id="asDue" type="date"></label>
+    </div>
+    <div class="row"><button class="btn" data-act="as-task">Assign as task</button><button class="btn alt" data-act="as-live">Start live game</button></div>
+    <p class="small">A <b>task</b> stays in your students’ class until they finish it. A <b>live game</b> starts now: your students tap Join and you watch the scores come in.</p>
+  </section>
+  <div class="clsGrid">
+    <section class="panel"><h2>Classwork</h2>
+      ${tasks.length?`<ul class="clist">${tasks.slice().reverse().map(t=>`<li><button class="taskRow" data-act="task-view" data-id="${esc(t.id)}"><b>${esc(t.set.title)}</b><span>${esc(gname(t.mode))}${t.due?' · due '+esc(fmtDay(t.due)):''}</span></button><span class="tDone">${mem?doneCount(t)+'/'+mem.length+' done':''}</span><button class="mini" data-act="task-rm" data-id="${esc(t.id)}">Remove</button></li>`).join('')}</ul>`:'<p class="small">No classwork yet. Assign a set above.</p>'}
+    </section>
+    <section class="panel"><h2>People</h2>
+      ${mem?(mem.length?`<ul class="clist">${mem.map(m=>`<li><span>${esc(m.name||m.email)}</span><button class="mini" data-act="cls-kick" data-id="${esc(m.uid)}">Remove</button></li>`).join('')}</ul>`:'<p class="small">No students yet.</p>'):'<p class="small">Loading…</p>'}
+      ${inv.length?`<p class="small"><b>Added, not signed in yet:</b></p><ul class="clist">${inv.map(e=>`<li><span>${esc(e)}</span><button class="mini" data-act="inv-rm" data-id="${esc(e)}">Remove</button></li>`).join('')}</ul>`:''}
+      <form id="invForm" class="invForm"><label for="invIn">Add students by email<textarea id="invIn" rows="3" placeholder="One email per line"></textarea></label><button class="btn" type="submit">Add students</button></form>
+      <p class="small">They join automatically the next time they log in to Kumpas as a Student with that email.</p>
+      <label class="lockOpt"><input type="checkbox" id="lockIn" ${c.locked?'checked':''}> Only students I add can join (the class code alone won’t work)</label>
+    </section>
+  </div>
+  <section class="panel"><h2>Practice sets</h2><p class="small">Sets your students can play any time, with no due date.</p>
+    ${(c.sets||[]).length?`<ul class="clist">${c.sets.map(s=>`<li><span>${esc(s.title)}</span><button class="mini" data-act="cls-rm" data-id="${esc(s.id)}">Remove</button></li>`).join('')}</ul>`:''}
+    <div class="addRow"><select id="clsAdd" aria-label="Practice set to add">${pool.filter(s=>!(c.sets||[]).some(x=>x.id===s.id)).map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select><button class="btn alt" data-act="cls-add">Add practice set</button></div>
+  </section>
+  <section class="panel"><h2>Grades</h2>
+    ${res?(res.length?`<div class="scroll"><table class="scores"><thead><tr><th>Student</th><th>Set</th><th>Game</th><th class="num">Score</th><th class="num">Correct</th><th>When</th></tr></thead><tbody>${res.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.setTitle)}${r.taskId?' <i class="plan st">Task</i>':''}</td><td>${esc(gname(r.mode))}</td><td class="num">${esc(r.score)}</td><td class="num">${esc(r.correct)}/${esc(r.total)}</td><td class="nw">${esc(when(r))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">Scores show up here when students finish a task or practice set.</p>'):'<p class="small">Loading…</p>'}
+  </section>
+  <p><button class="link danger" data-act="cls-del">Delete this class</button></p></div>`;
+  const lk=$('#lockIn');if(lk)lk.onchange=async()=>{if(await saveClass(c,{locked:lk.checked})){c.locked=lk.checked;renderClass();toast(lk.checked?'Only students you add can join.':'Anyone with the class code can join.')}};
+}
+function newTaskId(){return't'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+async function assignTask(live){
+  const c=curClass(),st=getSet($('#asSet').value),mode=$('#asMode').value,due=$('#asDue').value||null;if(!c||!st)return;
+  if(mode==='match'&&st.items.length<2)return toast('Match Up needs at least 2 questions.');
+  if(live){S.set=st;return hostSession(mode,c.code)}
+  if((c.tasks||[]).length>=100)return toast('A class can have up to 100 tasks. Remove old ones first.');
+  const t={id:newTaskId(),set:{...cleanSet(st),id:st.srcId||st.id},mode,due,createdAt:Date.now()};
+  const tasks=(c.tasks||[]).concat(t);
+  if(await saveClass(c,{tasks})){c.tasks=tasks;renderClass();toast('Task assigned: '+st.title)}
+}
+async function addInvites(){
+  const c=curClass();if(!c)return;
+  const list=$('#invIn').value.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+  if(!list.length)return toast('Type at least one email address.');
+  const invites=[...new Set([...(c.invites||[]),...list])].slice(0,300);
+  if(await saveClass(c,{invites})){c.invites=invites;renderClass();toast('Added '+list.length+' student'+(list.length===1?'':'s'))}
+}
+function openTask(id){S.task=id;show('vTask');renderTask()}
+function renderTask(){
+  const c=curClass(),t=c&&(c.tasks||[]).find(x=>x.id===S.task),v=$('#vTask');if(!t){v.innerHTML='';return}
+  const mem=c._members||[],res=(c._results||[]).filter(r=>r.taskId===t.id);
+  const best={};res.forEach(r=>{if(!best[r.uid]||r.score>best[r.uid].score)best[r.uid]=r});
+  const rows=mem.map(m=>({m,r:best[m.uid]})).sort((a,b)=>(b.r?b.r.score:-1)-(a.r?a.r.score:-1));
+  const fin=Object.values(best),pct=fin.length?Math.round(fin.reduce((x,r)=>x+(r.total?r.correct/r.total:0),0)/fin.length*100):0;
+  const when=r=>r.at&&r.at.toDate?r.at.toDate().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  v.innerHTML=`<div class="wrap">
+  <div class="row"><button class="btn alt" data-act="class" data-id="${esc(c.code)}">← ${esc(c.name)}</button>${fin.length?'<button class="btn alt" data-act="dl-task">Download results</button>':''}</div>
+  <div class="mHead"><span class="chip">Task · ${esc(gname(t.mode))}${t.due?' · due '+esc(fmtDay(t.due)):''}</span><h1>${esc(t.set.title)}</h1></div>
+  <div class="sumRow"><div><b>${fin.length}/${mem.length}</b><span>students done</span></div><div><b>${mem.length-fin.length}</b><span>not done yet</span></div><div><b>${fin.length?pct+'%':'–'}</b><span>average correct</span></div></div>
+  <section class="panel"><h2>Students</h2><ul class="clist">${rows.map(({m,r})=>`<li class="stRow"><span><b>${esc(m.name||m.email)}</b>${r?dotsHTML(r.answers):''}</span>${r?`<span class="num">${esc(r.correct)}/${esc(r.total)} · <b>${esc(r.score)}</b> <span class="small">${esc(when(r))}</span></span>`:`<i class="plan st ${overdue(t.due)?'late':''}">${overdue(t.due)?'Late':'Not done'}</i>`}</li>`).join('')||'<li>No students in this class yet.</li>'}</ul></section>
+  ${qcheckHTML({set:t.set,_results:fin})}</div>`;
+}
+function downloadTask(){
+  const c=curClass(),t=c&&(c.tasks||[]).find(x=>x.id===S.task);if(!t)return;
+  downloadReport({code:c.name,set:t.set,_results:(c._results||[]).filter(r=>r.taskId===t.id)});
+}
+function startTask(code,tid){
+  const c=U.joined.find(x=>x.code===code),t=c&&(c.tasks||[]).find(x=>x.id===tid);if(!t)return;
+  S.set={...t.set,id:'t|'+code+'|'+tid,srcId:t.set.id,classCode:code,taskId:tid,className:c.name,builtin:true,classSet:true};S.players=1;
+  startMode(t.mode);
+}
 function recordResult(correct,total){
+  const ans=(S.answers||[]).map(v=>v===1?1:0);
   if(U.user&&S.set&&S.set.sessionCode&&!two()){
-    U.db.collection('sessions').doc(S.set.sessionCode).collection('results').add({uid:U.user.uid,name:S.set.playerName||S.playerName||userName(),score:S.scores[0],correct,total,answers:(S.answers||[]).map(v=>v===1?1:0),at:now()})
+    U.db.collection('sessions').doc(S.set.sessionCode).collection('results').add({uid:U.user.uid,name:S.set.playerName||S.playerName||userName(),score:S.scores[0],correct,total,answers:ans,at:now()})
       .then(()=>toast('Your score was sent to your teacher.')).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});return}
   if(!U.user||!S.set||!S.set.classCode||two()||U.role!=='student')return;
-  U.db.collection('classes').doc(S.set.classCode).collection('results').add({uid:U.user.uid,name:userName(),setId:S.set.srcId,setTitle:S.set.title,mode:S.mode,score:S.scores[0],correct,total,answers:(S.answers||[]).map(v=>v===1?1:0),at:now()})
-    .then(()=>toast('Your score was sent to your teacher.')).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});
+  const r={uid:U.user.uid,name:userName(),setId:S.set.srcId,setTitle:S.set.title,mode:S.mode,score:S.scores[0],correct,total,answers:ans,at:now()};
+  if(S.set.taskId)r.taskId=S.set.taskId;
+  U.db.collection('classes').doc(S.set.classCode).collection('results').add(r)
+    .then(()=>{const c=U.joined.find(x=>x.code===S.set.classCode);if(c)(c._mine=c._mine||[]).push(r);toast('Your score was sent to your teacher.')}).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});
+}
+async function joinClass(raw){
+  const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6)return toast('Class codes have 6 letters and numbers.');
+  if(U.joined.some(c=>c.code===code))return toast('You are already in that class.');
+  try{
+    const ref=U.db.collection('classes').doc(code),snap=await ref.get();
+    if(!snap.exists)return toast('No class found with code '+code+'. Check with your teacher.',5000);
+    if(snap.data().locked&&!(snap.data().invites||[]).includes((U.user.email||'').toLowerCase()))return toast('This class is private. Ask your teacher to add your email.',6000);
+    await addMeTo(code);
+    const c={...snap.data(),code,_mine:[]};U.joined.push(c);renderHome();toast('You joined '+c.name);
+  }catch(e){console.error(e);toast(e.code==='permission-denied'?'This class is private. Ask your teacher to add your email.':'Could not join the class. Try again.',6000)}
 }
 function classBandHTML(){
   if(!U.user||U.user.isAnonymous)return'';
   if(isTeacher())return`<div class="cband"><div class="cbHead"><h2>My classes</h2><button class="btn" data-act="cls-new">+ New class</button></div>
-    ${U.classes.length?`<div class="clsTiles">${U.classes.map(c=>`<button class="clsTile" data-act="class" data-id="${esc(c.code)}"><b>${esc(c.name)}</b><span>Code <strong>${esc(c.code)}</strong> · ${c.sets.length} set${c.sets.length===1?'':'s'}</span></button>`).join('')}</div>`
-    :'<p class="small">Make a class, add sets to it, and share the join code with your students. Their scores show up in the class.</p>'}</div>`;
+    ${U.classes.length?`<div class="clsTiles">${U.classes.map(c=>`<button class="clsTile" data-act="class" data-id="${esc(c.code)}"><b>${esc(c.name)}</b><span>${(c.tasks||[]).length} task${(c.tasks||[]).length===1?'':'s'}${c.live?' · <strong>Live now</strong>':''}</span></button>`).join('')}</div>`
+    :'<p class="small">Make a class, add your students, and give them sets as tasks or live games. You see everyone’s scores.</p>'}</div>`;
   if(U.role==='student')return`<div class="cband"><div class="cbHead"><h2>My classes</h2><form id="joinForm" class="joinForm"><input id="joinCode" maxlength="8" placeholder="Class code" aria-label="Class code" autocomplete="off"><button class="btn" type="submit">Join class</button></form></div>
-    ${U.joined.length?U.joined.map(c=>`<div class="jcls"><div class="jhead"><b>${esc(c.name)}</b><span>${esc(c.teacherName||'')}</span><button class="mini" data-act="cls-leave" data-id="${esc(c.code)}">Leave</button></div>
-      ${c.sets.length?`<div class="grid">${c.sets.map(s=>cardHTML({...s,id:'c|'+c.code+'|'+s.id,builtin:true,classSet:true,className:c.name})).join('')}</div>`:'<p class="small">Your teacher has not added sets yet.</p>'}</div>`).join('')
-    :'<p class="small">Ask your teacher for the 6-letter class code and type it here.</p>'}</div>`;
+    ${U.joined.length?U.joined.map(c=>{const done=new Set((c._mine||[]).filter(r=>r.taskId).map(r=>r.taskId)),tasks=(c.tasks||[]).slice().reverse();
+      return`<div class="jcls"><div class="jhead"><b>${esc(c.name)}</b><span>${esc(c.teacherName||'')}</span><button class="mini" data-act="cls-leave" data-id="${esc(c.code)}">Leave</button></div>
+      ${c.live?`<div class="liveBar"><b>Live now</b><span>Your teacher started a game</span><button class="btn" data-act="live-join" data-id="${esc(c.live)}">Join live game</button></div>`:''}
+      ${tasks.length?`<ul class="clist tasks">${tasks.map(t=>{const d=done.has(t.id),late=!d&&overdue(t.due);return`<li class="${d?'tdone':''}"><span><b>${esc(t.set.title)}</b><span class="small"> ${esc(gname(t.mode))}${t.due?' · due '+esc(fmtDay(t.due)):''}</span></span>${d?'<i class="plan st pro">Done</i>':`${late?'<i class="plan st late">Late</i>':''}<button class="btn" data-act="task-start" data-id="${esc(c.code+'|'+t.id)}">Start</button>`}</li>`}).join('')}</ul>`:'<p class="small">No tasks right now.</p>'}
+      ${(c.sets||[]).length?`<p class="small"><b>Practice sets</b></p><div class="grid">${c.sets.map(s=>cardHTML({...s,id:'c|'+c.code+'|'+s.id,builtin:true,classSet:true,className:c.name})).join('')}</div>`:''}</div>`}).join('')
+    :'<p class="small">Your teacher can add you by email, or give you a 6-letter class code to type here.</p>'}</div>`;
   return'';
 }
 
@@ -1375,15 +1475,16 @@ async function joinStart(){
     startMode(j.session.mode);
   }catch(e){console.error(e);jErr(e.code==='permission-denied'?'This game is closed. Ask your teacher for a new code.':'Could not join. Check your internet connection.')}
 }
-async function hostSession(mode){
+async function hostSession(mode,classCode){
   if(!isTeacher())return;
   const st=S.set;
   try{
     let code=null;
     for(let t=0;t<8&&!code;t++){const c=String(100000+(crypto.getRandomValues(new Uint32Array(1))[0]%900000));const ex=await U.db.collection('sessions').doc(c).get();if(!ex.exists)code=c}
     if(!code)throw new Error('no code');
-    const d={hostId:U.user.uid,hostName:U.user.displayName||'Teacher',set:{...cleanSet(st),id:st.srcId||st.id},mode,open:true,createdAt:now()};
+    const d={hostId:U.user.uid,hostName:U.user.displayName||'Teacher',set:{...cleanSet(st),id:st.srcId||st.id},mode,open:true,createdAt:now()};if(classCode)d.classCode=classCode;
     await U.db.collection('sessions').doc(code).set(d);
+    if(classCode){const c=U.classes.find(x=>x.code===classCode);if(c&&await saveClass(c,{live:code}))c.live=code}
     U.sessions.unshift({...d,code,createdAt:{t:Date.now()}});openHost(code);
   }catch(e){console.error(e);toast('Could not create a game code. Check your internet connection.')}
 }
@@ -1455,8 +1556,8 @@ function renderResults(loading){
   ${loading?'<p class="small">Loading…</p>':U.sessions.length?`<ul class="resList">${U.sessions.map(h=>`<li><button class="resRow" data-act="host-view" data-id="${esc(h.code)}"><span class="resMain"><b>${esc(h.set.title)}</b><span>${esc(gname(h.mode))} · ${esc(when(h.createdAt))}</span></span><span class="resCode">${esc(fmtCode(h.code))}</span><i class="plan st ${h.open?'pro':''}">${h.open?'Open':'Ended'}</i><span class="resGo">View report →</span></button></li>`).join('')}</ul>`
   :'<div class="empty">No results yet. Open a set, choose <b>Assign with a game code</b>, and share the code with your students. Their scores show up here.</div>'}</div>`;
 }
-function downloadReport(){
-  const h=curSession();if(!h||!h._results)return;
+function downloadReport(h){
+  h=h||curSession();if(!h||!h._results)return;
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const qn=h.set.items.map((_,i)=>'Q'+(i+1));
   const rows=[['Name','Score','Correct','Total','Percent','Finished',...qn]].concat(h._results.map(r=>[r.name,r.score,r.correct,r.total,r.total?Math.round(r.correct/r.total*100)+'%':'',tsMs(r.at)?new Date(tsMs(r.at)).toLocaleString():'',...qn.map((_,i)=>Array.isArray(r.answers)?(r.answers[i]===1?'right':'wrong'):'')]));
@@ -1498,12 +1599,20 @@ document.addEventListener('click',e=>{
   else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
   else if(a==='join')openJoin('');
   else if(a==='results')openResults();
+  else if(a==='as-task')assignTask(false);
+  else if(a==='as-live')assignTask(true);
+  else if(a==='task-view')openTask(id);
+  else if(a==='dl-task')downloadTask();
+  else if(a==='task-start'){const[code,tid]=id.split('|');startTask(code,tid)}
+  else if(a==='live-join'){openJoin(id);joinCode()}
+  else if(a==='task-rm'){const c=curClass();if(!c)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again';b.classList.add('warn');return}const tasks=(c.tasks||[]).filter(t=>t.id!==id);saveClass(c,{tasks}).then(ok=>{if(ok){c.tasks=tasks;renderClass()}})}
+  else if(a==='inv-rm'){const c=curClass();if(!c)return;const invites=(c.invites||[]).filter(e=>e!==id);saveClass(c,{invites}).then(ok=>{if(ok){c.invites=invites;renderClass()}})}
   else if(a==='dl-report')downloadReport();
   else if(a==='fun'){const f=$('#jName');if(f){f.value=b.dataset.n;f.focus()}}
   else if(a==='fun-new'){S.join.fun=funNames();S.join.name=$('#jName').value;renderJoin()}
   else if(a==='host')hostSession($('#hostMode').value);
   else if(a==='host-view')openHost(id);
-  else if(a==='host-end'||a==='host-open'){const h=curSession();if(!h)return;const open=a==='host-open';U.db.collection('sessions').doc(h.code).update({open}).then(()=>{h.open=open;renderHost();toast(open?'Game reopened':'Game ended. New players can’t join.')}).catch(()=>toast('Could not update the game.'))}
+  else if(a==='host-end'||a==='host-open'){const h=curSession();if(!h)return;const open=a==='host-open';U.db.collection('sessions').doc(h.code).update({open}).then(()=>{h.open=open;if(h.classCode){const c=U.classes.find(x=>x.code===h.classCode);if(c&&(open||c.live===h.code)){c.live=open?h.code:null;saveClass(c,{live:c.live})}}renderHost();toast(open?'Game reopened':'Game ended. New players can’t join.')}).catch(()=>toast('Could not update the game.'))}
   else if(a==='copy-link'){const h=curSession();if(!h)return;const u=joinUrl(h.code);navigator.clipboard?navigator.clipboard.writeText(u).then(()=>toast('Join link copied'),()=>toast(u)):toast(u)}
   else if(a==='role'){const r=b.dataset.r;closeModal();if(roleResolve){roleResolve(r);roleResolve=null}}
   else if(a==='role-out'){closeModal();if(roleResolve){roleResolve(null);roleResolve=null}U.auth.signOut()}
