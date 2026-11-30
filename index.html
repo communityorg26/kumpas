@@ -206,6 +206,12 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .settings{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
 .settings label{color:var(--soft);font-weight:600;font-size:15px}
 .settings b{display:block;font:800 20px/1.1 var(--disp);color:var(--ink);margin-bottom:2px}
+.fsBtn,.fsExit{display:none!important}
+body.playing .fsBtn{display:inline-flex!important}
+body.playing.fs .fsExit{display:inline-flex!important}
+body.playing [data-act=join],body.playing #acctBtn{display:none}
+body.playing.fs .top{display:none}
+body.playing.fs #stage{min-height:calc(100svh - 80px)}
 .acct .av{display:none;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--blue);font:800 16px/28px var(--disp);text-align:center}
 .acct.in .av{display:inline-block}
 .plan{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:#ffffff2e;margin-left:4px}
@@ -330,7 +336,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <button class="tbtn" id="soundBtn" data-act="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="soundTxt">Sound: On</span></button>
     <button class="tbtn" data-act="join"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Join a game</span></button>
     <button class="tbtn acct" id="acctBtn" data-act="acct"><span class="av" id="acctAv"></span><span id="acctTxt">Log in</span></button>
-    <button class="tbtn" data-act="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button>
+    <button class="tbtn fsBtn" data-act="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button>
   </div>
 </header>
 
@@ -380,6 +386,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 <section class="view" id="vPlay">
   <div class="pbar">
     <button class="btn alt" data-act="modes">Quit</button>
+    <button class="btn alt fsExit" data-act="full">Exit full screen</button>
     <div class="pinfo"><b id="pTitle"></b><span id="pProg"></span></div>
     <div class="pscore" id="pScore"></div>
   </div>
@@ -518,7 +525,8 @@ let tos=[],ivs=[],raf=0;
 const later=(f,ms)=>{const t=setTimeout(f,ms);tos.push(t);return t};
 const every=(f,ms)=>{const t=setInterval(f,ms);ivs.push(t);return t};
 function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null}
-function show(id){cleanup();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));window.scrollTo(0,0)}
+function show(id){cleanup();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
+document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
 let toastT=0;
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
 
