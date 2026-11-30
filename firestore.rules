@@ -3,7 +3,7 @@ rules_version = '2';
 //
 // users/{uid}         plan ("free"/"pro"/"max") and role ("teacher"/"student"/"parent"/"other").
 //                     Users pick their role once. Only you (in the Firebase console) can change plan or role.
-// libraries/{uid}     ids of a user's own sets. Students can't have one. Free = 3 sets, Pro = 200.
+// libraries/{uid}     ids of a user's own sets. Students can't have one. Free = 3 sets, Pro = 500, Max = 2000.
 // sets/{id}           the sets themselves. Public by default (shown in Community); private needs Pro.
 // classes/{code}      a teacher's class. The document id IS the 6-character join code.
 //   members/{uid}     students who joined (they add themselves, the teacher can remove them)
@@ -24,7 +24,7 @@ service cloud.firestore {
     function ownerEmail() { return signedIn() && request.auth.token.email in ['campomanescamille10@gmail.com', 'campomanes.camille10@gmail.com'] && request.auth.token.email_verified == true; }
     function isPro() { return ownerEmail() || me().plan in ['pro', 'max']; }
     function isMax() { return ownerEmail() || me().plan == 'max'; }
-    function maxSets() { return isMax() ? 5000 : (isPro() ? 200 : 3); }
+    function maxSets() { return isMax() ? 2000 : (isPro() ? 500 : 3); }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
     function isAdmin() { return ownerEmail() || (signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('admin', false) == true); }
@@ -35,7 +35,7 @@ service cloud.firestore {
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 120
         && request.resource.data.items is list
-        && (request.resource.data.items.size() <= 200 || (isMax() && request.resource.data.items.size() <= 500))
+        && (request.resource.data.items.size() <= 300 || (isMax() && request.resource.data.items.size() <= 1000))
         && request.resource.data.visibility in ['public', 'private']
         && (request.resource.data.visibility == 'public' || isPro())
         && id in getAfter(/databases/$(db)/documents/libraries/$(request.auth.uid)).data.ids;

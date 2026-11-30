@@ -944,12 +944,12 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
    1. Firebase console > Project settings > Your apps > Web app > copy the config values here.
    2. Leave apiKey empty to run without login (sets save in this browser only). */
 const FIREBASE_CONFIG={apiKey:"AIzaSyByvUAqn3k4GtaGkxsLZQ-4v_0jLhLQeeU",authDomain:"kumpas-a8705.firebaseapp.com",projectId:"kumpas-a8705",storageBucket:"kumpas-a8705.firebasestorage.app",messagingSenderId:"341582693891",appId:"1:341582693891:web:590fd1b6457be95c98b036",measurementId:"G-WSKR7053XR"};
-const FREE_SET_LIMIT=3,PRO_SET_LIMIT=200,MAX_SET_LIMIT=5000;
+const FREE_SET_LIMIT=3,PRO_SET_LIMIT=500,MAX_SET_LIMIT=2000;
 const OWNER_EMAILS=['campomanescamille10@gmail.com'];   /* app owner: always Pro and admin (Gmail ignores dots) */
 const normEmail=e=>{e=String(e||'').trim().toLowerCase();const at=e.lastIndexOf('@');if(at<0)return e;let l=e.slice(0,at),d=e.slice(at+1);if(d==='gmail.com'||d==='googlemail.com'){l=l.split('+')[0].replace(/\./g,'');d='gmail.com'}return l+'@'+d};
 const GUEST_SETS=['b-fos','b-comp','b-math'];   /* sets guests can play without logging in */
 const GUEST_MODES=['quiz','tf'];
-const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20,MAX_CLASS_LIMIT=500;const PRO_ITEMS=300,MAX_ITEMS=1000,PRO_FOLDERS=50,MAX_FOLDERS=300;     /* classes a teacher can create */               /* games guests can play without logging in */
+const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=500,MAX_CLASS_LIMIT=2000;const PRO_ITEMS=300,MAX_ITEMS=1000,PRO_FOLDERS=50,MAX_FOLDERS=300;     /* classes a teacher can create */               /* games guests can play without logging in */
 /* ---- plan prices and payment ----
    Make one PayMongo payment link (or page) for each plan, then paste the links below.
    PayMongo links take Visa, Mastercard, GCash, Maya, GrabPay and online banking.
@@ -2395,7 +2395,7 @@ const isMax=()=>U.plan==='max'||isOwnerAcct();
 const planName=()=>isMax()?'Max':isPro()?'Pro':'Free';
 const planCls=()=>isMax()?' max':isPro()?' pro':'';
 const itemLimit=()=>isMax()?MAX_ITEMS:PRO_ITEMS;
-const lim=n=>n>=MAX_SET_LIMIT||n>=MAX_CLASS_LIMIT&&n<1000?'Unlimited':String(n);
+const lim=n=>String(n);
 const isGuest=()=>!U.user||!!U.user.isAnonymous;
 const guestSet=s=>GUEST_SETS.includes(s.id);
 const setLimit=()=>isMax()?MAX_SET_LIMIT:isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
@@ -2605,7 +2605,7 @@ function renderAccountPage(){
   const u=U.user;if(!u||u.isAnonymous)return go('home');
   const r=ROLES[U.role]||{name:'Account'},n=custom.length,lim=setLimit(),nm=(u.displayName||'').trim(),ini=(nm||u.email||'?')[0].toUpperCase();
   const google=(u.providerData||[]).some(p=>p&&p.providerId==='google.com');
-  const meter=(label,a,b)=>isMax()?`<div class="acMeter"><div><b>${label}</b><span>${a} · Unlimited</span></div></div>`:`<div class="acMeter"><div><b>${label}</b><span>${a} of ${b}</span></div><div class="meter"><i style="width:${Math.min(100,b?a/b*100:0)}%"></i></div></div>`;
+  const meter=(label,a,b)=>`<div class="acMeter"><div><b>${label}</b><span>${a} of ${b}</span></div><div class="meter"><i style="width:${Math.min(100,b?a/b*100:0)}%"></i></div></div>`;
   const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
   $('#vAccount').innerHTML=`<div class="wrap"><div class="mHead"><h1>Account &amp; settings</h1><p>Your profile, plan and how games play on this device.</p></div>
   <div class="acGrid">
@@ -2682,7 +2682,7 @@ function upgradeModal(reason){
   <div class="plans three">
     <div class="planCard"><b>Free</b><span class="pcPrice">${PRICE_CUR}0</span><ul><li>All ${MODES.length} games and hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${st?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets, shared with everyone</li>`}${tc?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul>${!isPro()&&U.user&&!U.user.isAnonymous?'<span class="pcNow">Your plan</span>':''}</div>
     <div class="planCard pro"><b>Pro</b><span class="pcPrice">${priceTxt('pro')}<small> / ${PRICE_PER}</small></span><ul><li>Everything in Free</li>${st?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${tc?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>Up to ${PRO_FOLDERS} private folders</li><li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul>${btn('pro')}</div>
-    <div class="planCard max"><b>Max <i>Unlimited</i></b><span class="pcPrice">${priceTxt('max')}<small> / ${PRICE_PER}</small></span><ul><li>Everything in Pro</li>${st?'':'<li>Unlimited sets</li>'}${tc?'<li>Unlimited classes</li>':''}<li>Unlimited folders</li>${st?'':`<li>Up to ${MAX_ITEMS} questions in one set</li>`}</ul>${btn('max')}</div>
+    <div class="planCard max"><b>Max</b><span class="pcPrice">${priceTxt('max')}<small> / ${PRICE_PER}</small></span><ul><li>Everything in Pro</li>${st?'':`<li>Up to ${MAX_SET_LIMIT} of your own sets</li>`}${tc?`<li>Up to ${MAX_CLASS_LIMIT} classes</li>`:''}<li>Up to ${MAX_FOLDERS} private folders</li>${st?'':`<li>Up to ${MAX_ITEMS} questions in one set</li>`}</ul>${btn('max')}</div>
   </div>
   <p class="small payNote">${payOn('pro')||payOn('max')?`<span class="payIcons" aria-hidden="true"><i>VISA</i><i>Mastercard</i><i>GCash</i><i>Maya</i></span>`:''}${esc(payOn('pro')||payOn('max')?UPGRADE_NOTE:UPGRADE_NOTE_REQ)}</p>
   ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>':U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}`);
@@ -2721,7 +2721,7 @@ async function decidePro(uid,ok){
 }
 function canAddSet(n=1){
   if(custom.length+n<=setLimit())return true;
-  upgradeModal(isMax()?'You have reached '+MAX_SET_LIMIT+' sets.':isPro()?'Pro holds '+PRO_SET_LIMIT+' sets. Go Max for unlimited sets, or delete some to make room.':'The Free plan holds '+FREE_SET_LIMIT+' of your own sets. Delete one, or upgrade for more.');
+  upgradeModal(isMax()?'You have reached '+MAX_SET_LIMIT+' sets.':isPro()?'Pro holds '+PRO_SET_LIMIT+' sets. Go Max for up to '+MAX_SET_LIMIT+' sets, or delete some to make room.':'The Free plan holds '+FREE_SET_LIMIT+' of your own sets. Delete one, or upgrade for more.');
   return false;
 }
 document.addEventListener('submit',e=>{const id=e.target.id;
@@ -2751,7 +2751,7 @@ function pickRole(){return new Promise(res=>{roleResolve=res;openModal(`<h2>Welc
   <p class="small">Only the Kumpas team can change this later. <button class="link" data-act="role-out">Sign out</button></p>`,true)})}
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);crypto.getRandomValues(r);return[...r].map(n=>A[n%A.length]).join('')}
 function newClassModal(){
-  if(U.classes.length>=classLimit())return upgradeModal(isMax()?'You have reached '+MAX_CLASS_LIMIT+' classes.':isPro()?'Pro includes '+PRO_CLASS_LIMIT+' classes. Go Max for unlimited classes.':'The Free plan includes '+FREE_CLASS_LIMIT+' classes. Go Pro for up to '+PRO_CLASS_LIMIT+', or Max for unlimited.');
+  if(U.classes.length>=classLimit())return upgradeModal(isMax()?'You have reached '+MAX_CLASS_LIMIT+' classes.':isPro()?'Pro includes '+PRO_CLASS_LIMIT+' classes. Go Max for up to '+MAX_CLASS_LIMIT+' classes.':'The Free plan includes '+FREE_CLASS_LIMIT+' classes. Go Pro for up to '+PRO_CLASS_LIMIT+', or Max for unlimited.');
   openModal(`<h2>New class</h2><p>Students join with a code. You choose which sets they can play.</p><form id="clsForm"><label for="clsName">Class name<input id="clsName" maxlength="60"></label><p class="err" id="clsErr"></p><button class="btn wide" type="submit">Create class</button></form>`);
 }
 async function saveClassSets(c){try{await U.db.collection('classes').doc(c.code).update({sets:c.sets})}catch(e){console.error(e);toast('Could not update the class.')}}
@@ -3197,7 +3197,7 @@ function saveFolders(){
 const newFolderId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function addFolder(name,firstRef){
   name=String(name||'').trim().slice(0,40);if(!name)return toast('Type a folder name.'),null;
-  if(U.folders.length>=(isMax()?MAX_FOLDERS:PRO_FOLDERS)){isMax()?toast('You can have up to '+MAX_FOLDERS+' folders.'):upgradeModal('Pro includes '+PRO_FOLDERS+' folders. Go Max for unlimited folders.');return null}
+  if(U.folders.length>=(isMax()?MAX_FOLDERS:PRO_FOLDERS)){isMax()?toast('You can have up to '+MAX_FOLDERS+' folders.'):upgradeModal('Pro includes '+PRO_FOLDERS+' folders. Go Max for up to '+MAX_FOLDERS+' folders.');return null}
   const f={id:newFolderId(),name,items:firstRef?[firstRef]:[]};U.folders.push(f);saveFolders();return f;
 }
 function renderFoldersPage(){
