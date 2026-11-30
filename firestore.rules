@@ -1,5 +1,5 @@
 rules_version = '2';
-// Kumpas — Firestore security rules
+// Kumpas - Firestore security rules
 //
 // users/{uid}         plan ("free"/"pro") and role ("teacher"/"student"/"parent"/"other").
 //                     Users pick their role once. Only you (in the Firebase console) can change plan or role.
@@ -19,6 +19,18 @@ service cloud.firestore {
     function maxSets() { return me().plan == 'pro' ? 200 : 3; }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
+    function okSet(id) {
+      return request.resource.data.keys().hasOnly(['ownerId', 'ownerName', 'title', 'subject', 'prompt', 'items', 'visibility', 'updatedAt'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 200
+        && request.resource.data.visibility in ['public', 'private']
+        && (request.resource.data.visibility == 'public' || me().plan == 'pro')
+        && id in getAfter(/databases/$(db)/documents/libraries/$(request.auth.uid)).data.ids;
+    }
 
     match /users/{uid} {
       allow read: if isOwner(uid);
@@ -45,22 +57,12 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // every user-made set. Public sets can be seen by anyone; private ones (Pro only) by the owner.
+    // every user-made set. Public sets: anyone can see. Private sets (Pro only): owner only.
     match /sets/{id} {
-      function okSet() {
-        let d = request.resource.data;
-        return d.keys().hasOnly(['ownerId', 'ownerName', 'title', 'subject', 'prompt', 'items', 'visibility', 'updatedAt'])
-          && d.ownerId == request.auth.uid
-          && d.title is string && d.title.size() > 0 && d.title.size() <= 120
-          && d.items is list && d.items.size() <= 200
-          && d.visibility in ['public', 'private']
-          && (d.visibility == 'public' || me().plan == 'pro')
-          && id in getAfter(/databases/$(db)/documents/libraries/$(request.auth.uid)).data.ids;
-      }
       allow read: if resource.data.visibility == 'public'
         || (signedIn() && resource.data.ownerId == request.auth.uid);
-      allow create: if signedIn() && me().role != 'student' && okSet();
-      allow update: if signedIn() && resource.data.ownerId == request.auth.uid && okSet();
+      allow create: if signedIn() && me().role != 'student' && okSet(id);
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid && okSet(id);
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
