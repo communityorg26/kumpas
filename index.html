@@ -520,6 +520,26 @@ html.acctLoading #classBand,html.acctLoading #setGrid,html.acctLoading #tabs,htm
 .tfOpt.yes input:checked+span{background:var(--leaf);border-color:var(--leaf);color:#fff}.tfOpt.no input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
 .tfOpt input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
 @media(max-width:600px){.pairRow{grid-template-columns:1fr}.gpList{grid-template-columns:repeat(3,1fr)}}
+/* ---- set maker: page 1 game picker, page 2 questions, publish dialog ---- */
+.mkAny{width:100%;display:flex;align-items:center;gap:16px;text-align:left;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:14px 18px;margin:6px 0 8px}
+.mkAny i{flex:none;width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--plum));color:#fff;font:800 30px var(--disp);font-style:normal}
+.mkAny b{display:block;font:800 19px var(--disp)}.mkAny em{font-style:normal;color:var(--soft);font-weight:600;font-size:14.5px}
+.mkAny:hover,.mkAny.on{border-color:var(--blue);box-shadow:0 4px 0 var(--blue)}
+.mkGroup{margin-top:22px}.mkGHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.mkGHead h2{font-size:22px;margin:0}.mkGHead span{color:var(--soft);font-weight:600;font-size:14.5px}
+.mkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.mkCard{display:flex;flex-direction:column;gap:6px;text-align:left;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:8px 8px 12px;transition:transform .15s}
+.mkCard i{display:block;width:100%;aspect-ratio:200/120;border-radius:12px;background:var(--mc);overflow:hidden}.mkCard i svg{width:100%;height:100%;display:block}
+.mkCard b{font:800 17px var(--disp);padding:0 4px}.mkCard span{color:var(--soft);font-weight:600;font-size:13.5px;line-height:1.3;padding:0 4px}
+.mkCard:hover{transform:translateY(-3px);border-color:var(--mc);box-shadow:0 5px 0 var(--mc)}
+.mkCard.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 12%,var(--card))}
+.edGame{display:flex;align-items:center;gap:14px;border-radius:18px;padding:10px 14px 10px 10px;background:color-mix(in srgb,var(--mc) 14%,var(--card));border:2px solid color-mix(in srgb,var(--mc) 45%,var(--line));margin-bottom:12px}
+.edGame i{flex:none;width:120px;aspect-ratio:200/120;border-radius:12px;background:var(--mc);overflow:hidden;display:block}.edGame i svg{width:100%;height:100%;display:block}
+.edGame i .gpAny{display:grid;place-items:center;height:100%;background:linear-gradient(135deg,var(--blue),var(--plum));color:#fff;font:800 34px var(--disp)}
+.edGame>span{flex:1;display:grid;gap:1px}.edGame small{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}.edGame b{font:800 22px var(--disp)}.edGame em{font-style:normal;color:var(--soft);font-weight:600;font-size:14px}
+#pubErr:empty{display:none}.edHint{margin:0 0 10px}.edFoot{display:flex;justify-content:center;margin:22px 0 8px}
+.pubRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pubBtns{justify-content:flex-end;margin-top:6px}
+#pubForm select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600}
+@media(max-width:600px){.mkGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mkCard span{display:none}.edGame{flex-wrap:wrap}.edGame i{width:90px}.edGame .btn{width:100%}.pubRow{grid-template-columns:1fr}}
 /* ---- modes page: teacher's pick ---- */
 .pickBanner{width:100%;display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:18px;align-items:center;border:0;border-radius:24px;padding:14px 22px 14px 14px;background:var(--mc);color:#fff;text-align:left;box-shadow:0 8px 0 #0003;margin:4px 0 6px}
 .pickBanner i{display:block;border-radius:16px;background:#ffffff26;overflow:hidden}.pickBanner i svg{display:block;width:100%;height:auto}
@@ -599,6 +619,8 @@ body.playing .top,#vPlay{zoom:1}
 .planCard.max{border-color:var(--plum);background:color-mix(in srgb,var(--plum) 8%,var(--card))}
 .planCard.max b i{font-style:normal;font-size:11px;background:var(--plum);color:#fff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;letter-spacing:.04em;text-transform:uppercase}
 .maxBtn{background:var(--plum)!important;box-shadow:0 5px 0 #5124ad!important}
+.pcPrice{display:block;font:800 30px/1.1 var(--disp);margin:4px 0 2px}.planCard .pcPrice small{font:700 14px Nunito,system-ui,sans-serif;color:var(--soft)}
+.payNote{display:grid;gap:8px}.payIcons{display:flex;gap:6px;flex-wrap:wrap}.payIcons i{font-size:11px;font-weight:800;font-style:normal;letter-spacing:.04em;padding:4px 9px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .pcNow{display:block;text-align:center;font-weight:800;color:var(--soft);padding:10px;border:2px dashed var(--line);border-radius:12px;margin-top:8px}
 .plan.max{background:var(--plum)!important;color:#fff!important}
 @media(max-width:700px){.plans.three{grid-template-columns:1fr}}
@@ -927,8 +949,17 @@ const OWNER_EMAILS=['campomanescamille10@gmail.com'];   /* app owner: always Pro
 const normEmail=e=>{e=String(e||'').trim().toLowerCase();const at=e.lastIndexOf('@');if(at<0)return e;let l=e.slice(0,at),d=e.slice(at+1);if(d==='gmail.com'||d==='googlemail.com'){l=l.split('+')[0].replace(/\./g,'');d='gmail.com'}return l+'@'+d};
 const GUEST_SETS=['b-fos','b-comp','b-math'];   /* sets guests can play without logging in */
 const GUEST_MODES=['quiz','tf'];
-const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20,MAX_CLASS_LIMIT=500;const PRO_ITEMS=200,MAX_ITEMS=500,PRO_FOLDERS=50,MAX_FOLDERS=300;     /* classes a teacher can create */               /* games guests can play without logging in */
-const UPGRADE_NOTE='Online payment is coming soon. Send a request and the Kumpas team will contact you to turn on your plan.';
+const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20,MAX_CLASS_LIMIT=500;const PRO_ITEMS=300,MAX_ITEMS=1000,PRO_FOLDERS=50,MAX_FOLDERS=300;     /* classes a teacher can create */               /* games guests can play without logging in */
+/* ---- plan prices and payment ----
+   Make one PayMongo payment link (or page) for each plan, then paste the links below.
+   PayMongo links take Visa, Mastercard, GCash, Maya, GrabPay and online banking.
+   Leave a link empty ('') to go back to "send a request". */
+const PRICES={pro:10,max:11},PRICE_CUR='$',PRICE_PER='month';
+const PAY_LINKS={pro:'',max:''};
+const payOn=pl=>!!PAY_LINKS[pl];
+const priceTxt=pl=>PRICE_CUR+PRICES[pl];
+const UPGRADE_NOTE='Pay with a Visa or Mastercard, GCash, Maya or online banking. Use the same email as your Kumpas account. Your plan turns on as soon as the Kumpas team sees your payment.';
+const UPGRADE_NOTE_REQ='Send a request and the Kumpas team will contact you to set up payment and turn on your plan.';
 /* ===================================================== */
 {
 const $=s=>document.querySelector(s);
@@ -2024,10 +2055,10 @@ const isTF=it=>it.c.length===2&&it.c[0]==='True'&&it.c[1]==='False';
 function openEditor(src,asCopy){
   ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),game:src.game||'',items:src.items.map(it=>({q:/^(Listen and spell the word\.|What is in the picture\?|Listen\. What is it\?)$/.test(it.q)?'':it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a,img:it.img||'',aud:it.aud||''}))}
     :{id:null,title:'',subject:'',prompt:'',level:(S.level&&S.level!=='all')?S.level:'',visibility:'public',game:'',items:[blank(),blank(),blank()]};
-  ed.folder=null;show('vEdit');renderEditor();
+  ed.folder=null;ed.step=src?'items':'pick';show('vEdit');renderEditor();
 }
 function setEdGame(g){
-  const from=FMT_OF(ed.game),to=FMT_OF(g);ed.game=g;
+  const from=FMT_OF(ed.game),to=FMT_OF(g);ed.game=g;ed.step='items';
   if(from!==to)ed.items=ed.items.map(it=>{
     const right=it.c[it.a]||'',wrongs=it.c.filter((c,k)=>k!==it.a&&c&&c!=='True'&&c!=='False');
     if(to==='tf')return{q:it.q,c:['True','False','',''],a:from==='tf'?it.a:0,img:it.img||'',aud:it.aud||''};
@@ -2054,26 +2085,22 @@ function itemHTML(it,i,fmt){
     <div class="choices">${[0,1,2,3].map(k=>`<label class="ch"><input type="radio" name="a${i}" data-f="a" data-i="${i}" data-k="${k}" ${it.a===k?'checked':''} aria-label="Answer ${k+1} is correct"><input id="c${i}_${k}" data-f="c" data-i="${i}" data-k="${k}" value="${esc(it.c[k])}" placeholder="Answer ${k+1}${k>1?' (optional)':''}"></label>`).join('')}</div>
     <p class="small">Tick the circle next to the correct answer. You need at least 2 answers.</p></div>`;
 }
+/* games grouped by the kind of content they need (like an activity picker) */
+const MK_GROUPS=[
+  {f:'mc',t:'Quiz games',d:'A question, the right answer, and wrong answers.',ks:['quiz','race','rapid','wheel','box','pop','catch','mole']},
+  {f:'pair',t:'Matching games',d:'A term or question and its answer. No wrong answers needed.',ks:['match','memory','flash','drag']},
+  {f:'word',t:'Word games',d:'Spelling words, with an optional clue or picture.',ks:['spell','guess','search']},
+  {f:'tf',t:'True or False',d:'Statements that are either true or false.',ks:['tf']}];
 function renderEditor(){
-  const fmt=FMT_OF(ed.game),F=FMT_INFO[fmt],gm=MODES.find(m=>m.k===ed.game);
+  if(ed.step==='pick')return renderPicker();
+  const fmt=FMT_OF(ed.game),F=FMT_INFO[fmt],gm=MODES.find(m=>m.k===ed.game),word=fmt==='word'?'words':fmt==='tf'?'statements':fmt==='pair'?'pairs':'questions';
+  const sib=(MK_GROUPS.find(g=>g.f===fmt)||{ks:[]}).ks.filter(k=>k!==ed.game).map(k=>(MODES.find(m=>m.k===k)||{}).name).filter(Boolean),
+    also=!gm?'Questions with a right answer and wrong answers work in every game.':fmt==='mc'?'Every game can use these questions.':fmt==='tf'?'Also plays as a Quiz with two answers.':'Also plays as '+sib.slice(0,-1).join(', ')+(sib.length>1?' and ':'')+sib.slice(-1)+'.';
   $('#vEdit').innerHTML=`<div class="wrap">
-  <div class="edHead"><h1>${ed.id?'Edit set':'New set'}${ed.folder&&folderName(ed.folder)?`<small class="edIn">${FOLDER_SVG} in ${esc(folderName(ed.folder))}</small>`:''}</h1><div class="row"><button class="btn alt" data-act="ed-cancel">Cancel</button><button class="btn" data-act="ed-save">Save set</button></div></div>
+  <div class="edHead"><h1>${ed.id?'Edit set':'Add your '+word}${ed.folder&&folderName(ed.folder)?`<small class="edIn">${FOLDER_SVG} in ${esc(folderName(ed.folder))}</small>`:''}</h1><div class="row"><button class="btn alt" data-act="ed-cancel">Cancel</button><button class="btn" data-act="ed-publish">${ed.id?'Save':'Publish'}</button></div></div>
+  <div class="edGame" style="--mc:${gm?MODE_COL[gm.k]:'var(--blue)'}"><i>${gm?PICT[gm.k]:'<b class="gpAny">★</b>'}</i><span><small>Game</small><b>${gm?esc(gm.name):'Any game'}</b><em>${esc(also)}</em></span><button class="btn alt" data-act="ed-change">Change game</button></div>
   <p class="err" id="edErr"></p>
-  <div class="panel gamePick"><div class="gpHead"><b>1. Which game is this set for?</b><span class="small">The question boxes below change to fit the game you pick.</span></div>
-    <div class="gpList"><button class="gpOpt any${!ed.game?' on':''}" data-act="ed-game" data-k=""><i class="gpAny">★</i><span>Any game</span></button>${MODES.map(m=>`<button class="gpOpt${ed.game===m.k?' on':''}" data-act="ed-game" data-k="${m.k}" style="--mc:${MODE_COL[m.k]}"><i>${PICT[m.k]}</i><span>${m.name}</span></button>`).join('')}</div>
-    <p class="gpNote">${gm?`<b>${esc(gm.name)}</b> opens first when this set is played. ${fmt==='word'?'Students can also play Word Guess and Word Search with these words.':fmt==='pair'?'Students can also play Match Up, Memory Pairs, Flash Cards and Drag & Drop.':fmt==='tf'?'Students can also play it as a Quiz with two answers.':'Every game can use these questions.'}`:'Questions with a correct answer and wrong answers work in every game.'}</p></div>
-  <div class="panel grid3"><b class="stepT">2. About the set</b>
-    <label for="edTitle">Title<input id="edTitle" data-f="title" value="${esc(ed.title)}" placeholder="${fmt==='word'?'e.g. Grade 3 Spelling Words':'e.g. Parts of a Plant'}"></label>
-    <label for="edSubject">Subject<input id="edSubject" data-f="subject" list="subjList" value="${esc(ed.subject)}" placeholder="e.g. ${fmt==='word'?'English':'Science'}"></label>
-    <label for="edLevel">Level<select id="edLevel" data-f="level"><option value="">Any level</option>${LEVELS.map(l=>`<option value="${l.k}" ${ed.level===l.k?'selected':''}>${l.name}${l.sub?' ('+l.sub+')':''}</option>`).join('')}</select></label>
-    <label for="edPrompt">Instruction above each ${fmt==='word'?'word':fmt==='tf'?'statement':'question'} (optional)<input id="edPrompt" data-f="prompt" value="${esc(ed.prompt)}" placeholder="${fmt==='word'?'e.g. Spell the word.':fmt==='tf'?'e.g. True or false?':'e.g. Which planet is it?'}"></label>
-    <datalist id="subjList">${Object.keys(COLORS).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
-  </div>
-  <div class="panel vis"><b>Who can see this set?</b>
-    <label class="visOpt"><input type="radio" name="vis" data-f="visibility" value="public" ${ed.visibility!=='private'?'checked':''}><span><b>Everyone</b>Shared in Community so other teachers and students can play it.</span></label>
-    <label class="visOpt${isPro()?'':' proOnly'}"><input type="radio" name="vis" data-f="visibility" value="private" ${ed.visibility==='private'?'checked':''}><span><b>Only me${isPro()?'':' <i class="plan pro">Pro</i>'}</b>Private. Only you (and classes you add it to) can see it.</span></label>
-  </div>
-  <div class="stepRow"><b class="stepT">3. Add your ${fmt==='word'?'words':fmt==='tf'?'statements':fmt==='pair'?'pairs':'questions'}</b><span class="small">${esc(F.hint)}</span></div>
+  <p class="small edHint">${esc(F.hint)}</p>
   <details class="panel quick"><summary>Quick add: paste many at once</summary>
     <p>One per line:<br><code>${esc(F.quick)}</code></p>
     <textarea id="edQuick" rows="6" placeholder="${esc(F.ph)}"></textarea>
@@ -2081,8 +2108,42 @@ function renderEditor(){
   </details>
   <div id="edList">${ed.items.map((it,i)=>itemHTML(it,i,fmt)).join('')}</div>
   <button class="btn alt wide" data-act="ed-add">+ Add ${fmt==='word'?'a word':fmt==='tf'?'a statement':fmt==='pair'?'a pair':'a question'}</button>
+  <div class="edFoot"><button class="btn bigBtn" data-act="ed-publish">${ed.id?'Save changes':'Publish set'}</button></div>
 </div>`;
 }
+/* page 1: choose the game */
+function renderPicker(){
+  const card=m=>`<button class="mkCard${ed.game===m.k?' on':''}" data-act="ed-game" data-k="${m.k}" style="--mc:${MODE_COL[m.k]}"><i>${PICT[m.k]}</i><b>${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`;
+  $('#vEdit').innerHTML=`<div class="wrap">
+  <div class="edHead"><h1>What do you want to make?${ed.folder&&folderName(ed.folder)?`<small class="edIn">${FOLDER_SVG} in ${esc(folderName(ed.folder))}</small>`:''}</h1><div class="row">${ed.id||ed.items.some(it=>it.q.trim()||it.c.some(c=>c.trim()&&c!=='True'&&c!=='False'))?'<button class="btn alt" data-act="ed-back">Back to questions</button>':''}<button class="btn alt" data-act="ed-cancel">Cancel</button></div></div>
+  <p class="pageIntro">Pick a game. The next page gives you the right boxes for it. Students can still play your set in other games that fit.</p>
+  <button class="mkAny${!ed.game?' on':''}" data-act="ed-game" data-k=""><i>★</i><span><b>Not sure? Make a quiz set for any game</b><em>Type a question, the right answer and wrong answers. It works in every game.</em></span></button>
+  ${MK_GROUPS.map(g=>`<section class="mkGroup"><div class="mkGHead"><h2>${g.t}</h2><span>${esc(g.d)}</span></div><div class="mkGrid">${g.ks.map(k=>MODES.find(m=>m.k===k)).filter(Boolean).map(card).join('')}</div></section>`).join('')}
+</div>`;
+}
+/* last step: name it and choose who sees it, then publish */
+function openPublish(){
+  const fmt=FMT_OF(ed.game);
+  openModal(`<h2>${ed.id?'Save changes':'Publish your set'}</h2><p>Give it a name so you can find it later.</p>
+  <form id="pubForm" novalidate>
+    <p class="err" id="pubErr"></p>
+    <label>Title<input id="pubTitle" data-pf="title" value="${esc(ed.title)}" placeholder="${fmt==='word'?'e.g. Grade 3 Spelling Words':'e.g. Parts of a Plant'}" autocomplete="off"></label>
+    <div class="pubRow"><label>Subject<input data-pf="subject" list="pubSubj" value="${esc(ed.subject)}" placeholder="e.g. ${fmt==='word'?'English':'Science'}"></label>
+    <label>Level<select data-pf="level"><option value="">Any level</option>${LEVELS.map(l=>`<option value="${l.k}" ${ed.level===l.k?'selected':''}>${l.name}${l.sub?' ('+l.sub+')':''}</option>`).join('')}</select></label></div>
+    <label>Instruction above each ${fmt==='word'?'word':fmt==='tf'?'statement':'question'} (optional)<input data-pf="prompt" value="${esc(ed.prompt)}" placeholder="${fmt==='word'?'e.g. Spell the word.':fmt==='tf'?'e.g. True or false?':'e.g. Which planet is it?'}"></label>
+    <datalist id="pubSubj">${Object.keys(COLORS).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="vis"><b>Who can see it?</b>
+      <label class="visOpt"><input type="radio" name="pvis" data-pf="visibility" value="public" ${ed.visibility!=='private'?'checked':''}><span><b>Everyone</b>Shared in Community so other teachers and students can play it.</span></label>
+      <label class="visOpt${isPro()?'':' proOnly'}"><input type="radio" name="pvis" data-pf="visibility" value="private" ${ed.visibility==='private'&&isPro()?'checked':''} ${isPro()?'':'disabled'}><span><b>Only me${isPro()?'':' <i class="plan pro">Pro</i>'}</b>${isPro()?'Private. Only you (and classes you add it to) can see it.':'Go Pro to keep sets private.'}</span></label>
+    </div>
+    <div class="row pubBtns"><button type="button" class="btn alt" data-act="mclose">Back to editing</button><button type="submit" class="btn">${ed.id?'Save':'Publish'}</button></div>
+  </form>`);
+  if(ed.visibility==='private'&&!isPro())ed.visibility='public';
+  const t=$('#pubTitle');if(t)t.focus();
+  $('#pubForm').onsubmit=e=>{e.preventDefault();publishEditor()};
+}
+$('#mbox').addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.pf;if(!f||!ed)return;ed[f]=t.value});
+$('#mbox').addEventListener('change',e=>{const t=e.target,f=t.dataset&&t.dataset.pf;if(!f||!ed)return;ed[f]=t.value});
 $('#vEdit').addEventListener('input',e=>{
   const t=e.target,f=t.dataset.f;if(!f||!ed)return;const i=+t.dataset.i,k=+t.dataset.k;
   if(f==='q')ed.items[i].q=t.value;else if(f==='c')ed.items[i].c[k]=t.value;else if(f==='a')ed.items[i].a=k;else if(f==='visibility'){if(t.value==='private'&&!isPro()){t.checked=false;$('[name=vis][value=public]').checked=true;ed.visibility='public';return upgradeModal('Private sets are a Pro feature. Free sets are shared with everyone in Community.')}ed.visibility=t.value}else if(f!=='quick')ed[f]=t.value;
@@ -2119,8 +2180,18 @@ $('#vEdit').addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.data
 $('#vEdit').addEventListener('change',async e=>{const t=e.target;if(!t.dataset||t.dataset.pic===undefined||!ed)return;const i=+t.dataset.pic,f=t.files&&t.files[0];if(!f)return;
   try{const d=await shrinkImage(f);ed.items[i].img=d;renderEditor();toast('Picture added')}catch(err){toast('That file is not a picture we can use. Try a JPG or PNG.')}});
 function saveEditor(){
-  const err=m=>{$('#edErr').textContent=m;window.scrollTo(0,0)};
-  if(!ed.title.trim())return err('Give your set a title.');
+  const items=checkItems();if(items)openPublish();
+}
+function publishEditor(){
+  const pe=m=>{const x=$('#pubErr');if(x)x.textContent=m};
+  if(!ed.title.trim()){pe('Give your set a title.');const t=$('#pubTitle');if(t)t.focus();return}
+  if(ed.visibility==='private'&&!isPro())return pe('Private sets are a Pro feature. Choose Everyone, or go Pro.');
+  const items=checkItems();if(!items)return closeModal();
+  closeModal();finishSave(items);
+}
+function checkItems(){
+  const err=m=>{$('#edErr').textContent=m;window.scrollTo(0,0);return null};
+  $('#edErr').textContent='';
   const fmt=FMT_OF(ed.game),one=FMT_INFO[fmt].one,items=[];
   for(let i=0;i<ed.items.length;i++){
     const it=ed.items[i],q=it.q.trim(),n=one+' '+(i+1);
@@ -2143,7 +2214,9 @@ function saveEditor(){
   if(!items.length)return err('Add at least one '+one.toLowerCase()+'.');
   if(items.length>itemLimit())return err('A set can have up to '+itemLimit()+' '+one.toLowerCase()+'s'+(isMax()?'.':' on your plan. Go Max for up to '+MAX_ITEMS+'.'));
   {const kb=Math.round(JSON.stringify(items).length/1024);if(kb>850)return err('This set has too many pictures or sounds to save ('+kb+' KB of 850 KB). Remove a few, use shorter sounds, or split it into two sets.')}
-  if(ed.visibility==='private'&&!isPro())return err('Private sets are a Pro feature. Choose Everyone, or go Pro.');
+  return items;
+}
+function finishSave(items){
   const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',game:ed.game||'',items,visibility:ed.visibility==='private'?'private':'public'};
   const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
   saveCustom([set]);
@@ -2601,23 +2674,25 @@ function accountModal(){
 function upgradeModal(reason){
   const st=U.role==='student',tc=U.role==='teacher',pending=U.proReq&&U.proReq.status==='pending';
   const btn=pl=>!U.user||U.user.isAnonymous?'':(pl==='pro'&&isPro())||(pl==='max'&&isMax())?'<span class="pcNow">Your plan</span>'
+    :pending&&payOn(pl)&&(U.proReq.plan||'pro')===pl?`<button class="btn wide alt" data-act="pro-reopen" data-plan="${pl}">Open payment page again</button>`
     :pending?`<button class="btn wide" disabled>${U.proReq.plan===pl||(!U.proReq.plan&&pl==='pro')?'Request sent':'Request pending'}</button>`
+    :payOn(pl)?`<button class="btn wide${pl==='max'?' maxBtn':''}" data-act="pro-pay" data-plan="${pl}">Pay ${priceTxt(pl)} for ${pl==='max'?'Max':'Pro'}</button>`
     :`<button class="btn wide${pl==='max'?' maxBtn':''}" data-act="pro-req" data-plan="${pl}">Request ${pl==='max'?'Max':'Pro'}</button>`;
   openModal(`<h2>Kumpas plans</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
   <div class="plans three">
-    <div class="planCard"><b>Free</b><ul><li>All ${MODES.length} games and hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${st?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets, shared with everyone</li>`}${tc?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul>${!isPro()&&U.user&&!U.user.isAnonymous?'<span class="pcNow">Your plan</span>':''}</div>
-    <div class="planCard pro"><b>Pro</b><ul><li>Everything in Free</li>${st?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${tc?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>Up to ${PRO_FOLDERS} private folders</li><li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul>${btn('pro')}</div>
-    <div class="planCard max"><b>Max <i>Unlimited</i></b><ul><li>Everything in Pro</li>${st?'':'<li>Unlimited sets</li>'}${tc?'<li>Unlimited classes</li>':''}<li>Unlimited folders</li>${st?'':`<li>Up to ${MAX_ITEMS} questions in one set</li>`}</ul>${btn('max')}</div>
+    <div class="planCard"><b>Free</b><span class="pcPrice">${PRICE_CUR}0</span><ul><li>All ${MODES.length} games and hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${st?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets, shared with everyone</li>`}${tc?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul>${!isPro()&&U.user&&!U.user.isAnonymous?'<span class="pcNow">Your plan</span>':''}</div>
+    <div class="planCard pro"><b>Pro</b><span class="pcPrice">${priceTxt('pro')}<small> / ${PRICE_PER}</small></span><ul><li>Everything in Free</li>${st?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${tc?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>Up to ${PRO_FOLDERS} private folders</li><li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul>${btn('pro')}</div>
+    <div class="planCard max"><b>Max <i>Unlimited</i></b><span class="pcPrice">${priceTxt('max')}<small> / ${PRICE_PER}</small></span><ul><li>Everything in Pro</li>${st?'':'<li>Unlimited sets</li>'}${tc?'<li>Unlimited classes</li>':''}<li>Unlimited folders</li>${st?'':`<li>Up to ${MAX_ITEMS} questions in one set</li>`}</ul>${btn('max')}</div>
   </div>
-  <p class="small">${esc(UPGRADE_NOTE)}</p>
+  <p class="small payNote">${payOn('pro')||payOn('max')?`<span class="payIcons" aria-hidden="true"><i>VISA</i><i>Mastercard</i><i>GCash</i><i>Maya</i></span>`:''}${esc(payOn('pro')||payOn('max')?UPGRADE_NOTE:UPGRADE_NOTE_REQ)}</p>
   ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>':U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}`);
 }
-async function requestPro(plan){
+async function requestPro(plan,paying){
   plan=plan==='max'?'max':'pro';
   try{
     const d={uid:U.user.uid,name:U.user.displayName||'',email:U.user.email||'',role:U.role||'',plan,status:'pending',at:now()};
     await U.db.collection('proRequests').doc(U.user.uid).set(d);
-    U.proReq=d;upgradeModal('');toast((plan==='max'?'Max':'Pro')+' request sent. The Kumpas team will contact you at '+(U.user.email||'your email')+'.',6000);
+    U.proReq=d;upgradeModal('');toast(paying?'Finish paying in the new tab. Your '+(plan==='max'?'Max':'Pro')+' plan turns on once the payment is confirmed.':(plan==='max'?'Max':'Pro')+' request sent. The Kumpas team will contact you at '+(U.user.email||'your email')+'.',7000);
   }catch(e){console.error(e);toast(e.code==='permission-denied'?'Could not send: the database rules in Firebase need to be published again.':'Could not send the request. Check your internet connection.',7000)}
 }
 async function openAdmin(){
@@ -2630,7 +2705,7 @@ function renderAdmin(){
   const pend=r?r.filter(x=>x.status==='pending'):[],rest=r?r.filter(x=>x.status!=='pending'):[];
   const row=x=>`<li><span><b>${esc(x.name||'(no name)')}</b><br><span class="small">${esc(x.email)} · ${esc(x.role)} · wants <b>${x.plan==='max'?'Max':'Pro'}</b> · ${esc(when(x.at))}</span></span>${x.status==='pending'?`<span class="row"><button class="btn" data-act="adm-ok" data-id="${esc(x.uid)}">Approve ${x.plan==='max'?'Max':'Pro'}</button><button class="mini" data-act="adm-no" data-id="${esc(x.uid)}">Decline</button></span>`:`<i class="plan ${x.status==='approved'?'pro':''} st">${x.status==='approved'?'Approved':'Declined'}</i>`}</li>`;
   $('#vAdmin').innerHTML=`<div class="wrap"><button class="btn alt" data-act="home">← Home</button>
-  <div class="mHead"><span class="chip">Admin</span><h1>Pro requests</h1><p>Approve a request after the user has paid. Their account switches to Pro the next time they open the app.</p></div>
+  <div class="mHead"><span class="chip">Admin</span><h1>Pro requests</h1><p>Approve a request after the user has paid. Check your PayMongo dashboard for a payment from the same email (Pro ${esc(priceTxt('pro'))}, Max ${esc(priceTxt('max'))}). Their account switches plan the next time they open the app.</p></div>
   <section class="panel"><h2>Waiting (${pend.length})</h2>${r?(pend.length?`<ul class="clist adm">${pend.map(row).join('')}</ul>`:'<p class="small">No new requests.</p>'):'<p class="small">Loading…</p>'}</section>
   ${rest.length?`<section class="panel"><h2>Done</h2><ul class="clist adm">${rest.map(row).join('')}</ul></section>`:''}</div>`;
 }
@@ -3282,6 +3357,8 @@ document.addEventListener('click',e=>{
   else if(a==='upgrade')upgradeModal('');
   else if(a==='mclose')closeModal();
   else if(a==='pro-req')requestPro(b.dataset.plan);
+  else if(a==='pro-reopen'){const pl=b.dataset.plan==='max'?'max':'pro';if(!window.open(PAY_LINKS[pl],'_blank','noopener'))location.href=PAY_LINKS[pl]}
+  else if(a==='pro-pay'){const pl=b.dataset.plan==='max'?'max':'pro';const w=window.open(PAY_LINKS[pl],'_blank','noopener');if(!w)location.href=PAY_LINKS[pl];requestPro(pl,true)}
   else if(a==='admin'){closeModal();openAdmin()}
   else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
   else if(a==='join')openJoin('',true);
@@ -3329,14 +3406,16 @@ document.addEventListener('click',e=>{
     custom=custom.filter(s=>s.id!==id);delArm=null;saveCustom([],[id]);renderHome();toast('Set deleted');
   }
   else if(a==='export'){if(isGuest())return loginGate('Log in to export your sets.');exportSets()}
-  else if(a==='ed-game')setEdGame(b.dataset.k);
+  else if(a==='ed-game'){setEdGame(b.dataset.k);window.scrollTo(0,0)}
   else if(a==='ed-pic-rm'){ed.items[+b.dataset.i].img='';renderEditor()}
   else if(a==='ed-aud-rm'){ed.items[+b.dataset.i].aud='';renderEditor()}
   else if(a==='ed-rec')toggleRec(+b.dataset.i);
   else if(a==='ed-add'){ed.items.push(FMT_OF(ed.game)==='tf'?{q:'',c:['True','False','',''],a:0}:blank());renderEditor();const n=ed.items.length-1;$('#q'+n).focus()}
   else if(a==='ed-del'){ed.items.splice(+b.dataset.i,1);if(!ed.items.length)ed.items.push(blank());renderEditor()}
   else if(a==='ed-quick')quickAdd();
-  else if(a==='ed-save')saveEditor();
+  else if(a==='ed-save'||a==='ed-publish')saveEditor();
+  else if(a==='ed-change'){ed.step='pick';renderEditor();window.scrollTo(0,0)}
+  else if(a==='ed-back'){ed.step='items';renderEditor();window.scrollTo(0,0)}
   else if(a==='ed-cancel'){if(REC)REC.stop();const back=ed&&ed.folder;ed=null;if(back){show('vFolders');renderFoldersPage()}else{show('vHome');renderHome()}}
   else if(a==='folder-new'){if(!isPro())return upgradeModal('Folders are a Pro feature.');if(!canCreate())return;if(canAddSet()){const fid=S.folder;openEditor(null);ed.folder=fid;renderEditor()}}
   else if(a==='folder-add'){if(!isPro())return upgradeModal('Folders are a Pro feature.');addToFolderModal()}
