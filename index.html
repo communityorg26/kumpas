@@ -238,6 +238,13 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .tasks li{gap:10px}.tasks .btn{min-height:40px;padding:6px 16px}.tdone{opacity:.7}
 .plan.late{background:var(--red);color:#fff}
 .stRow{align-items:center}.stRow .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.searchRow{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:4px 8px 4px 14px;margin:-8px 0 14px}
+.searchRow[hidden]{display:none}
+.searchRow:focus-within{border-color:var(--blue)}
+.searchRow svg{width:22px;height:22px;color:var(--soft);flex:none}
+.searchRow input{flex:1;border:0!important;background:transparent!important;font-size:17px!important;padding:10px 4px!important;outline:none}
+.searchRow input:focus{outline:none}
+.searchRow .mini[hidden]{display:none}
 .levels{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 22px}
 .levels[hidden]{display:none}
 .lvl{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-weight:800;display:grid;text-align:left;line-height:1.15}
@@ -427,6 +434,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
         <button class="tab" data-act="filter" data-f="mine">My sets</button>
       </div>
     </div>
+    <div class="searchRow" id="searchRow"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="searchIn" type="search" placeholder="Search sets by title, subject or question" aria-label="Search sets" autocomplete="off"><button class="mini" id="searchClear" data-act="search-clear" hidden>Clear</button></div>
     <div class="levels" id="levels" role="group" aria-label="Level"></div>
     <div class="acctLoader" role="status"><span class="spin"></span>Loading your account…</div>
     <div id="classBand"></div>
@@ -611,7 +619,7 @@ const getSet=id=>{
 const saveCustom=(changed=[],removed=[])=>{if(U.user){const p=saveCloud(changed,removed);syncClasses();return p}if(!store.set('kumpas.sets.v1',custom)) toast('Could not save in this browser. Use Export to keep a copy.')};
 
 /* ---------- Shared state ---------- */
-const S={set:null,mode:null,scores:[0,0],filter:'all',level:'all',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview','outline')};
+const S={set:null,mode:null,scores:[0,0],filter:'all',level:'all',q:'',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview','outline')};
 let tos=[],ivs=[],raf=0;
 const later=(f,ms)=>{const t=setTimeout(f,ms);tos.push(t);return t};
 const every=(f,ms)=>{const t=setInterval(f,ms);ivs.push(t);return t};
@@ -651,7 +659,11 @@ function renderHome(){
   $('#levels').hidden=g;
   $('#levels').innerHTML=[{k:'all',name:'All levels',sub:''},...LEVELS].map(l=>`<button class="lvl${S.level===l.k?' on':''}" data-act="level" data-f="${l.k}">${l.name}${l.sub?`<small>${l.sub}</small>`:''}</button>`).join('');
   const lvOk=s=>g||S.level==='all'||levelsOf(s).includes(S.level);
-  const list=(S.filter==='community'?(U.community||[]).map(x=>({...x,id:'p|'+x.id,builtin:true,community:true})):allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)))).filter(lvOk);
+  $('#searchRow').hidden=g;$('#searchClear').hidden=!S.q;
+  const words=g?[]:S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay=s=>[s.title,s.subject,s.ownerName,s.prompt,...levelsOf(s).map(levelName),...(s.items||[]).flatMap(it=>[it.q,...(it.c||[])])].join(' ').toLowerCase();
+  const qOk=s=>!words.length||words.every(w=>hay(s).includes(w));
+  const list=(S.filter==='community'?(U.community||[]).map(x=>({...x,id:'p|'+x.id,builtin:true,community:true})):allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)))).filter(lvOk).filter(qOk);
   $('#libFoot').hidden=g||!canCreate();
   $('#tabs').hidden=g;
   $('#classBand').innerHTML=(isTeacher()?'':joinBoxHTML())+classBandHTML();
@@ -661,7 +673,8 @@ function renderHome(){
   const make=S.filter==='ready'||g||!canCreate()?'':g?`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Log in free to create and save your own sets.</span></button>`:`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Type your questions, or paste a whole list at once.</span></button>`;
   const mineTab=document.querySelector('#tabs [data-f=mine]');if(mineTab)mineTab.textContent=isGuest()?'My sets':'My sets ('+custom.length+'/'+setLimit()+')';
   const cards=list.map(cardHTML).join('');
-  $('#setGrid').innerHTML=(S.filter==='community'?'':make)+(cards||(S.filter==='mine'?`<p class="empty">No sets of your own yet. Make one, or import a file you exported before.</p>`:S.filter==='community'?`<p class="empty">${U.communityLoaded?'No shared sets yet. Sets other users make will show up here.':'Loading shared sets…'}</p>`:''));
+  if(words.length&&!list.length){$('#setGrid').innerHTML=`<p class="empty">No sets match “${esc(S.q)}”${S.level!=='all'?' in '+esc(levelName(S.level)):''}. Try other words${S.filter!=='community'?', or check the Community tab':''}.</p>`;return}
+  $('#setGrid').innerHTML=(S.filter==='community'||words.length?'':make)+(cards||(S.filter==='mine'?`<p class="empty">No sets of your own yet. Make one, or import a file you exported before.</p>`:S.filter==='community'?`<p class="empty">${U.communityLoaded?'No shared sets yet. Sets other users make will show up here.':'Loading shared sets…'}</p>`:''));
 }
 
 /* ---------- Mode picker ---------- */
@@ -947,6 +960,7 @@ function exportSets(){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kumpas-sets.json';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Exported '+custom.length+' set'+(custom.length===1?'':'s'));
 }
+let sT=0;$('#searchIn').addEventListener('input',e=>{clearTimeout(sT);sT=setTimeout(()=>{S.q=e.target.value.trim();renderHome()},150)});
 $('#importFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.sets;if(!Array.isArray(arr))throw 0;let n=0;const added=[];
@@ -1641,6 +1655,7 @@ document.addEventListener('click',e=>{
   else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
   else if(a==='join')openJoin('');
   else if(a==='results')openResults();
+  else if(a==='search-clear'){S.q='';$('#searchIn').value='';renderHome();$('#searchIn').focus()}
   else if(a==='level'){store.set('kumpas.level',b.dataset.f);renderHome()}
   else if(a==='as-task')assignTask(false);
   else if(a==='as-live')assignTask(true);
