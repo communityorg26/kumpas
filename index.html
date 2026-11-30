@@ -464,6 +464,36 @@ html.acctLoading #classBand,html.acctLoading #setGrid,html.acctLoading #tabs,htm
 .playing #vPlay,.playing #vPlay *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .qnav{display:flex;gap:8px;margin-left:auto}.qnav[hidden]{display:none}.qnav .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px}.qnav .btn:disabled{opacity:.4}
 @media(max-width:600px){.qnav .btn{padding:8px 10px;font-size:14px}}
+/* ---- set maker: game first ---- */
+.gamePick{display:grid;gap:12px}
+.gpHead{display:grid;gap:2px}.gpHead b,.stepT{font:800 18px var(--disp)}
+.grid3 .stepT{grid-column:1/-1}
+.stepRow{display:grid;gap:2px;margin:18px 0 8px}
+.gpList{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.gpOpt{display:grid;gap:4px;justify-items:center;border:3px solid var(--line);background:var(--card);border-radius:14px;padding:8px 6px 8px;font:800 13.5px/1.15 var(--body);color:var(--ink);text-align:center}
+.gpOpt i{display:block;width:100%;aspect-ratio:200/120;border-radius:9px;background:var(--mc);overflow:hidden}.gpOpt i svg{width:100%;height:100%;display:block}
+.gpOpt .gpAny{display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--plum));color:#fff;font-size:34px;font-style:normal}
+.gpOpt:hover{border-color:color-mix(in srgb,var(--mc,var(--blue)) 55%,var(--line))}
+.gpOpt.on{border-color:var(--mc,var(--blue));background:color-mix(in srgb,var(--mc,var(--blue)) 12%,var(--card));box-shadow:0 4px 0 var(--mc,var(--blue))}
+.gpNote{margin:0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--sun) 22%,var(--card));font-weight:600;font-size:14.5px}
+.pairRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pairRow label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--soft)}
+.bigIn{font:800 22px var(--disp)!important;letter-spacing:.04em}
+.tfPick{display:flex;gap:10px;margin-top:10px}
+.tfOpt{flex:1;position:relative;cursor:pointer}.tfOpt input{position:absolute;opacity:0}
+.tfOpt span{display:block;text-align:center;padding:12px;border-radius:12px;border:3px solid var(--line);font:800 18px var(--disp)}
+.tfOpt.yes input:checked+span{background:var(--leaf);border-color:var(--leaf);color:#fff}.tfOpt.no input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.tfOpt input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){.pairRow{grid-template-columns:1fr}.gpList{grid-template-columns:repeat(3,1fr)}}
+/* ---- modes page: teacher's pick ---- */
+.pickBanner{width:100%;display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:18px;align-items:center;border:0;border-radius:24px;padding:14px 22px 14px 14px;background:var(--mc);color:#fff;text-align:left;box-shadow:0 8px 0 #0003;margin:4px 0 6px}
+.pickBanner i{display:block;border-radius:16px;background:#ffffff26;overflow:hidden}.pickBanner i svg{display:block;width:100%;height:auto}
+.pickBanner small{display:inline-block;background:#fff;color:var(--mc);font:800 12px var(--body);padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+.pickBanner b{display:block;font:800 clamp(26px,3.4vw,40px)/1.05 var(--disp);margin:6px 0 4px}.pickBanner em{font-style:normal;opacity:.9;font-weight:600}
+.pickBanner strong{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:999px;padding:12px 22px;font:800 20px var(--disp)}
+.pickBanner:hover{transform:translateY(-2px)}
+.otherG{font-size:20px;margin:22px 0 10px}
+@media(max-width:600px){.pickBanner{grid-template-columns:1fr;text-align:center;justify-items:center}}
+.vcRow{display:flex;gap:6px;align-items:center}.vcRow select{flex:1}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -1116,8 +1146,24 @@ const MODES=[
 {k:'box',name:'Open the Box',desc:'Pick a gift box and answer the question inside.',min:1},
 {k:'search',name:'Word Search',desc:'Find the hidden answers in the letter grid.',min:2}];
 const wordy=(set,max)=>set.items.filter(it=>{const n=[...String(it.c[it.a])].filter(ch=>/\p{L}/u.test(ch)).length;return n>=2&&n<=max&&!/\d/.test(it.c[it.a])}).length;
-const MODE_FITS={spell:s=>wordy(s,16)>=Math.min(3,s.items.length),guess:s=>wordy(s,22)>=Math.min(3,s.items.length),search:s=>wordy(s,11)>=2};
+const allTF=s=>s.items.length&&s.items.every(isTF),allMC=s=>s.items.every(it=>it.c.length>=2);
+const MODE_FITS={spell:s=>!allTF(s)&&wordy(s,16)>=Math.min(3,s.items.length),guess:s=>!allTF(s)&&wordy(s,22)>=Math.min(3,s.items.length),search:s=>!allTF(s)&&wordy(s,11)>=2,
+  quiz:allMC,tf:s=>allMC(s)||allTF(s),wheel:allMC,pop:allMC,catch:allMC,mole:allMC,rapid:allMC,box:allMC};
 const modeFits=(m,s)=>!MODE_FITS[m.k]||MODE_FITS[m.k](s);
+/* ---------- read aloud: pick the most natural voice on this device ---------- */
+const TTS={ok:'speechSynthesis' in window,list:[]};
+function ttsVoices(){if(!TTS.ok)return[];const v=speechSynthesis.getVoices().filter(v=>/^(en|fil|tl)/i.test(v.lang));TTS.list=v;return v}
+if(TTS.ok){ttsVoices();speechSynthesis.onvoiceschanged=()=>{ttsVoices();const sel=$('#vcSel');if(sel)sel.innerHTML=voiceOpts()}}
+function ttsScore(v,fil){let n=0;const nm=v.name;
+  if(/natural|neural|online|premium|enhanced/i.test(nm))n+=6;if(/google/i.test(nm))n+=4;
+  if(/aria|jenny|ava|emma|samantha|allison|libby|sonia|natasha|michelle|rosa|blessica|angelo/i.test(nm))n+=2;
+  if(/espeak|robot|fred|albert|bad news|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|jester|organ|superstar|wobble/i.test(nm))n-=10;
+  if(fil&&/^(fil|tl)/i.test(v.lang))n+=8;if(/en[-_](US|PH)/i.test(v.lang))n+=1;return n}
+function ttsVoice(fil){const vs=TTS.list.length?TTS.list:ttsVoices(),pref=store.get('kumpas.voice','');
+  const p=pref&&vs.find(v=>v.name===pref);if(p)return p;return vs.slice().sort((a,b)=>ttsScore(b,fil)-ttsScore(a,fil))[0]||null}
+function speak(t,fil){if(!TTS.ok||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=ttsVoice(fil);if(v){u.voice=v;u.lang=v.lang}else u.lang=fil?'fil-PH':'en-US';u.rate=+store.get('kumpas.vrate',0.9)||0.9;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
+function voiceOpts(){const pref=store.get('kumpas.voice',''),vs=ttsVoices().slice().sort((a,b)=>ttsScore(b,false)-ttsScore(a,false));
+  return`<option value="">Best voice on this device</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${v.name===pref?'selected':''}>${esc(v.name.replace(/Microsoft |Google /,''))} (${esc(v.lang)})</option>`).join('')}
 const MODE_COL={quiz:'#1d43dc',tf:'#11a464',match:'#7c3aed',wheel:'#ef4a2f',pop:'#1f8fe8',catch:'#ffc21a',mole:'#0f7a4c',memory:'#0b9aab',spell:'#b4541a',guess:'#c2185b',drag:'#5b3fd6',box:'#d9480f',search:'#2b8a3e',flash:'#e8590c',rapid:'#12163a'};
 const PICT={
 spell:`<svg viewBox="0 0 200 120" aria-hidden="true"><g transform="rotate(-6 50 64)"><rect x="22" y="40" width="50" height="50" rx="9" fill="#f8e2b4"/><rect x="22" y="80" width="50" height="10" rx="5" fill="#d9a46a"/><text x="47" y="77" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#3b2412">C</text></g><g transform="rotate(4 102 60)"><rect x="77" y="34" width="50" height="50" rx="9" fill="#f8e2b4"/><rect x="77" y="74" width="50" height="10" rx="5" fill="#d9a46a"/><text x="102" y="71" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#3b2412">A</text></g><g transform="rotate(-3 156 66)"><rect x="131" y="42" width="50" height="50" rx="9" fill="#fff"/><rect x="131" y="82" width="50" height="10" rx="5" fill="#d9a46a"/><text x="156" y="79" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#b4541a">T</text></g><path d="M40 16h26M86 12h26M134 18h26" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/></svg>`,
@@ -1168,10 +1214,12 @@ function renderModes(){
   const s=S.set,n=s.items.length;
   $('#vModes').innerHTML=`<div class="wrap">
   <button class="btn alt" data-act="home">← All sets</button>
-  <div class="mHead"><span class="chip" style="--c:${COLORS[s.subject]||'var(--sky)'}">${esc(s.subject||'General')}</span><h1>${esc(s.title)}</h1><p>${n} question${n===1?'':'s'}. Choose a game: every game uses these same questions.</p></div>
-  <div class="modes">${MODES.filter(m=>modeFits(m,s)&&(!isGuest()||s.classSet||GUEST_MODES.includes(m.k))).map(m=>{const gl=isGuest()&&!s.classSet&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}${m.k==='catch'?' dk':''}" style="--mc:${MODE_COL[m.k]}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
+  <div class="mHead"><span class="chip" style="--c:${COLORS[s.subject]||'var(--sky)'}">${esc(s.subject||'General')}</span><h1>${esc(s.title)}</h1><p>${(()=>{const f=FMT_OF(s.game),w=f==='word'?'word':f==='tf'?'statement':f==='pair'?'pair':'question';return n+' '+w+(n===1?'':'s')+'. Choose a game: every game uses these same '+w+'s.'})()}</p></div>
+  ${(()=>{const pm=s.game&&MODES.find(m=>m.k===s.game);if(!pm||!modeFits(pm,s)||(isGuest()&&!s.classSet&&!GUEST_MODES.includes(pm.k)))return'';
+    return`<button class="pickBanner" style="--mc:${MODE_COL[pm.k]}" data-act="mode" data-k="${pm.k}"><i>${PICT[pm.k]}</i><span><small>Made for this set</small><b>${pm.name}</b><em>${esc(pm.desc)}</em></span><strong>Play<svg viewBox="0 0 16 16" width="16" height="16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></strong></button><h2 class="otherG">Other games for this set</h2>`})()}
+  <div class="modes">${MODES.filter(m=>m.k!==s.game&&modeFits(m,s)&&(!isGuest()||s.classSet||GUEST_MODES.includes(m.k))).map(m=>{const gl=isGuest()&&!s.classSet&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}${m.k==='catch'?' dk':''}" style="--mc:${MODE_COL[m.k]}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
   ${isTeacher()&&!s.sessionCode?`<div class="hostPanel"><div><h3>Assign with a game code</h3><p>Students join on their own phones or computers with a code and their name. No accounts needed. You see their scores live.</p></div>
-    <div class="addRow"><select id="hostMode" aria-label="Game for students">${MODES.filter(m=>n>=m.min&&modeFits(m,s)).map(m=>`<option value="${m.k}">${m.name}</option>`).join('')}</select><button class="btn" data-act="host">Get a game code</button></div></div>`:''}
+    <div class="addRow"><select id="hostMode" aria-label="Game for students">${MODES.filter(m=>n>=m.min&&modeFits(m,s)).map(m=>`<option value="${m.k}" ${m.k===s.game?'selected':''}>${m.name}</option>`).join('')}</select><button class="btn" data-act="host">Get a game code</button></div></div>`:''}
   <div class="howto">
     <div><h3>Open hand: move</h3><p>Turn on Hand control and show an open hand to the camera. Moving your hand moves the ring and highlights what it is on.</p></div>
     <div><h3>Close hand: choose</h3><p>Close your hand into a fist to pick the answer under the ring. Open it again before the next choice.</p></div>
@@ -1181,8 +1229,10 @@ function renderModes(){
   <div class="settings">
     <label for="plSel"><b>Players</b>Who is playing<select id="plSel"><option value="1" ${S.players===1?'selected':''}>1 player (or the whole class)</option><option value="2" ${S.players===2?'selected':''}>2 players: Red vs Blue${isPro()?'':' (Pro)'}</option></select></label>
     <label for="cvSel"><b>Camera preview</b>What shows in the corner<select id="cvSel">${[['hidden','Hidden (recommended)'],['outline','Hand outline only (no face)'],['video','Camera video']].map(([v,t])=>`<option value="${v}" ${S.camView===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    ${TTS.ok&&MODES.some(m=>m.k==='spell'&&modeFits(m,s))?`<label for="vcSel"><b>Read-aloud voice</b>Used by Hear the word in Spell It<span class="vcRow"><select id="vcSel">${voiceOpts()}</select><button class="mini" type="button" id="vcTest">Test</button></span><select id="vrSel" aria-label="Speaking speed">${[[0.75,'Slow'],[0.9,'Normal'],[1.05,'Fast']].map(([v,t])=>`<option value="${v}" ${(+store.get('kumpas.vrate',0.9))===v?'selected':''}>${t} speed</option>`).join('')}</select></label>`:''}
     <label for="holdSel"><b>Choose by holding still</b>Also pick an answer by keeping the ring on it<select id="holdSel">${[[0,'Off: close your hand to choose'],[1200,'On: hold 1.2 s'],[1700,'On: hold 1.7 s (young kids)']].map(([v,t])=>`<option value="${v}" ${v==hold?'selected':''}>${t}</option>`).join('')}</select></label>
   </div></div>`;
+  if($('#vcSel')){$('#vcSel').onchange=e=>{store.set('kumpas.voice',e.target.value);speak('Necessary. N, E, C, E, S, S, A, R, Y.')};$('#vrSel').onchange=e=>{store.set('kumpas.vrate',+e.target.value);speak('Necessary.')};$('#vcTest').onclick=()=>speak('Hello! Spell the word: necessary.',/filipino/i.test(s.subject||''))}
   $('#plSel').onchange=e=>{const v=+e.target.value;if(v===2&&!isPro()){e.target.value='1';setPlayers(1);return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(v)};
   $('#cvSel').onchange=e=>{S.camView=e.target.value;store.set('kumpas.camview2',S.camView);camView()};
   $('#holdSel').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold2',hold)};
@@ -1270,10 +1320,10 @@ tf(){
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
-    const it=list[i],wrong=it.c.filter((_,k)=>k!==it.a),truth=!wrong.length||Math.random()<.5,shown=truth?answerOf(it):wrong[Math.random()*wrong.length|0];
+    const it=list[i],stmt=isTF(it),wrong=it.c.filter((_,k)=>k!==it.a),truth=stmt?it.a===0:(!wrong.length||Math.random()<.5),shown=truth?answerOf(it):wrong[Math.random()*wrong.length|0];
     setProg('Question '+(i+1)+' of '+list.length);
-    board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2><p class="claim">Answer: <b>${esc(shown)}</b></p>`,opts:[{t:'True',ok:truth,icon:'yes'},{t:'False',ok:!truth,icon:'no'}],cls:['t3','t0'],timed:true,
-      explain:truth?'It was true.':'It was false. The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}});
+    board(stage(),{head:stmt?`<h2 class="q">${esc(it.q)}</h2>`:`<h2 class="q">${esc(it.q)}</h2><p class="claim">Answer: <b>${esc(shown)}</b></p>`,opts:[{t:'True',ok:truth,icon:'yes'},{t:'False',ok:!truth,icon:'no'}],cls:['t3','t0'],timed:true,
+      explain:stmt?(truth?'It is true.':'It is false.'):truth?'It was true.':'It was false. The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}});
   };
   next();
 },
@@ -1483,9 +1533,9 @@ spell(){
   const LET=/[\p{L}\p{N}]/u;
   let list=shuffle(S.set.items.filter(it=>{const n=[...answerOf(it)].filter(ch=>/\p{L}/u.test(ch)).length;return n>=2&&n<=16&&!/\d/.test(answerOf(it))}));
   if(!list.length)list=shuffle(S.set.items);
-  let i=0,correct=0;const freeHear=/spell/i.test((S.set.title||'')+' '+(S.set.subject||''));
+  let i=0,correct=0;const freeHear=S.set.game==='spell'||/spell/i.test((S.set.title||'')+' '+(S.set.subject||''))||S.set.items.some(x=>x.q==='Listen and spell the word.');
   const fil=/filipino|tagalog/i.test(S.set.subject||'');
-  const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=fil?'fil-PH':'en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+  const say=t=>speak(t,fil);
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
@@ -1533,6 +1583,7 @@ spell(){
         stage().querySelectorAll('.spSlot').forEach(e=>e.classList.add('shown'));fb.className='fb no';fb.textContent='The answer is '+word+'.';i++;later(next,2200)}
     });
     draw();
+    if(freeHear||it.q==='Listen and spell the word.')later(()=>say(word),500);
   };
   next();
 },
@@ -1697,37 +1748,69 @@ rapid(){
 /* ---------- Editor ---------- */
 let ed=null;
 const blank=()=>({q:'',c:['','','',''],a:0});
+const FMT_OF=g=>['spell','guess','search'].includes(g)?'word':['match','memory','flash','drag'].includes(g)?'pair':g==='tf'?'tf':'mc';
+const FMT_INFO={
+  mc:{one:'Question',hint:'Type the question, the correct answer, and up to 3 wrong answers.',quick:'Question | Correct answer | Wrong answer | Wrong answer | Wrong answer',ph:'Largest planet in our solar system | Jupiter | Saturn | Earth | Mars'},
+  pair:{one:'Pair',hint:'Type a question or term, and its answer. No wrong answers needed.',quick:'Question or term | Answer',ph:'Capital of Japan | Tokyo'},
+  tf:{one:'Statement',hint:'Type a statement and tick whether it is true or false.',quick:'Statement | True or False',ph:'The sun is a star | True'},
+  word:{one:'Word',hint:'Type the word to spell. A clue or definition is optional; students can tap Hear to listen to the word.',quick:'word | clue (optional)',ph:'necessary | Something you cannot do without'}
+};
+const isTF=it=>it.c.length===2&&it.c[0]==='True'&&it.c[1]==='False';
 function openEditor(src,asCopy){
-  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),items:src.items.map(it=>({q:it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
-    :{id:null,title:'',subject:'',prompt:'',level:(S.level&&S.level!=='all')?S.level:'',visibility:'public',items:[blank(),blank(),blank()]};
+  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),game:src.game||'',items:src.items.map(it=>({q:it.q==='Listen and spell the word.'?'':it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
+    :{id:null,title:'',subject:'',prompt:'',level:(S.level&&S.level!=='all')?S.level:'',visibility:'public',game:'',items:[blank(),blank(),blank()]};
   ed.folder=null;show('vEdit');renderEditor();
 }
+function setEdGame(g){
+  const from=FMT_OF(ed.game),to=FMT_OF(g);ed.game=g;
+  if(from!==to)ed.items=ed.items.map(it=>{
+    const right=it.c[it.a]||'',wrongs=it.c.filter((c,k)=>k!==it.a&&c&&c!=='True'&&c!=='False');
+    if(to==='tf')return{q:it.q,c:['True','False','',''],a:from==='tf'?it.a:0};
+    const keep=(from==='tf'?[]:[right]).concat(wrongs);
+    return{q:it.q,c:[0,1,2,3].map(k=>keep[k]||''),a:0};
+  });
+  renderEditor();
+}
+function itemHTML(it,i,fmt){
+  const top=`<div class="qtop"><b>${FMT_INFO[fmt].one} ${i+1}</b><button class="mini" data-act="ed-del" data-i="${i}">Remove</button></div>`;
+  if(fmt==='word')return`<div class="panel eItem">${top}<div class="pairRow"><label>Word to spell<input id="q${i}" class="bigIn" data-f="c" data-i="${i}" data-k="0" value="${esc(it.c[0])}" placeholder="e.g. necessary" autocomplete="off" spellcheck="false"></label>
+    <label>Clue or definition (optional)<input data-f="q" data-i="${i}" value="${esc(it.q)}" placeholder="e.g. Something you cannot do without"></label></div></div>`;
+  if(fmt==='pair')return`<div class="panel eItem">${top}<div class="pairRow"><label>Question or term<textarea id="q${i}" data-f="q" data-i="${i}" rows="2" placeholder="e.g. Capital of Japan">${esc(it.q)}</textarea></label>
+    <label>Answer<textarea data-f="c" data-i="${i}" data-k="0" rows="2" placeholder="e.g. Tokyo">${esc(it.c[0])}</textarea></label></div></div>`;
+  if(fmt==='tf')return`<div class="panel eItem">${top}<textarea id="q${i}" data-f="q" data-i="${i}" rows="2" placeholder="e.g. The sun is a star." aria-label="Statement ${i+1}">${esc(it.q)}</textarea>
+    <div class="tfPick"><label class="tfOpt yes"><input type="radio" name="a${i}" data-f="a" data-i="${i}" data-k="0" ${it.a===0?'checked':''}><span>True</span></label><label class="tfOpt no"><input type="radio" name="a${i}" data-f="a" data-i="${i}" data-k="1" ${it.a===1?'checked':''}><span>False</span></label></div></div>`;
+  return`<div class="panel eItem">${top}
+    <textarea id="q${i}" data-f="q" data-i="${i}" rows="2" placeholder="Type the question" aria-label="Question ${i+1}">${esc(it.q)}</textarea>
+    <div class="choices">${[0,1,2,3].map(k=>`<label class="ch"><input type="radio" name="a${i}" data-f="a" data-i="${i}" data-k="${k}" ${it.a===k?'checked':''} aria-label="Answer ${k+1} is correct"><input id="c${i}_${k}" data-f="c" data-i="${i}" data-k="${k}" value="${esc(it.c[k])}" placeholder="Answer ${k+1}${k>1?' (optional)':''}"></label>`).join('')}</div>
+    <p class="small">Tick the circle next to the correct answer. You need at least 2 answers.</p></div>`;
+}
 function renderEditor(){
+  const fmt=FMT_OF(ed.game),F=FMT_INFO[fmt],gm=MODES.find(m=>m.k===ed.game);
   $('#vEdit').innerHTML=`<div class="wrap">
   <div class="edHead"><h1>${ed.id?'Edit set':'New set'}${ed.folder&&folderName(ed.folder)?`<small class="edIn">${FOLDER_SVG} in ${esc(folderName(ed.folder))}</small>`:''}</h1><div class="row"><button class="btn alt" data-act="ed-cancel">Cancel</button><button class="btn" data-act="ed-save">Save set</button></div></div>
   <p class="err" id="edErr"></p>
-  <div class="panel grid3">
-    <label for="edTitle">Title<input id="edTitle" data-f="title" value="${esc(ed.title)}" placeholder="e.g. Parts of a Plant"></label>
-    <label for="edSubject">Subject<input id="edSubject" data-f="subject" list="subjList" value="${esc(ed.subject)}" placeholder="e.g. Science"></label>
+  <div class="panel gamePick"><div class="gpHead"><b>1. Which game is this set for?</b><span class="small">The question boxes below change to fit the game you pick.</span></div>
+    <div class="gpList"><button class="gpOpt any${!ed.game?' on':''}" data-act="ed-game" data-k=""><i class="gpAny">★</i><span>Any game</span></button>${MODES.map(m=>`<button class="gpOpt${ed.game===m.k?' on':''}" data-act="ed-game" data-k="${m.k}" style="--mc:${MODE_COL[m.k]}"><i>${PICT[m.k]}</i><span>${m.name}</span></button>`).join('')}</div>
+    <p class="gpNote">${gm?`<b>${esc(gm.name)}</b> opens first when this set is played. ${fmt==='word'?'Students can also play Word Guess and Word Search with these words.':fmt==='pair'?'Students can also play Match Up, Memory Pairs, Flash Cards and Drag & Drop.':fmt==='tf'?'Students can also play it as a Quiz with two answers.':'Every game can use these questions.'}`:'Questions with a correct answer and wrong answers work in every game.'}</p></div>
+  <div class="panel grid3"><b class="stepT">2. About the set</b>
+    <label for="edTitle">Title<input id="edTitle" data-f="title" value="${esc(ed.title)}" placeholder="${fmt==='word'?'e.g. Grade 3 Spelling Words':'e.g. Parts of a Plant'}"></label>
+    <label for="edSubject">Subject<input id="edSubject" data-f="subject" list="subjList" value="${esc(ed.subject)}" placeholder="e.g. ${fmt==='word'?'English':'Science'}"></label>
     <label for="edLevel">Level<select id="edLevel" data-f="level"><option value="">Any level</option>${LEVELS.map(l=>`<option value="${l.k}" ${ed.level===l.k?'selected':''}>${l.name}${l.sub?' ('+l.sub+')':''}</option>`).join('')}</select></label>
-    <label for="edPrompt">Instruction above each question (optional)<input id="edPrompt" data-f="prompt" value="${esc(ed.prompt)}" placeholder="e.g. Which planet is it?"></label>
+    <label for="edPrompt">Instruction above each ${fmt==='word'?'word':fmt==='tf'?'statement':'question'} (optional)<input id="edPrompt" data-f="prompt" value="${esc(ed.prompt)}" placeholder="${fmt==='word'?'e.g. Spell the word.':fmt==='tf'?'e.g. True or false?':'e.g. Which planet is it?'}"></label>
     <datalist id="subjList">${Object.keys(COLORS).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
   </div>
   <div class="panel vis"><b>Who can see this set?</b>
     <label class="visOpt"><input type="radio" name="vis" data-f="visibility" value="public" ${ed.visibility!=='private'?'checked':''}><span><b>Everyone</b>Shared in Community so other teachers and students can play it.</span></label>
     <label class="visOpt${isPro()?'':' proOnly'}"><input type="radio" name="vis" data-f="visibility" value="private" ${ed.visibility==='private'?'checked':''}><span><b>Only me${isPro()?'':' <i class="plan pro">Pro</i>'}</b>Private. Only you (and classes you add it to) can see it.</span></label>
   </div>
-  <details class="panel quick"><summary>Quick add: paste many questions at once</summary>
-    <p>One question per line, correct answer first:<br><code>Question | Correct answer | Wrong answer | Wrong answer | Wrong answer</code></p>
-    <textarea id="edQuick" rows="6" placeholder="Largest planet in our solar system | Jupiter | Saturn | Earth | Mars"></textarea>
-    <button class="btn" data-act="ed-quick" style="margin-top:10px">Add these questions</button>
+  <div class="stepRow"><b class="stepT">3. Add your ${fmt==='word'?'words':fmt==='tf'?'statements':fmt==='pair'?'pairs':'questions'}</b><span class="small">${esc(F.hint)}</span></div>
+  <details class="panel quick"><summary>Quick add: paste many at once</summary>
+    <p>One per line:<br><code>${esc(F.quick)}</code></p>
+    <textarea id="edQuick" rows="6" placeholder="${esc(F.ph)}"></textarea>
+    <button class="btn" data-act="ed-quick" style="margin-top:10px">Add these</button>
   </details>
-  <div id="edList">${ed.items.map((it,i)=>`<div class="panel">
-    <div class="qtop"><b>Question ${i+1}</b><button class="mini" data-act="ed-del" data-i="${i}">Remove</button></div>
-    <textarea id="q${i}" data-f="q" data-i="${i}" rows="2" placeholder="Type the question" aria-label="Question ${i+1}">${esc(it.q)}</textarea>
-    <div class="choices">${[0,1,2,3].map(k=>`<label class="ch"><input type="radio" name="a${i}" data-f="a" data-i="${i}" data-k="${k}" ${it.a===k?'checked':''} aria-label="Answer ${k+1} is correct"><input id="c${i}_${k}" data-f="c" data-i="${i}" data-k="${k}" value="${esc(it.c[k])}" placeholder="Answer ${k+1}${k>1?' (optional)':''}"></label>`).join('')}</div>
-    <p class="small">Tick the circle next to the correct answer. You need at least 2 answers.</p></div>`).join('')}</div>
-  <button class="btn alt wide" data-act="ed-add">+ Add a question</button>
+  <div id="edList">${ed.items.map((it,i)=>itemHTML(it,i,fmt)).join('')}</div>
+  <button class="btn alt wide" data-act="ed-add">+ Add ${fmt==='word'?'a word':fmt==='tf'?'a statement':fmt==='pair'?'a pair':'a question'}</button>
 </div>`;
 }
 $('#vEdit').addEventListener('input',e=>{
@@ -1737,19 +1820,28 @@ $('#vEdit').addEventListener('input',e=>{
 function saveEditor(){
   const err=m=>{$('#edErr').textContent=m;window.scrollTo(0,0)};
   if(!ed.title.trim())return err('Give your set a title.');
-  const items=[];
+  const fmt=FMT_OF(ed.game),one=FMT_INFO[fmt].one,items=[];
   for(let i=0;i<ed.items.length;i++){
-    const it=ed.items[i],q=it.q.trim(),cs=[];let a=-1;
+    const it=ed.items[i],q=it.q.trim(),n=one+' '+(i+1);
+    if(fmt==='word'){const w=(it.c[0]||'').trim();if(!w&&!q)continue;if(!w)return err(n+' needs the word to spell.');
+      if(w.length>40)return err(n+' is too long for a spelling word.');
+      const extra=it.c.slice(1).map(c=>c.trim()).filter(c=>c&&c.toLowerCase()!==w.toLowerCase());
+      items.push({q:q||'Listen and spell the word.',c:[w,...extra],a:0});continue}
+    if(fmt==='pair'){const ans=(it.c[0]||'').trim();if(!q&&!ans)continue;if(!q)return err(n+' needs the question or term.');if(!ans)return err(n+' needs its answer.');
+      const extra=it.c.slice(1).map(c=>c.trim()).filter(c=>c&&c.toLowerCase()!==ans.toLowerCase());
+      items.push({q,c:[ans,...extra],a:0});continue}
+    if(fmt==='tf'){if(!q)continue;items.push({q,c:['True','False'],a:it.a===1?1:0});continue}
+    const cs=[];let a=-1;
     it.c.forEach((c,k)=>{if(c.trim()){if(k===it.a)a=cs.length;cs.push(c.trim())}});
     if(!q&&!cs.length)continue;
-    if(!q)return err('Question '+(i+1)+' needs question text.');
-    if(cs.length<2)return err('Question '+(i+1)+' needs at least 2 answers.');
-    if(a<0)return err('Question '+(i+1)+': the ticked correct answer is empty.');
+    if(!q)return err(n+' needs question text.');
+    if(cs.length<2)return err(n+' needs at least 2 answers.');
+    if(a<0)return err(n+': the ticked correct answer is empty.');
     items.push({q,c:cs,a});
   }
-  if(!items.length)return err('Add at least one question.');
+  if(!items.length)return err('Add at least one '+one.toLowerCase()+'.');
   if(ed.visibility==='private'&&!isPro())return err('Private sets are a Pro feature. Choose Everyone, or go Pro.');
-  const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',items,visibility:ed.visibility==='private'?'private':'public'};
+  const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',game:ed.game||'',items,visibility:ed.visibility==='private'?'private':'public'};
   const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
   saveCustom([set]);
   const fd=ed.folder&&U.folders.find(x=>x.id===ed.folder);
@@ -1757,11 +1849,16 @@ function saveEditor(){
   toast('Saved “'+set.title+'”'+(set.visibility==='private'?' (private)':' and shared in Community'));S.filter='mine';ed=null;S.set=set;show('vModes');renderModes();
 }
 function quickAdd(){
-  const lines=$('#edQuick').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=3&&p[0]&&p[1]);
-  if(!lines.length)return toast('Nothing to add. Use: Question | Correct | Wrong | Wrong');
-  ed.items=ed.items.filter(it=>it.q.trim()||it.c.some(c=>c.trim()));
-  lines.forEach(p=>ed.items.push({q:p[0],c:[0,1,2,3].map(k=>p[k+1]||''),a:0}));
-  renderEditor();toast('Added '+lines.length+' question'+(lines.length===1?'':'s'));
+  const fmt=FMT_OF(ed.game),rows=$('#edQuick').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]);
+  let lines=[];
+  if(fmt==='word')lines=rows.map(p=>({q:p[1]||'',c:[p[0],'','',''],a:0}));
+  else if(fmt==='pair')lines=rows.filter(p=>p[1]).map(p=>({q:p[0],c:[p[1],'','',''],a:0}));
+  else if(fmt==='tf')lines=rows.map(p=>({q:p[0],c:['True','False','',''],a:/^(f|false|mali|m|no|x)$/i.test(p[1]||'')?1:0}));
+  else lines=rows.filter(p=>p.length>=3&&p[1]).map(p=>({q:p[0],c:[0,1,2,3].map(k=>p[k+1]||''),a:0}));
+  if(!lines.length)return toast('Nothing to add. Use: '+FMT_INFO[fmt].quick);
+  ed.items=ed.items.filter(it=>it.q.trim()||it.c.some(c=>c.trim()&&c!=='True'&&c!=='False'));
+  ed.items.push(...lines);
+  renderEditor();toast('Added '+lines.length);
 }
 
 /* ---------- Export ---------- */
@@ -1863,11 +1960,11 @@ function handTick(now){
       c.fc=f?Math.min((c.fc||0)+1,4):o?Math.max((c.fc||0)-1,0):(c.fc||0);
       if(!c.closed&&c.fc>=2){            /* hand just closed: choose / grab */
         c.closed=true;c.dragY=null;
-        if(c.target&&now>c.cool){c.grab=c.target;handClick(c,c.target,now,p)}else{c.grab=null;c.scrolling=true}
+        if(c.target&&now>c.cool){c.grab=c.target;handClick(c,c.target,now,p);handGhost(c)}else{c.grab=null;c.scrolling=true}
       }else if(c.closed&&c.fc===0){       /* hand opened again: drop */
         c.closed=false;
         if(c.grab&&c.target&&c.target!==c.grab&&((c.grab.classList.contains('mt')&&c.target.classList.contains('mt'))||(c.grab.classList.contains('picked')&&c.grab.isConnected&&c.target.hasAttribute('data-drop')))){c.cool=0;handClick(c,c.target,now,p)}
-        c.grab=null;c.scrolling=false;
+        c.grab=null;c.scrolling=false;dropGhost(c);
       }
     });
   }
@@ -1876,15 +1973,22 @@ function handTick(now){
   if(now>(Hd.dodge||0)){const rc=cam.getBoundingClientRect(),m=70;
     if(CU.some(c=>c.el.classList.contains('show')&&c.cx>rc.left-m&&c.cx<rc.right+m&&c.cy>rc.top-m)){cam.classList.toggle('r');Hd.dodge=now+800}}
 }
+/* while the fist is closed, the picked card follows the hand */
+function handGhost(c){const g=c.grab;if(!g||!g.isConnected||g.disabled||!g.closest('#stage'))return;
+  if(!(g.classList.contains('picked')||g.classList.contains('sel')||g.classList.contains('selB')))return;
+  dropGhost(c);const r=g.getBoundingClientRect(),x=g.cloneNode(true);x.classList.remove('hh','hhB');x.classList.add('dragGhost','handGhost');x.style.width=r.width+'px';x.style.height=r.height+'px';
+  document.body.appendChild(x);c.ghost=x;c.gw=r.width;c.gh=r.height;g.classList.add('dragging')}
+function dropGhost(c){if(c.ghost){c.ghost.remove();c.ghost=null}document.querySelectorAll('#stage .dragging').forEach(e=>e.classList.remove('dragging'))}
 function moveCursor(c,p,now,dt){
   const el=c.el;
-  if(now-c.seen>600||(p===1&&!two())){el.classList.remove('show','grab');setTarget(c,null,p);c.cx=-1;c.closed=false;c.fc=0;c.grab=null;c.scrolling=false;return}
+  if(now-c.seen>600||(p===1&&!two())){dropGhost(c);el.classList.remove('show','grab');setTarget(c,null,p);c.cx=-1;c.closed=false;c.fc=0;c.grab=null;c.scrolling=false;return}
   el.classList.add('show');el.dataset.p=two()?String(p):'';
   if(c.cx<0){c.cx=c.tx;c.cy=c.ty}
   const py=c.cy;
   c.cx+=(c.tx-c.cx)*.35;c.cy+=(c.ty-c.cy)*.35;
   el.classList.toggle('grab',!!c.closed);
   el.style.transform=`translate(${c.cx.toFixed(1)}px,${c.cy.toFixed(1)}px)`;
+  if(c.ghost)c.ghost.style.transform=`translate(${(c.cx-c.gw/2).toFixed(1)}px,${(c.cy-c.gh/2).toFixed(1)}px)`;
   if(c.closed&&c.scrolling){window.scrollBy(0,-(c.cy-py)*1.6);setTarget(c,null,p);el.style.setProperty('--p','0');return}
   const hit=document.elementFromPoint(c.cx,c.cy),t=hit&&hit.closest('button:not(:disabled),select,summary');
   if(t!==c.target){setTarget(c,t,p);if(t!==c.done)c.done=null}
@@ -1952,11 +2056,11 @@ async function onUser(u){
 }
 function localSets(){const v=store.get('kumpas.sets.v1',[]);return Array.isArray(v)?v:[]}
 function newId(){const r=new Uint32Array(2);crypto.getRandomValues(r);return'u'+Date.now().toString(36)+r[0].toString(36)}
-function fromDoc(id,d){return{id,title:d.title,subject:d.subject||'',prompt:d.prompt||'',level:d.level||'',items:Array.isArray(d.items)?d.items:[],visibility:d.visibility==='private'?'private':'public',ownerName:d.ownerName||''}}
+function fromDoc(id,d){return{id,title:d.title,subject:d.subject||'',prompt:d.prompt||'',level:d.level||'',game:typeof d.game==='string'?d.game:'',items:Array.isArray(d.items)?d.items:[],visibility:d.visibility==='private'?'private':'public',ownerName:d.ownerName||''}}
 function saveCloud(changed=[],removed=[]){
   const db=U.db,uid=U.user.uid,b=db.batch(),ts=firebase.firestore.FieldValue.serverTimestamp();
   b.set(db.collection('libraries').doc(uid),{ids:custom.map(x=>x.id),updatedAt:ts});
-  changed.forEach(st=>b.set(db.collection('sets').doc(st.id),{ownerId:uid,ownerName:U.user.displayName||'Kumpas user',title:st.title,subject:st.subject||'',prompt:st.prompt||'',level:st.level||'',
+  changed.forEach(st=>b.set(db.collection('sets').doc(st.id),{ownerId:uid,ownerName:U.user.displayName||'Kumpas user',title:st.title,subject:st.subject||'',prompt:st.prompt||'',level:st.level||'',game:st.game||'',
     items:st.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a})),visibility:st.visibility==='private'?'private':'public',updatedAt:ts}));
   removed.forEach(id=>b.delete(db.collection('sets').doc(id)));
   return b.commit().then(()=>{U.communityLoaded=false})
@@ -2099,7 +2203,7 @@ const canCreate=()=>!!U.user&&['teacher','parent','other'].includes(U.role);
 const isTeacher=()=>!!U.user&&U.role==='teacher';
 const classLimit=()=>isPro()?PRO_CLASS_LIMIT:FREE_CLASS_LIMIT;
 const now=()=>firebase.firestore.FieldValue.serverTimestamp();
-const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',items:s.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a}))});
+const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',game:s.game||'',items:s.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a}))});
 const userName=()=>U.user.isAnonymous?(S.playerName||'Player'):(U.user.displayName||U.user.email||'Student').trim();
 let roleResolve=null;
 function pickRole(){return new Promise(res=>{roleResolve=res;openModal(`<h2>Welcome to Kumpas!</h2><p>Who will use this account? This sets up the right tools for you.</p>
@@ -2189,7 +2293,7 @@ function renderClass(){
   <section class="assign"><h2>Give your class a set</h2>
     <div class="aGrid">
       <label for="asSet">Set<select id="asSet">${pool.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select></label>
-      <label for="asMode">Game<select id="asMode">${MODES.map(m=>`<option value="${m.k}">${m.name}</option>`).join('')}</select></label>
+      <label for="asMode">Game<select id="asMode">${asModeOpts(pool[0])}</select></label>
       <label for="asDue">Due date (for tasks)<input id="asDue" type="date"></label>
     </div>
     <div class="row"><button class="btn" data-act="as-task">Assign as task</button><button class="btn alt" data-act="as-live">Start live game</button></div>
@@ -2217,6 +2321,9 @@ function renderClass(){
   <p><button class="link danger" data-act="cls-del">Delete this class</button></p></div>`;
   const lk=$('#lockIn');if(lk)lk.onchange=async()=>{if(await saveClass(c,{locked:lk.checked})){c.locked=lk.checked;renderClass();toast(lk.checked?'Only students you add can join.':'Anyone with the class code can join.')}};
 }
+function asModeOpts(st){if(!st)return MODES.map(m=>`<option value="${m.k}">${m.name}</option>`).join('');
+  return MODES.filter(m=>st.items.length>=m.min&&modeFits(m,st)).map(m=>`<option value="${m.k}" ${m.k===st.game?'selected':''}>${m.name}${m.k===st.game?' (made for this set)':''}</option>`).join('')}
+document.addEventListener('change',e=>{if(e.target.id==='asSet'){const st=getSet(e.target.value),m=$('#asMode');if(st&&m)m.innerHTML=asModeOpts(st)}});
 function newTaskId(){return't'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 async function assignTask(live){
   const c=curClass(),st=getSet($('#asSet').value),mode=$('#asMode').value,due=$('#asDue').value||null;if(!c||!st)return;
@@ -2610,7 +2717,7 @@ function renderHistory(){
   const lab=g=>{const y=new Date();y.setDate(y.getDate()-1);return g.k===dayKey()?'Today':g.k===dayKey(y)?'Yesterday':g.d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})};
   const mName=k=>(MODES.find(m=>m.k===k)||{name:k}).name;
   $('#vHistory').innerHTML=`<div class="wrap"><div class="mHead"><h1>History</h1><p>Every game you tried, newest first. Only you can see this.</p></div>
-  ${all.length?`<div class="hBar"><input id="hSearch" placeholder="Search your history" aria-label="Search your history" value="${esc(S.hq||'')}" autocomplete="off"><button class="mini" data-act="hist-clear">Clear all history</button></div>`:''}
+  ${all.length?`<div class="hBar"><input id="hSearch" placeholder="Search your history" aria-label="Search your history" value="${esc(S.hq||'')}" autocomplete="off"><button class="mini" data-act="hist-clear" title="Also resets your streak, scores and mistakes list">Clear all history</button></div>`:''}
   ${!all.length?`<div class="empty">Nothing here yet. Play any set and it shows up here.</div>`:!list.length?`<div class="empty">No games match “${esc(S.hq)}”.</div>`:
   groups.map(g=>`<h2 class="hDay">${esc(lab(g))}</h2><ul class="hList">${g.rows.map(r=>{const pct=r.total?Math.round(r.correct/r.total*100):0,st=getSet(r.id);
     return`<li><span class="hScore ${pct>=80?'hi':pct>=50?'mid':'lo'}">${pct}%</span><span class="hMain"><b>${esc(r.title)}${r.review?' <i class="tag">Review</i>':''}</b><span class="small">${esc(mName(r.mode))} · ${esc(r.correct)}/${esc(r.total)} right · ${new Date(r.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span></span>
@@ -2644,7 +2751,7 @@ document.addEventListener('click',e=>{
   else if(a==='qprev'){if(S.qnav)S.qnav.prev()}
   else if(a==='hist-del'){const p=U.practice;if(!p)return;p.history=histList().filter(r=>r.h!==id);savePractice();renderHistory();toast('Deleted from history')}
   else if(a==='hist-clear'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to clear everything';b.classList.add('warn');return}
-    const p=U.practice;if(!p)return;p.history=[];p.recent=[];savePractice();S.hq='';renderHistory();toast('History cleared')}
+    U.practice={streak:0,best:0,lastDay:'',days:[],answered:0,right:0,games:0,recent:[],missed:[],history:[]};savePractice();S.hq='';renderHistory();toast('History, streak and mistakes cleared')}
   else if(a==='hist-play'){const st=getSet(id);if(!st)return toast('That set is no longer available.');S.set=st;show('vModes');renderModes()}
   else if(a==='folder-del'){const f=U.folders.find(x=>x.id===S.folder);if(!f)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete “'+f.name+'”';b.classList.add('warn');return}
     U.folders=U.folders.filter(x=>x.id!==f.id);S.folder=null;saveFolders();renderFoldersPage();toast('Folder deleted. The sets inside were not deleted.')}
@@ -2706,7 +2813,8 @@ document.addEventListener('click',e=>{
     custom=custom.filter(s=>s.id!==id);delArm=null;saveCustom([],[id]);renderHome();toast('Set deleted');
   }
   else if(a==='export'){if(isGuest())return loginGate('Log in to export your sets.');exportSets()}
-  else if(a==='ed-add'){ed.items.push(blank());renderEditor();const n=ed.items.length-1;$('#q'+n).focus()}
+  else if(a==='ed-game')setEdGame(b.dataset.k);
+  else if(a==='ed-add'){ed.items.push(FMT_OF(ed.game)==='tf'?{q:'',c:['True','False','',''],a:0}:blank());renderEditor();const n=ed.items.length-1;$('#q'+n).focus()}
   else if(a==='ed-del'){ed.items.splice(+b.dataset.i,1);if(!ed.items.length)ed.items.push(blank());renderEditor()}
   else if(a==='ed-quick')quickAdd();
   else if(a==='ed-save')saveEditor();
