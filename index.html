@@ -92,11 +92,25 @@ h1,h2,h3{font-family:var(--disp);line-height:1.05;letter-spacing:-.01em;margin:0
 .mHead h1{font-size:clamp(32px,4.5vw,48px);margin-top:8px}
 .mHead p{color:var(--soft);margin:8px 0 0}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.mode{border:0;border-radius:22px;padding:18px;background:var(--card);border:2px solid var(--line);display:grid;gap:6px;text-align:left;min-height:200px;align-content:start}
-.mode svg{width:100%;height:96px;border-radius:14px;background:color-mix(in srgb,var(--blue) 10%,transparent)}
-.mode b{font:800 24px/1.1 var(--disp)}
-.mode span{color:var(--soft);font-size:15px}
+.modes{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))!important;gap:18px!important}
+.mode{position:relative;border:0;border-radius:24px;padding:0 0 16px;background:var(--mc);color:#fff;display:grid;gap:4px;text-align:left;min-height:0;align-content:start;overflow:hidden;box-shadow:0 7px 0 color-mix(in srgb,var(--mc) 60%,#000);transition:transform .15s}
+.mode:nth-child(odd){transform:rotate(-.8deg)}.mode:nth-child(even){transform:rotate(.6deg)}
+.mode:hover{transform:translateY(-4px) rotate(0)}
+.mode svg{width:100%;height:auto;aspect-ratio:5/3;display:block;background:linear-gradient(#ffffff1f,#ffffff00);margin-bottom:6px}
+.mode b{font:800 25px/1.05 var(--disp);padding:0 18px}
+.mode span{font-size:15px;line-height:1.35;padding:0 18px;opacity:.92}
+.mode.dk{color:#1b1600}
 .mode:disabled{opacity:.45;cursor:not-allowed}
+.catchSky{cursor:none;touch-action:none}
+.basket{position:absolute;left:0;bottom:6px;width:clamp(120px,16vw,170px);height:56px;border-radius:8px 8px 30px 30px;background:var(--red);box-shadow:inset 0 -8px 0 #0002,0 6px 0 #a52a14;display:grid;place-items:center;color:#fff;font:800 18px/1 var(--disp);z-index:2;will-change:transform}
+.basket::before{content:"";position:absolute;left:-8px;right:-8px;top:-6px;height:10px;border-radius:6px;background:#12163a}
+.basket.yay{animation:yay .4s}
+@keyframes yay{50%{filter:brightness(1.3)}}
+.drop{position:absolute;left:0;top:0;max-width:44%;padding:12px 18px;border-radius:999px;color:#fff;font:800 clamp(15px,1.7vw,19px)/1.15 var(--disp);text-align:center;box-shadow:0 5px 0 #0002;will-change:transform;z-index:1}
+.drop.b2{color:#1b1600}
+.fb.tip{font:700 16px/1.4 Nunito,sans-serif;color:var(--soft)}
+.drop.popped{animation:pop .35s forwards}
+.drop.bad{background:#12163a!important;color:#fff}
 .howto{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
 .howto h3{font-size:20px;margin-bottom:4px}
 .howto p{margin:0;color:var(--soft);font-size:15px}
@@ -823,20 +837,40 @@ const MODES=[
 {k:'tf',name:'True or False',desc:'Is the shown answer right? Decide fast.',min:1},
 {k:'match',name:'Match Up',desc:'Pair each question with its answer.',min:2},
 {k:'wheel',name:'Spin the Wheel',desc:'Spin, land on a question, answer it.',min:1},
-{k:'pop',name:'Balloon Pop',desc:'Pop the balloon with the right answer.',min:1}];
+{k:'pop',name:'Balloon Pop',desc:'Pop the balloon with the right answer.',min:1},
+{k:'catch',name:'Catch It',desc:'Move the basket to catch the falling right answer.',min:1}];
+const MODE_COL={quiz:'#1d43dc',tf:'#11a464',match:'#7c3aed',wheel:'#ef4a2f',pop:'#1f8fe8',catch:'#ffc21a'};
 const PICT={
-quiz:`<svg viewBox="0 0 160 96"><rect x="20" y="14" width="56" height="30" rx="8" fill="#ef4a2f"/><rect x="84" y="14" width="56" height="30" rx="8" fill="#1f8fe8"/><rect x="20" y="52" width="56" height="30" rx="8" fill="#ffc21a"/><rect x="84" y="52" width="56" height="30" rx="8" fill="#11a464"/></svg>`,
-tf:`<svg viewBox="0 0 160 96"><rect x="18" y="20" width="58" height="56" rx="12" fill="#11a464"/><path d="M34 48l9 9 18-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="84" y="20" width="58" height="56" rx="12" fill="#ef4a2f"/><path d="M101 36l24 24M125 36l-24 24" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`,
-match:`<svg viewBox="0 0 160 96"><g fill="#1d43dc"><rect x="16" y="12" width="44" height="18" rx="6"/><rect x="16" y="39" width="44" height="18" rx="6"/><rect x="16" y="66" width="44" height="18" rx="6"/></g><g fill="#1f8fe8"><rect x="100" y="12" width="44" height="18" rx="6"/><rect x="100" y="39" width="44" height="18" rx="6"/><rect x="100" y="66" width="44" height="18" rx="6"/></g><path d="M60 21L100 75M60 48L100 21M60 75L100 48" stroke="#ffc21a" stroke-width="5" stroke-linecap="round"/></svg>`,
-wheel:`<svg viewBox="0 0 160 96"><g transform="translate(80 52)"><path d="M0 0L0-38A38 38 0 0 1 38 0Z" fill="#ef4a2f"/><path d="M0 0L38 0A38 38 0 0 1 0 38Z" fill="#1f8fe8"/><path d="M0 0L0 38A38 38 0 0 1-38 0Z" fill="#ffc21a"/><path d="M0 0L-38 0A38 38 0 0 1 0-38Z" fill="#11a464"/><circle r="8" fill="#fff"/></g><path d="M72 4h16l-8 14z" fill="#12163a"/></svg>`,
-pop:`<svg viewBox="0 0 160 96"><g stroke="#12163a55" stroke-width="2"><path d="M44 58v32M80 46v44M116 62v28"/></g><ellipse cx="44" cy="38" rx="20" ry="24" fill="#ef4a2f"/><ellipse cx="80" cy="26" rx="20" ry="24" fill="#ffc21a"/><ellipse cx="116" cy="42" rx="20" ry="24" fill="#11a464"/></svg>`};
+quiz:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="26" y="12" width="148" height="30" rx="10" fill="#fff"/><rect x="40" y="23" width="80" height="8" rx="4" fill="#1d43dc" opacity=".35"/><rect x="26" y="12" width="110" height="5" rx="2.5" fill="#ffc21a"/>
+  <g transform="rotate(-2 100 80)"><rect x="26" y="50" width="70" height="28" rx="9" fill="#ef4a2f"/><rect x="104" y="50" width="70" height="28" rx="9" fill="#1f8fe8"/><rect x="26" y="84" width="70" height="28" rx="9" fill="#ffc21a"/><rect x="104" y="84" width="70" height="28" rx="9" fill="#11a464"/></g>
+  <g fill="#fff" opacity=".85"><rect x="36" y="60" width="30" height="7" rx="3.5"/><rect x="114" y="60" width="38" height="7" rx="3.5"/><rect x="114" y="94" width="26" height="7" rx="3.5"/></g><rect x="36" y="94" width="34" height="7" rx="3.5" fill="#1b1600" opacity=".5"/>
+  <circle cx="158" cy="100" r="15" fill="none" stroke="#fff" stroke-width="5"/><path d="M158 85a15 15 0 0 1 14 20" fill="none" stroke="#ffc21a" stroke-width="5" stroke-linecap="round"/></svg>`,
+tf:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="40" y="10" width="120" height="22" rx="8" fill="#fff" opacity=".9"/><rect x="54" y="18" width="70" height="6" rx="3" fill="#11a464" opacity=".5"/>
+  <g transform="rotate(-6 64 76)"><circle cx="64" cy="76" r="32" fill="#fff"/><path d="M48 76l11 11 21-23" fill="none" stroke="#11a464" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g transform="rotate(5 138 76)"><circle cx="138" cy="76" r="32" fill="#ef4a2f"/><path d="M125 63l26 26M151 63l-26 26" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g></svg>`,
+match:`<svg viewBox="0 0 200 120" aria-hidden="true"><g fill="#fff"><rect x="18" y="14" width="58" height="24" rx="8"/><rect x="18" y="48" width="58" height="24" rx="8"/><rect x="18" y="82" width="58" height="24" rx="8"/></g>
+  <g fill="#ffc21a"><rect x="124" y="14" width="58" height="24" rx="8"/><rect x="124" y="48" width="58" height="24" rx="8"/><rect x="124" y="82" width="58" height="24" rx="8"/></g>
+  <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"><path d="M76 26C100 26 100 94 124 94"/><path d="M76 60C100 60 100 26 124 26"/></g><path d="M76 94C100 94 100 60 124 60" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="124" cy="60" r="6" fill="#fff"/></svg>`,
+wheel:`<svg viewBox="0 0 200 120" aria-hidden="true"><g transform="translate(100 66) rotate(14)"><circle r="48" fill="#fff"/>
+  ${['#1d43dc','#ffc21a','#11a464','#7c3aed','#1f8fe8','#12163a'].map((c,i)=>{const a=i*60*Math.PI/180,b=(i+1)*60*Math.PI/180,r=43;return`<path d="M0 0L${(r*Math.sin(a)).toFixed(1)} ${(-r*Math.cos(a)).toFixed(1)}A${r} ${r} 0 0 1 ${(r*Math.sin(b)).toFixed(1)} ${(-r*Math.cos(b)).toFixed(1)}Z" fill="${c}"/>`}).join('')}
+  <circle r="9" fill="#fff"/></g><path d="M89 6h22l-11 18z" fill="#fff"/><g fill="#fff" opacity=".7"><circle cx="24" cy="24" r="4"/><circle cx="178" cy="98" r="5"/><circle cx="170" cy="20" r="3"/></g></svg>`,
+pop:`<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M0 104q50-14 100-4t100-4v24H0z" fill="#11a464" opacity=".85"/>
+  <g stroke="#fff" stroke-width="2" opacity=".8"><path d="M52 66v38M100 52v48M148 72v34"/></g>
+  <ellipse cx="52" cy="44" rx="22" ry="27" fill="#ef4a2f"/><ellipse cx="100" cy="30" rx="22" ry="27" fill="#ffc21a"/><ellipse cx="148" cy="50" rx="22" ry="27" fill="#fff"/>
+  <g fill="#fff" opacity=".5"><ellipse cx="44" cy="34" rx="5" ry="8"/><ellipse cx="92" cy="20" rx="5" ry="8"/></g><ellipse cx="140" cy="40" rx="5" ry="8" fill="#1f8fe8" opacity=".25"/>
+  <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M176 20l6-6M180 32h8M170 12v-8"/></g></svg>`,
+catch:`<svg viewBox="0 0 200 120" aria-hidden="true"><g fill="#fff" opacity=".9"><rect x="30" y="10" width="44" height="20" rx="10"/><rect x="128" y="22" width="44" height="20" rx="10"/></g>
+  <rect x="78" y="46" width="48" height="22" rx="11" fill="#1d43dc"/><path d="M102 30v10" stroke="#1d43dc" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 5"/>
+  <path d="M62 82h80l-10 30H72z" fill="#ef4a2f"/><path d="M58 78h88" stroke="#12163a" stroke-width="6" stroke-linecap="round"/><g stroke="#fff" stroke-width="3" opacity=".6"><path d="M80 88l3 18M102 88v18M124 88l-3 18"/></g>
+  <circle cx="160" cy="100" r="11" fill="#fff"/><circle cx="160" cy="100" r="4" fill="#1d43dc"/></svg>`};
 let hold=store.get('kumpas.hold',1200);
 function renderModes(){
   const s=S.set,n=s.items.length;
   $('#vModes').innerHTML=`<div class="wrap">
   <button class="btn alt" data-act="home">← All sets</button>
   <div class="mHead"><span class="chip" style="--c:${COLORS[s.subject]||'var(--sky)'}">${esc(s.subject||'General')}</span><h1>${esc(s.title)}</h1><p>${n} question${n===1?'':'s'}. Choose a game: every game uses these same questions.</p></div>
-  <div class="modes">${MODES.filter(m=>!isGuest()||s.classSet||GUEST_MODES.includes(m.k)).map(m=>{const gl=isGuest()&&!s.classSet&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
+  <div class="modes">${MODES.filter(m=>!isGuest()||s.classSet||GUEST_MODES.includes(m.k)).map(m=>{const gl=isGuest()&&!s.classSet&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}${m.k==='catch'?' dk':''}" style="--mc:${MODE_COL[m.k]}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
   ${isTeacher()&&!s.sessionCode?`<div class="hostPanel"><div><h3>Assign with a game code</h3><p>Students join on their own phones or computers with a code and their name. No accounts needed. You see their scores live.</p></div>
     <div class="addRow"><select id="hostMode" aria-label="Game for students">${MODES.filter(m=>n>=m.min).map(m=>`<option value="${m.k}">${m.name}</option>`).join('')}</select><button class="btn" data-act="host">Get a game code</button></div></div>`:''}
   <div class="howto">
@@ -1023,6 +1057,48 @@ pop(){
       if(sky.clientWidth!==W){W=sky.clientWidth;H=sky.clientHeight}
       bl.forEach(b=>{if(b.gone)return;b.y-=b.v*dt;b.ph+=dt*1.6;if(b.y<-b.el.offsetHeight-70){b.y=H+30;b.x=clamp(b.x+(Math.random()-.5)*lane*.4,4,Math.max(4,W-b.bw-4))}
         b.el.style.transform=`translate(${(b.x+Math.sin(b.ph)*10).toFixed(1)}px,${b.y.toFixed(1)}px)`});
+      raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step);
+  };
+  next();
+},
+catch(){
+  const list=shuffle(S.set.items);let i=0,correct=0;
+  const next=()=>{
+    cancelAnimationFrame(raf);
+    if(i>=list.length)return endGame(correct,list.length);
+    const it=list[i],opts=optsOf(it);let done=false,missed=false;
+    setProg('Question '+(i+1)+' of '+list.length);
+    stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div>
+      <div class="sky catchSky" id="sky"><div class="basket" id="basket"><span>Catch!</span></div></div>
+      <p class="fb tip">${Hd.on?'Move your hand left and right':'Move the mouse, drag your finger or use the arrow keys'} to catch the right answer.</p>`;
+    const sky=$('#sky'),bk=$('#basket'),fb=stage().querySelector('.fb');
+    let W=sky.clientWidth,H=sky.clientHeight,bw=bk.offsetWidth,bh=bk.offsetHeight,bx=(W-bw)/2,tx=bx;
+    const lane=W/opts.length;
+    const drops=opts.map((o,k)=>{const el=document.createElement('div');el.className='drop b'+(k%4);el.textContent=o.t;sky.appendChild(el);
+      const dw=el.offsetWidth;return{el,o,dw,dh:el.offsetHeight,x:clamp(lane*k+(lane-dw)/2,4,Math.max(4,W-dw-4)),y:-70-k*H*.32-Math.random()*40,v:H/6.5+Math.random()*H/22,gone:false}});
+    const aim=cx=>{const r=sky.getBoundingClientRect();tx=clamp(cx-r.left-bw/2,0,W-bw)};
+    sky.onpointermove=e=>aim(e.clientX);sky.onpointerdown=e=>aim(e.clientX);
+    S.catchNudge=d=>{tx=clamp(tx+d*W*.12,0,W-bw)};
+    const reset=d=>{d.y=-d.dh-20-Math.random()*80;d.x=clamp(Math.random()*(W-d.dw),4,Math.max(4,W-d.dw-4));d.gone=false;d.el.classList.remove('popped','bad')};
+    let last=performance.now();
+    const step=now=>{
+      const dt=Math.min(.05,(now-last)/1000);last=now;
+      if(sky.clientWidth!==W){W=sky.clientWidth;H=sky.clientHeight;bw=bk.offsetWidth}
+      if(Hd.on&&CU[0].el.classList.contains('show'))aim(CU[0].cx);
+      bx+=(tx-bx)*Math.min(1,dt*14);bk.style.transform=`translateX(${bx.toFixed(1)}px)`;
+      const top=H-bh-6;
+      drops.forEach(d=>{
+        if(d.gone)return;
+        d.y+=d.v*dt;
+        const cx=d.x+d.dw/2;
+        if(!done&&d.y+d.dh>=top&&d.y+d.dh<=top+bh*.8&&cx>=bx-6&&cx<=bx+bw+6){
+          d.gone=true;
+          if(d.o.ok){done=true;d.el.style.setProperty('--tf',d.el.style.transform);d.el.classList.add('popped');mark(it,!missed);if(!missed)correct++;const pts=missed?50:100;addPts(0,pts);sfx.ok();fb.className='fb good';fb.textContent='Caught it! +'+pts;bk.classList.add('yay');i++;later(next,1300)}
+          else{missed=true;mark(it,false);d.el.style.setProperty('--tf',d.el.style.transform);d.el.classList.add('bad','popped');sfx.bad();fb.className='fb no';fb.textContent='Not that one. Catch the right answer!';later(()=>reset(d),900)}
+        }else if(d.y>H)reset(d);
+        d.el.style.transform=`translate(${d.x.toFixed(1)}px,${d.y.toFixed(1)}px)`;
+      });
       raf=requestAnimationFrame(step)};
     raf=requestAnimationFrame(step);
   };
@@ -1901,6 +1977,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(!$('#vPlay').classList.contains('show')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
   const n=+e.key;if(n>=1&&n<=4){const host=$('#qp:not([hidden])')||$('#stage');const t=host.querySelectorAll('.tile')[n-1];if(t&&!t.disabled)t.click()}
+  if(S.mode==='catch'&&S.catchNudge&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();S.catchNudge(e.key==='ArrowLeft'?-1:1)}
   if(e.key===' '){const s=$('#spinBtn');if(s&&!s.disabled){e.preventDefault();s.click()}}
 });
 if(S.players===2)S.players=1;
