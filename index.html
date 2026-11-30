@@ -954,7 +954,7 @@ const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=500,MAX_CLASS_LIMIT=2000;const PRO_ITEM
    Make one PayMongo payment link (or page) for each plan, then paste the links below.
    PayMongo links take Visa, Mastercard, GCash, Maya, GrabPay and online banking.
    Leave a link empty ('') to go back to "send a request". */
-const PRICES={pro:10,max:11},PRICE_CUR='$',PRICE_PER='month';
+const PRICES={pro:6,max:9},PRICE_CUR='$',PRICE_PER='month';
 const PAY_LINKS={pro:'',max:''};
 const payOn=pl=>!!PAY_LINKS[pl];
 const priceTxt=pl=>PRICE_CUR+PRICES[pl];
