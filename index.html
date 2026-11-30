@@ -227,7 +227,7 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .set.locked .setMain .ico{opacity:.5}
 .guestBar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid var(--sun);border-radius:20px;padding:14px 18px;margin:-6px 0 22px}
 .guestBar[hidden]{display:none}
-.tab[hidden]{display:none}
+.tab[hidden],.tabs[hidden]{display:none}
 .cband{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px 20px;margin:-6px 0 26px}
 .cbHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .cbHead h2{font-size:28px}
@@ -493,14 +493,15 @@ function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS._,lock=!s
     <div class="setFoot"><button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
 function renderHome(){
   document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f===S.filter));
-  const list=allSets().filter(s=>S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin));
+  const list=allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)));
   const g=isGuest();
   $('#libFoot').hidden=g||!canCreate();
+  $('#tabs').hidden=g;
   $('#classBand').innerHTML=classBandHTML();
-  const mt=document.querySelector('#tabs [data-f=mine]');mt.hidden=!!U.user&&!canCreate();
+  const mt=document.querySelector('#tabs [data-f=mine]');mt.hidden=!U.user||!canCreate();
   if(mt.hidden&&S.filter==='mine'){S.filter='all';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f==='all'))}
   if(g&&S.filter==='mine'){document.querySelector('#tabs [data-f=mine]').textContent='My sets';$('#setGrid').innerHTML=`<button class="makeNew" data-act="acct"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></i><b>Log in to see your sets</b><span>Your own sets live in your free account.</span></button>`;return}
-  const make=S.filter==='ready'||(!g&&!canCreate())?'':g?`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Log in free to create and save your own sets.</span></button>`:`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Type your questions, or paste a whole list at once.</span></button>`;
+  const make=S.filter==='ready'||g||!canCreate()?'':g?`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Log in free to create and save your own sets.</span></button>`:`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Type your questions, or paste a whole list at once.</span></button>`;
   const mineTab=document.querySelector('#tabs [data-f=mine]');if(mineTab)mineTab.textContent=isGuest()?'My sets':'My sets ('+custom.length+'/'+setLimit()+')';
   const cards=list.map(cardHTML).join('');
   $('#setGrid').innerHTML=make+(cards||(S.filter==='mine'?`<p class="empty">No sets of your own yet. Make one, or import a file you exported before.</p>`:''));
@@ -525,7 +526,7 @@ function renderModes(){
   $('#vModes').innerHTML=`<div class="wrap">
   <button class="btn alt" data-act="home">← All sets</button>
   <div class="mHead"><span class="chip" style="--c:${COLORS[s.subject]||'var(--sky)'}">${esc(s.subject||'General')}</span><h1>${esc(s.title)}</h1><p>${n} question${n===1?'':'s'}. Choose a game: every game uses these same questions.</p></div>
-  <div class="modes">${MODES.map(m=>{const gl=isGuest()&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
+  <div class="modes">${MODES.filter(m=>!isGuest()||GUEST_MODES.includes(m.k)).map(m=>{const gl=isGuest()&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
   <div class="howto">
     <div><h3>Point</h3><p>Turn on Hand control and raise a hand toward the camera. Your index finger moves a ring on the screen.</p></div>
     <div><h3>Choose</h3><p>Hold the ring still on an answer until it fills up, or pinch thumb and index finger together.</p></div>
