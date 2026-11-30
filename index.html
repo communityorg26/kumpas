@@ -1275,7 +1275,7 @@ async function leaveClass(code){
 }
 function recordResult(correct,total){
   if(U.user&&S.set&&S.set.sessionCode&&!two()){
-    U.db.collection('sessions').doc(S.set.sessionCode).collection('results').add({uid:U.user.uid,name:userName(),score:S.scores[0],correct,total,at:now()})
+    U.db.collection('sessions').doc(S.set.sessionCode).collection('results').add({uid:U.user.uid,name:S.set.playerName||S.playerName||userName(),score:S.scores[0],correct,total,at:now()})
       .then(()=>toast('Your score was sent to your teacher.')).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});return}
   if(!U.user||!S.set||!S.set.classCode||two()||U.role!=='student')return;
   U.db.collection('classes').doc(S.set.classCode).collection('results').add({uid:U.user.uid,name:userName(),setId:S.set.srcId,setTitle:S.set.title,mode:S.mode,score:S.scores[0],correct,total,at:now()})
@@ -1340,7 +1340,7 @@ async function joinStart(){
     const uid=(U.user||U.auth.currentUser).uid;
     await U.db.collection('sessions').doc(j.code).collection('players').doc(uid).set({name,joinedAt:now()});
     S.playerName=name;S.players=1;
-    S.set={...j.session.set,id:'s|'+j.code,srcId:j.session.set.id,sessionCode:j.code,builtin:true,classSet:true,className:'Game '+fmtCode(j.code)};
+    S.set={...j.session.set,id:'s|'+j.code,srcId:j.session.set.id,sessionCode:j.code,playerName:name,builtin:true,classSet:true,className:'Game '+fmtCode(j.code)};
     startMode(j.session.mode);
   }catch(e){console.error(e);jErr(e.code==='permission-denied'?'This game is closed. Ask your teacher for a new code.':'Could not join. Check your internet connection.')}
 }
