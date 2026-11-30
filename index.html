@@ -1355,17 +1355,18 @@ function renderEditor(){
     <label class="visOpt"><input type="radio" name="vis" data-f="visibility" value="public" ${ed.visibility!=='private'?'checked':''}><span><b>Everyone</b>Shared in Community so other teachers and students can play it.</span></label>
     <label class="visOpt${isPro()?'':' proOnly'}"><input type="radio" name="vis" data-f="visibility" value="private" ${ed.visibility==='private'?'checked':''}><span><b>Only me${isPro()?'':' <i class="plan pro">Pro</i>'}</b>Private. Only you (and classes you add it to) can see it.</span></label>
   </div>
+  <details class="panel quick"><summary>Quick add: paste many questions at once</summary>
+    <p>One question per line, correct answer first:<br><code>Question | Correct answer | Wrong answer | Wrong answer | Wrong answer</code><br>Tip: ask Claude to write your questions in this format, then paste them here.</p>
+    <textarea id="edQuick" rows="6" placeholder="Largest planet in our solar system | Jupiter | Saturn | Earth | Mars"></textarea>
+    <button class="btn" data-act="ed-quick" style="margin-top:10px">Add these questions</button>
+  </details>
   <div id="edList">${ed.items.map((it,i)=>`<div class="panel">
     <div class="qtop"><b>Question ${i+1}</b><button class="mini" data-act="ed-del" data-i="${i}">Remove</button></div>
     <textarea id="q${i}" data-f="q" data-i="${i}" rows="2" placeholder="Type the question" aria-label="Question ${i+1}">${esc(it.q)}</textarea>
     <div class="choices">${[0,1,2,3].map(k=>`<label class="ch"><input type="radio" name="a${i}" data-f="a" data-i="${i}" data-k="${k}" ${it.a===k?'checked':''} aria-label="Answer ${k+1} is correct"><input id="c${i}_${k}" data-f="c" data-i="${i}" data-k="${k}" value="${esc(it.c[k])}" placeholder="Answer ${k+1}${k>1?' (optional)':''}"></label>`).join('')}</div>
     <p class="small">Tick the circle next to the correct answer. You need at least 2 answers.</p></div>`).join('')}</div>
   <button class="btn alt wide" data-act="ed-add">+ Add a question</button>
-  <details class="panel quick"><summary>Quick add: paste many questions at once</summary>
-    <p>One question per line, correct answer first:<br><code>Question | Correct answer | Wrong answer | Wrong answer | Wrong answer</code><br>Tip: ask Claude to write your questions in this format, then paste them here.</p>
-    <textarea id="edQuick" rows="6" placeholder="Largest planet in our solar system | Jupiter | Saturn | Earth | Mars"></textarea>
-    <button class="btn" data-act="ed-quick" style="margin-top:10px">Add these questions</button>
-  </details></div>`;
+</div>`;
 }
 $('#vEdit').addEventListener('input',e=>{
   const t=e.target,f=t.dataset.f;if(!f||!ed)return;const i=+t.dataset.i,k=+t.dataset.k;
