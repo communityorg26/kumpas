@@ -1,0 +1,96 @@
+rules_version = '2';
+// Kumpas — Firestore security rules
+//
+// users/{uid}         plan ("free"/"pro") and role ("teacher"/"student"/"parent"/"other").
+//                     Users pick their role once. Only you (in the Firebase console) can change plan or role.
+// libraries/{uid}     a user's own question sets. Students can't have one. Free = 3 sets, Pro = 200.
+// classes/{code}      a teacher's class. The document id IS the 6-character join code.
+//   members/{uid}     students who joined (they add themselves, the teacher can remove them)
+//   results/{id}      scores students send when they finish a game (teacher sees all, student sees own)
+// memberships/{uid}   list of class codes a student has joined
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function roles() { return ['teacher', 'student', 'parent', 'other']; }
+    function maxSets() { return me().plan == 'pro' ? 200 : 3; }
+    function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
+    function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['plan', 'role', 'email', 'name', 'createdAt'])
+        && request.resource.data.plan == 'free'
+        && request.resource.data.role in roles();
+      // only allowed when an older account has no role yet
+      allow update: if isOwner(uid)
+        && !('role' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+        && request.resource.data.role in roles();
+      allow delete: if false;
+    }
+
+    match /libraries/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && me().role != 'student'
+        && request.resource.data.keys().hasOnly(['sets', 'updatedAt'])
+        && request.resource.data.sets is list
+        && request.resource.data.sets.size() <= maxSets();
+      allow delete: if false;
+    }
+
+    match /classes/{code} {
+      // anyone signed in who knows the code can open the class (that is how joining works)
+      allow get: if signedIn();
+      // teachers can list only their own classes
+      allow list: if signedIn() && resource.data.teacherId == request.auth.uid;
+      allow create: if signedIn()
+        && me().role == 'teacher'
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.code == code
+        && request.resource.data.keys().hasOnly(['name', 'teacherId', 'teacherName', 'code', 'sets', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.sets is list && request.resource.data.sets.size() <= 50;
+      allow update: if signedIn()
+        && resource.data.teacherId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'sets'])
+        && request.resource.data.sets is list && request.resource.data.sets.size() <= 50;
+      allow delete: if signedIn() && resource.data.teacherId == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if isOwner(uid) || isClassTeacher(code);
+        allow create, update: if isOwner(uid)
+          && exists(/databases/$(db)/documents/classes/$(code))
+          && request.resource.data.keys().hasOnly(['name', 'email', 'joinedAt']);
+        allow delete: if isOwner(uid) || isClassTeacher(code);
+      }
+
+      match /results/{rid} {
+        allow read: if signedIn() && (resource.data.uid == request.auth.uid || isClassTeacher(code));
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && exists(/databases/$(db)/documents/classes/$(code)/members/$(request.auth.uid))
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'setId', 'setTitle', 'mode', 'score', 'correct', 'total', 'at'])
+          && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 100000;
+        allow update, delete: if false;
+      }
+    }
+
+    match /memberships/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['classes'])
+        && request.resource.data.classes is list
+        && request.resource.data.classes.size() <= 30;
+      allow delete: if isOwner(uid);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

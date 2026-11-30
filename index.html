@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kumpas Class Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  classroom game show: bright, loud, friendly
+   IDEA   a game-show board on the classroom projector, played by pointing
+   PICTURE the live game board itself; on home, coloured answer tiles with a hand cursor
+   COLOUR cobalt ground band, tomato / sunflower / leaf / sky tiles, white cards
+   TYPE   Baloo 2 display + Nunito text
+   LAYOUT header, then board fills the screen; phones stack tiles in one column */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4ff,#0b0f2e);--card:light-dark(#ffffff,#151b48);--ink:light-dark(#12163a,#eef0ff);--soft:light-dark(#545b86,#aab0dc);--line:light-dark(#dde2f8,#29306d);
+--blue:#1d43dc;--red:#ef4a2f;--sun:#ffc21a;--leaf:#11a464;--sky:#1f8fe8;--plum:#7c3aed;--teal:#0b9aab;
+--disp:'Baloo 2',ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--disp);line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--blue);color:#fff;position:sticky;top:0;z-index:20}
+.logo{background:none;border:0;color:#fff;font:800 30px/1 var(--disp);display:flex;align-items:center;gap:8px;padding:4px 0}
+.logo i{width:30px;height:30px;border-radius:50%;background:var(--sun);display:inline-grid;place-items:center}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid #ffffff55;background:#ffffff14;color:#fff;font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.tbtn:hover{background:#ffffff2a}
+.tbtn.on{background:var(--sun);color:#1b1600;border-color:var(--sun)}
+.tbtn svg{width:20px;height:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.view{display:none}.view.show{display:block}
+.hero{background:var(--blue);color:#fff;padding:8px max(4vw,16px) 20px}
+.wave{display:block;width:100%;height:clamp(28px,4vw,60px);margin-top:-1px}
+.lib{padding-top:clamp(10px,2vw,24px)}
+.libHead{display:flex;align-items:end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:22px}
+.libHead h2{font-size:clamp(30px,3.6vw,42px)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{min-height:44px;padding:6px 14px;border:0;background:none;font:800 18px/1 var(--disp);color:var(--soft);border-bottom:5px solid transparent;border-radius:4px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--sun)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:22px 20px}
+.set{--fg:#fff;position:relative;background:var(--c);color:var(--fg);border-radius:24px;display:flex;flex-direction:column;box-shadow:0 7px 0 color-mix(in srgb,var(--c) 62%,#000);transition:transform .15s}
+.set:nth-child(3n){transform:rotate(-.9deg)}.set:nth-child(3n+1){transform:rotate(.7deg)}
+.set:hover{transform:translateY(-4px) rotate(0)}
+.set.dark{--fg:#1b1600}
+.set.dark .ico [fill="#fff"]{fill:#8a5d00}.set.dark .ico [stroke="#fff"]{stroke:#8a5d00}
+.setMain{flex:1;text-align:left;border:0;background:none;color:inherit;padding:22px 20px 10px;display:grid;gap:6px;align-content:start;min-height:170px;position:relative;overflow:hidden;border-radius:24px 24px 0 0}
+.setMain h3{font-size:clamp(24px,2.2vw,28px);max-width:78%;position:relative}
+.setMain .ico{position:absolute;right:-10px;top:-6px;width:108px;height:108px;opacity:.95}
+.tag{justify-self:start;display:inline-block;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--fg) 18%,transparent);font-weight:800;font-size:13px;position:relative}
+.meta{font-weight:700;font-size:15px;opacity:.85;position:relative}
+.setFoot{display:flex;gap:8px;padding:6px 20px 18px;flex-wrap:wrap;align-items:center}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:#fff;color:#12163a;font:800 18px/1 var(--disp);box-shadow:0 3px 0 #0003}
+.play svg{width:16px;height:16px}
+.set .mini{padding:6px 10px;border-color:color-mix(in srgb,var(--fg) 40%,transparent);color:inherit}
+.set .mini.warn{background:#12163a;border-color:#12163a;color:#fff}
+.makeNew{border:3px dashed color-mix(in srgb,var(--blue) 55%,var(--line));border-radius:24px;background:none;min-height:230px;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:20px;color:var(--ink)}
+.makeNew:hover{background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.makeNew i{width:64px;height:64px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 5px 0 #0f2a99}
+.makeNew b{font:800 24px/1.1 var(--disp)}
+.makeNew span{color:var(--soft);font-size:15px;max-width:16em}
+.empty{grid-column:span 2;padding:28px;border-radius:24px;color:var(--soft);align-self:center}
+.libFoot{margin:34px 0 0;color:var(--soft);font-size:15px}
+.link{border:0;background:none;padding:0;font-weight:800;color:var(--blue);text-decoration:underline;text-underline-offset:3px;min-height:auto}
+.heroIn{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{font-size:17px;max-width:34em;color:#e3e8ff;margin:12px 0 0}
+.heroPic svg{width:100%;height:auto;display:block}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 0 #0f2a99}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0f2a99}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.wide{width:100%;margin:12px 0}
+.mini{min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:transparent;font-weight:800;font-size:14px}
+.mini.warn{background:var(--red);color:#fff;border-color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{justify-self:start;display:inline-block;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--blue)) 18%,transparent);color:var(--ink);font-weight:800;font-size:13px}
+.mHead{margin:18px 0 20px}
+.mHead h1{font-size:clamp(32px,4.5vw,48px);margin-top:8px}
+.mHead p{color:var(--soft);margin:8px 0 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.mode{border:0;border-radius:22px;padding:18px;background:var(--card);border:2px solid var(--line);display:grid;gap:6px;text-align:left;min-height:200px;align-content:start}
+.mode svg{width:100%;height:96px;border-radius:14px;background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.mode b{font:800 24px/1.1 var(--disp)}
+.mode span{color:var(--soft);font-size:15px}
+.mode:disabled{opacity:.45;cursor:not-allowed}
+.howto{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.howto h3{font-size:20px;margin-bottom:4px}
+.howto p{margin:0;color:var(--soft);font-size:15px}
+select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:6px 10px;font-size:16px;margin-top:6px}
+.pbar{display:flex;align-items:center;gap:12px;padding:10px max(4vw,16px);background:var(--card);border-bottom:2px solid var(--line);flex-wrap:wrap}
+.pinfo{flex:1;display:grid;line-height:1.25}
+.pinfo span{color:var(--soft);font-size:14px}
+.pscore{font-weight:800;font-size:18px;white-space:nowrap}
+.pscore b{font:800 30px/1 var(--disp);color:var(--blue);margin-left:4px}
+#stage{min-height:calc(100svh - 150px);padding:20px max(4vw,16px) 40px;max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px;position:relative}
+.qwrap{background:var(--blue);color:#fff;border-radius:24px;padding:22px clamp(18px,3vw,36px) 26px;text-align:center;position:relative;overflow:hidden}
+.prompt{margin:0 0 6px;font-weight:800;color:#cfd8ff;font-size:17px}
+.q{font-size:clamp(26px,3.6vw,44px)}
+.claim{margin:14px 0 0;font-size:clamp(20px,2.6vw,30px);font-weight:800}
+.claim b{background:var(--sun);color:#1b1600;padding:2px 14px;border-radius:12px;display:inline-block}
+.timer{position:absolute;left:0;right:0;top:0;height:8px;background:#ffffff26}
+.timer i{display:block;height:100%;width:100%;background:var(--sun);transition:width .1s linear}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;flex:1}
+.tile{border:0;border-radius:22px;min-height:clamp(110px,18vh,190px);padding:16px 20px;color:#fff;font:800 clamp(20px,2.4vw,30px)/1.15 var(--disp);display:flex;align-items:center;gap:16px;text-align:left;box-shadow:0 7px 0 #0003;transition:transform .12s,opacity .2s}
+.tile b{flex:none;width:44px;height:44px;border-radius:12px;background:#ffffff33;display:grid;place-items:center;font-size:24px}
+.t0{background:var(--red)}.t1{background:var(--sky)}.t2{background:var(--sun);color:#1b1600}.t3{background:var(--leaf)}
+.tile:disabled{cursor:default}
+.tile.dim{opacity:.3}
+.tile.ok{outline:6px solid var(--ink);outline-offset:4px;opacity:1}
+.tile.bad{opacity:.85;filter:grayscale(.6)}
+.fb{text-align:center;font:800 clamp(22px,2.6vw,30px)/1.2 var(--disp);min-height:1.3em;margin:0}
+.fb.good{color:var(--leaf)}.fb.no{color:var(--red)}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.col{display:grid;gap:12px;align-content:start}
+.mt{min-height:76px;border-radius:16px;border:3px solid var(--line);background:var(--card);padding:12px 16px;font-weight:800;font-size:clamp(16px,1.8vw,20px);text-align:left;box-shadow:0 5px 0 var(--line)}
+.col:last-child .mt{border-color:color-mix(in srgb,var(--sky) 45%,var(--line))}
+.mt.sel{background:var(--sun);color:#1b1600;border-color:var(--sun)}
+.mt.done{background:var(--leaf);color:#fff;border-color:var(--leaf);box-shadow:none;opacity:.85}
+.mt.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hint{text-align:center;color:var(--soft);margin:0;font-weight:600}
+.wheelArea{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:28px;align-items:center;flex:1}
+.wheelBox{position:relative;width:min(100%,520px);aspect-ratio:1;justify-self:center}
+.wheelBox svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 0 #0002)}
+#wheel{transform-origin:50% 50%}
+.pointer{position:absolute;left:50%;top:-8px;width:0;height:0;border-left:22px solid transparent;border-right:22px solid transparent;border-top:44px solid var(--ink);transform:translateX(-50%);z-index:2}
+.wheelSide{display:grid;gap:14px;justify-items:start}
+.wheelSide h2{font-size:clamp(28px,3.6vw,44px)}
+.big{min-height:72px;padding:12px 40px;border-radius:20px;border:0;background:var(--red);color:#fff;font:800 30px/1 var(--disp);box-shadow:0 7px 0 #a52a14}
+.big.alt{background:var(--card);color:var(--ink);border:3px solid var(--line);box-shadow:0 7px 0 var(--line);font-size:22px}
+.big:disabled{opacity:.5}
+.qpanel{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 94%,transparent);padding:20px max(4vw,16px);display:flex;flex-direction:column;gap:18px;z-index:5}
+.qpanel[hidden]{display:none}
+.sky{position:relative;flex:1;min-height:58vh;border-radius:24px;overflow:hidden;background:linear-gradient(light-dark(#bfe3ff,#13205e),light-dark(#eaf6ff,#24307a))}
+.sky::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-40px;height:90px;border-radius:50%;background:light-dark(#8fd18a,#1b5a3c)}
+.balloon{position:absolute;left:0;top:0;width:clamp(112px,14vw,160px);height:clamp(136px,17vw,192px);border:0;border-radius:50% 50% 47% 47%/56% 56% 44% 44%;color:#fff;font:800 clamp(15px,1.6vw,19px)/1.15 var(--disp);padding:14px;display:grid;place-items:center;text-align:center;box-shadow:inset -14px -18px 0 #0002,inset 10px 12px 0 #ffffff30;will-change:transform;z-index:1}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:60px;background:light-dark(#0005,#fff6)}
+.balloon::before{content:"";position:absolute;left:calc(50% - 8px);top:calc(100% - 4px);border:8px solid transparent;border-bottom-color:inherit;border-bottom-width:10px;transform:rotate(180deg);opacity:.8}
+.b0{background:var(--red)}.b1{background:var(--sky)}.b2{background:var(--sun);color:#1b1600}.b3{background:var(--leaf)}
+.balloon.popped{animation:pop .35s forwards;pointer-events:none}
+@keyframes pop{to{transform:var(--tf) scale(1.6);opacity:0}}
+.popHead{background:var(--blue);color:#fff;border-radius:24px;padding:18px clamp(18px,3vw,36px);text-align:center}
+.popHead .q{font-size:clamp(24px,3vw,38px)}
+.end{margin:auto;text-align:center;display:grid;gap:14px;justify-items:center;padding:30px 0}
+.end h2{font-size:clamp(44px,7vw,80px)}
+.end p{margin:0;font-size:20px;color:var(--soft);font-weight:700}
+.stars svg{width:min(320px,80vw);height:auto}
+.edHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.edHead h1{font-size:clamp(32px,4vw,44px)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{font-weight:800;font-size:14px;display:grid;gap:6px}
+input:not([type]),input[type=text],textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.qtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qtop b{font:800 20px var(--disp)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.ch{display:flex;align-items:center;gap:8px}
+.ch input[type=radio]{width:24px;height:24px;flex:none;accent-color:var(--leaf);margin:0}
+.small{color:var(--soft);font-size:14px;margin:8px 0 0}
+.err{color:var(--red);font-weight:800;min-height:1.2em;margin:0 0 8px}
+.quick summary{font-weight:800;cursor:pointer;min-height:32px}
+.quick p{color:var(--soft);font-size:15px}
+code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;font-size:14px}
+#cam{position:fixed;left:12px;right:auto;bottom:12px;width:128px;z-index:90;pointer-events:none;display:none;background:var(--card);border:2px solid #ffffff55;border-radius:14px;overflow:hidden;box-shadow:0 6px 18px #0004;opacity:.8}
+#cam.r{left:auto;right:12px}
+#cam.loading{width:210px;opacity:1}
+#cam[data-view=hidden]:not(.loading){display:none!important}
+#cam.show{display:block}
+.vbox{position:relative;aspect-ratio:4/3;background:#0b0f2e}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:0}
+#cam[data-view=video] video{opacity:1}
+#cam[data-view=hidden] .vbox{display:none}
+#camCv{position:absolute;inset:0;width:100%;height:100%}
+#cam p{margin:0;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.3;display:none}
+#cam.loading p{display:block}
+.cur{position:fixed;left:-40px;top:-40px;width:80px;height:80px;pointer-events:none;z-index:100;display:none;--p:0;--rc:var(--sun);--dc:var(--blue)}
+.cur[data-p="0"]{--rc:var(--red);--dc:var(--red)}
+.cur[data-p="1"]{--rc:var(--sky);--dc:var(--sky)}
+.cur.show{display:block}
+.cur::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--rc) calc(var(--p)*360deg),#ffffff59 0);-webkit-mask:radial-gradient(circle,transparent 29px,#000 30px);mask:radial-gradient(circle,transparent 29px,#000 30px)}
+.cur::after{content:"";position:absolute;left:28px;top:28px;width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--dc);box-shadow:0 2px 8px #0006}
+.cur.click::after{background:var(--rc)}
+.cur.scrolling::before{background:none;border:5px solid var(--rc);-webkit-mask:none;mask:none;border-radius:40px;inset:-14px 12px}
+.cur.scrolling::after{left:30px;top:calc(28px + var(--dir,0)*22px);width:20px;height:20px;transition:top .15s}
+.hh{outline:5px solid var(--sun)!important;outline-offset:4px;transform:scale(1.03)}
+.hhB{outline:5px solid var(--sky)!important;outline-offset:4px;transform:scale(1.03)}
+.sc{margin-left:14px}.sc b{font:800 30px/1 var(--disp)}.sc.r b{color:var(--red)}.sc.bl b{color:var(--sky)}
+.tile{position:relative}
+.pk{position:absolute;top:10px;right:12px;font:800 15px/1 Nunito,sans-serif;font-style:normal;padding:6px 10px;border-radius:999px;background:#fff;border:3px solid}
+.pk.p0{color:var(--red);border-color:var(--red)}.pk.p1{color:var(--sky);border-color:var(--sky);top:44px}
+.mt.selB{background:var(--sky);color:#fff;border-color:var(--sky)}
+.mt.sel.selB{background:linear-gradient(90deg,var(--sun) 50%,var(--sky) 50%)}
+.settings{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.settings label{color:var(--soft);font-weight:600;font-size:15px}
+.settings b{display:block;font:800 20px/1.1 var(--disp);color:var(--ink);margin-bottom:2px}
+.acct .av{display:none;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--blue);font:800 16px/28px var(--disp);text-align:center}
+.acct.in .av{display:inline-block}
+.plan{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:#ffffff2e;margin-left:4px}
+.plan.pro{background:var(--sun);color:#1b1600}
+.modal{position:fixed;inset:0;z-index:105;background:#0b0f2e99;display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{position:relative;background:var(--card);color:var(--ink);width:min(480px,100%);max-height:calc(100svh - 32px);overflow:auto;border-radius:24px;padding:28px 24px 22px;box-shadow:0 10px 0 #0003}
+.mbox h2{font-size:30px;padding-right:40px}
+.mbox>p{color:var(--soft);margin:8px 0 14px}
+.mbox form{display:grid;gap:12px}
+.mx{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);display:grid;place-items:center}
+.gbtn{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;color:#1f1f1f;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:12px}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;margin:16px 0 10px}
+.or::before,.or::after{content:"";flex:1;height:2px;background:var(--line)}
+.warn{background:color-mix(in srgb,var(--sun) 25%,transparent);color:var(--ink)!important;padding:10px 12px;border-radius:12px;font-weight:700}
+.why{color:var(--ink)!important;font-weight:800}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.planCard{border:2px solid var(--line);border-radius:18px;padding:14px}
+.planCard b{font:800 24px/1 var(--disp)}
+.planCard ul{margin:10px 0 0;padding-left:18px;font-size:15px;display:grid;gap:4px}
+.planCard.pro{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,transparent)}
+.usage{display:grid;gap:8px;background:var(--bg);border-radius:16px;padding:14px}
+.usage div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.usage span{color:var(--soft)}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.set.locked .setMain .ico{opacity:.5}
+.guestBar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid var(--sun);border-radius:20px;padding:14px 18px;margin:-6px 0 22px}
+.guestBar[hidden]{display:none}
+.tab[hidden]{display:none}
+.cband{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px 20px;margin:-6px 0 26px}
+.cbHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cbHead h2{font-size:28px}
+.clsTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.clsTile{text-align:left;border:0;border-radius:18px;background:var(--blue);color:#fff;padding:16px 18px;display:grid;gap:4px;box-shadow:0 5px 0 #0f2a99;min-height:88px}
+.clsTile b{font:800 22px/1.1 var(--disp)}
+.clsTile span{opacity:.9;font-size:14px}.clsTile strong{letter-spacing:.08em}
+.joinForm{display:flex;gap:8px;flex-wrap:wrap}
+.joinForm input{width:11em;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.jcls{border-top:2px solid var(--line);padding-top:14px;margin-top:10px}
+.jhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.jhead b{font:800 22px/1.1 var(--disp)}.jhead span{color:var(--soft);flex:1}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 12px}
+.roleBtn{border:2px solid var(--line);background:var(--bg);border-radius:18px;padding:14px;text-align:left;display:grid;gap:4px;min-height:132px;align-content:start}
+.roleBtn svg{width:40px;height:40px}
+.roleBtn b{font:800 22px/1.1 var(--disp)}
+.roleBtn span{color:var(--soft);font-size:14px;line-height:1.3}
+.roleBtn:hover{border-color:var(--blue)}
+.roleLine{display:flex;gap:12px;align-items:center;color:var(--soft)!important;font-size:14px}
+.roleLine svg{width:40px;height:40px;flex:none}.roleLine b{color:var(--ink);font-size:16px}
+.clsHead{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin:18px 0}
+.clsHead h1{font-size:clamp(32px,4.5vw,48px);margin-top:6px}.clsHead p{color:var(--soft);margin:6px 0 0}
+.codeBox{background:var(--blue);color:#fff;border-radius:20px;padding:14px 20px;display:grid;justify-items:center;gap:4px}
+.codeBox span{font-weight:800;font-size:14px;opacity:.85}
+.codeBox b{font:800 clamp(36px,5vw,52px)/1 var(--disp);letter-spacing:.12em}
+.codeBox .mini{border-color:#ffffff66;color:#fff}
+.clsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.panel h2{font-size:24px;margin-bottom:10px}
+.clist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.clist li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;font-weight:700}
+.addRow{display:flex;gap:8px;flex-wrap:wrap}.addRow select{flex:1 1 200px;margin:0}
+.scores{width:100%;border-collapse:collapse;font-size:15px}
+.scores th{text-align:left;color:var(--soft);font-size:13px;padding:8px;border-bottom:2px solid var(--line)}
+.scores td{padding:9px 8px;border-bottom:1px solid var(--line)}
+.scores .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.nw{white-space:nowrap}
+.link.danger{color:var(--red)}
+@media(max-width:600px){.roles{grid-template-columns:1fr}.roleBtn{min-height:0}.scores{font-size:13px}}
+.guestBar p{margin:0;flex:1 1 420px}
+.mode.glock{opacity:.6}
+.mode.glock span{color:var(--ink);font-weight:800}
+.set.locked .play{background:#12163a;color:#fff}
+input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600}
+@media(max-width:600px){.plans{grid-template-columns:1fr}.acct #acctTxt{display:none}.acct:not(.in) #acctTxt{display:inline}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;z-index:110;max-width:min(560px,92vw);display:none;text-align:center}
+#toast.show{display:block}
+@media(max-width:760px){.heroIn{grid-template-columns:1fr}.heroPic{max-width:420px}.wheelArea{grid-template-columns:1fr;justify-items:center}.wheelSide{justify-items:center;text-align:center}}
+@media(max-width:600px){.empty{grid-column:auto}.set:nth-child(n){transform:none}#cam{width:96px}.tiles{grid-template-columns:1fr}.tile{min-height:84px}.match{gap:10px}.mt{min-height:64px;padding:10px}.choices{grid-template-columns:1fr}.tbtn span{display:none}.big{font-size:24px;padding:12px 28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="logo" data-act="home" aria-label="Kumpas home"><i><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7S5 17.5 4.5 15L3.3 11.6a1.4 1.4 0 0 1 2.5-1.2L7.5 13" fill="none" stroke="#1d43dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Kumpas</button>
+  <div class="tools">
+    <button class="tbtn" id="handBtn" data-act="hand"><svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7S5 17.5 4.5 15L3.3 11.6a1.4 1.4 0 0 1 2.5-1.2L7.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="handTxt">Hand control: Off</span></button>
+    <button class="tbtn" id="soundBtn" data-act="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="soundTxt">Sound: On</span></button>
+    <button class="tbtn acct" id="acctBtn" data-act="acct"><span class="av" id="acctAv"></span><span id="acctTxt">Log in</span></button>
+    <button class="tbtn" data-act="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button>
+  </div>
+</header>
+
+<section class="view show" id="vHome">
+  <div class="hero">
+    <div class="heroIn">
+      <div>
+        <h1>Class games you play with your hands</h1>
+        <p>Pick a set, then pick a game. Turn on Hand control and students answer by pointing at the screen: hold still on an answer or pinch to choose, and make a peace sign to scroll. A mouse or touch screen works too.</p>
+      </div>
+      <div class="heroPic" aria-hidden="true">
+        <svg viewBox="0 0 440 230">
+          <rect x="10" y="8" width="420" height="58" rx="16" fill="#fff" opacity=".14"/>
+          <rect x="140" y="28" width="160" height="16" rx="8" fill="#fff" opacity=".8"/>
+          <rect x="10" y="80" width="205" height="64" rx="16" fill="#ef4a2f"/><rect x="225" y="80" width="205" height="64" rx="16" fill="#1f8fe8"/>
+          <rect x="10" y="154" width="205" height="64" rx="16" fill="#ffc21a"/><rect x="225" y="154" width="205" height="64" rx="16" fill="#11a464"/>
+          <g fill="#fff" opacity=".85"><rect x="30" y="104" width="110" height="14" rx="7"/><rect x="245" y="104" width="90" height="14" rx="7"/><rect x="245" y="178" width="120" height="14" rx="7"/></g>
+          <rect x="30" y="178" width="100" height="14" rx="7" fill="#1b1600" opacity=".6"/>
+          <rect x="222" y="151" width="211" height="70" rx="19" fill="none" stroke="#ffc21a" stroke-width="5"/>
+          <circle cx="345" cy="186" r="30" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="9"/>
+          <path d="M345 156a30 30 0 0 1 28 40" fill="none" stroke="#ffc21a" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="345" cy="186" r="11" fill="#fff" stroke="#1d43dc" stroke-width="5"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v18c-120 26-240 38-360 30S840 14 720 14 480 44 360 48 120 40 0 20z" fill="#1d43dc"/></svg>
+  <div class="wrap lib">
+    <div class="libHead">
+      <h2>Pick a set to play</h2>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-act="filter" data-f="all">All</button>
+        <button class="tab" data-act="filter" data-f="ready">Ready-made</button>
+        <button class="tab" data-act="filter" data-f="mine">My sets</button>
+      </div>
+    </div>
+    <div class="guestBar" id="guestBar" hidden><p><b>You’re playing as a guest.</b> Try 3 sample sets with Quiz and True or False. Log in free to unlock all 5 games and make your own sets.</p><button class="btn" data-act="acct">Log in free</button></div>
+    <div id="classBand"></div>
+    <div class="grid" id="setGrid"></div>
+    <p class="libFoot" id="libFoot">Your own sets are saved in this browser only. <button class="link" data-act="export">Export my sets</button> to keep a backup, or <button class="link" data-act="import">import sets</button> from a file.</p>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+<section class="view" id="vModes"></section>
+
+<section class="view" id="vPlay">
+  <div class="pbar">
+    <button class="btn alt" data-act="modes">Quit</button>
+    <div class="pinfo"><b id="pTitle"></b><span id="pProg"></span></div>
+    <div class="pscore" id="pScore"></div>
+  </div>
+  <div id="stage"></div>
+</section>
+
+<section class="view" id="vEdit"></section>
+
+<section class="view" id="vClass"></section>
+
+<div class="cur" id="cur0"></div><div class="cur" id="cur1"></div>
+<div id="cam" data-view="outline"><div class="vbox"><video id="vid" playsinline muted></video><canvas id="camCv" width="320" height="240"></canvas></div><p id="camMsg">Starting camera…</p></div>
+<div id="modal" class="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ======================= SETUP =======================
+   1. Firebase console > Project settings > Your apps > Web app > copy the config values here.
+   2. Leave apiKey empty to run without login (sets save in this browser only). */
+const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",storageBucket:"",messagingSenderId:"",appId:""};
+const FREE_SET_LIMIT=3,PRO_SET_LIMIT=200;
+const GUEST_SETS=['b-fos','b-comp','b-math'];   /* sets guests can play without logging in */
+const GUEST_MODES=['quiz','tf'];
+const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20;     /* classes a teacher can create */               /* games guests can play without logging in */
+const UPGRADE_NOTE='Online payment is coming soon. For now, message the Kumpas team to upgrade your account to Pro.';
+/* ===================================================== */
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const mk=(q,...c)=>({q,c,a:0});
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+/* ---------- Ready-made content ---------- */
+const BUILTIN=[
+{id:'b-fos',subject:'English',title:'Figures of Speech',prompt:'Which figure of speech is used?',items:[
+mk('“Her smile was as bright as the sun.”','Simile','Metaphor','Hyperbole','Irony'),
+mk('“Time is a thief.”','Metaphor','Simile','Personification','Alliteration'),
+mk('“The wind whispered through the trees.”','Personification','Onomatopoeia','Simile','Oxymoron'),
+mk('“I’ve told you a million times!”','Hyperbole','Metaphor','Irony','Alliteration'),
+mk('“Buzz! went the bees in the garden.”','Onomatopoeia','Personification','Hyperbole','Simile'),
+mk('“Peter Piper picked a peck of pickled peppers.”','Alliteration','Onomatopoeia','Metaphor','Oxymoron'),
+mk('“The room fell into a deafening silence.”','Oxymoron','Hyperbole','Irony','Simile'),
+mk('“The fire station burned down.”','Irony','Oxymoron','Personification','Metaphor')]},
+{id:'b-comp',subject:'Computer',title:'Parts of a Computer',prompt:'Which computer part is it?',items:[
+mk('The “brain” that processes instructions','CPU (processor)','RAM','Monitor','Power supply'),
+mk('Shows text, pictures and videos on a screen','Monitor','Printer','Keyboard','Motherboard'),
+mk('Short-term memory that is cleared when the computer shuts down','RAM','Hard drive','CPU (processor)','Monitor'),
+mk('The main circuit board that connects all the parts','Motherboard','RAM','Power supply','Keyboard'),
+mk('Used to type letters, numbers and symbols','Keyboard','Mouse','Monitor','Speaker'),
+mk('Puts documents and pictures on paper','Printer','Scanner','Monitor','Speaker'),
+mk('Keeps your files saved even when the computer is off','Storage drive (HDD/SSD)','RAM','CPU (processor)','Motherboard'),
+mk('Moves the pointer and clicks things on the screen','Mouse','Keyboard','Printer','Webcam')]},
+{id:'b-ph',subject:'Araling Panlipunan',title:'Philippine Heroes and History',prompt:'',items:[
+mk('National hero who wrote Noli Me Tangere','José Rizal','Andrés Bonifacio','Apolinario Mabini','Emilio Aguinaldo'),
+mk('Founded the Katipunan in 1892','Andrés Bonifacio','José Rizal','Emilio Jacinto','Gregorio del Pilar'),
+mk('First president of the Philippines','Emilio Aguinaldo','Manuel L. Quezon','José Rizal','Apolinario Mabini'),
+mk('Chieftain who defeated Magellan’s forces in Mactan in 1521','Lapu-Lapu','Rajah Humabon','Rajah Sulayman','Diego Silang'),
+mk('Called the “Brains of the Revolution”','Apolinario Mabini','Andrés Bonifacio','Marcelo H. del Pilar','Antonio Luna'),
+mk('Date Philippine independence was declared in Kawit, Cavite','June 12, 1898','July 4, 1946','August 26, 1896','December 30, 1896'),
+mk('Known as Tandang Sora, the “Mother of the Katipunan”','Melchora Aquino','Gabriela Silang','Teresa Magbanua','Gregoria de Jesús'),
+mk('Young general who died defending Tirad Pass in 1899','Gregorio del Pilar','Antonio Luna','Emilio Aguinaldo','Andrés Bonifacio')]},
+{id:'b-music',subject:'Music',title:'Elements of Music',prompt:'Which element of music is it?',items:[
+mk('How fast or slow the music is','Tempo','Dynamics','Pitch','Timbre'),
+mk('How loud or soft the music is','Dynamics','Tempo','Rhythm','Melody'),
+mk('How high or low a sound is','Pitch','Tempo','Form','Dynamics'),
+mk('The pattern of long and short sounds and silences','Rhythm','Harmony','Pitch','Timbre'),
+mk('The tune you can hum or sing','Melody','Rhythm','Form','Dynamics'),
+mk('Two or more notes sounding at the same time','Harmony','Melody','Tempo','Pitch'),
+mk('The tone color that makes a flute sound different from a guitar','Timbre','Pitch','Harmony','Rhythm'),
+mk('The plan or structure of a song, like verse and chorus','Form','Melody','Timbre','Tempo')]},
+{id:'b-matter',subject:'Science',title:'States of Matter',prompt:'',items:[
+mk('Has a definite shape and a definite volume','Solid','Liquid','Gas','Plasma'),
+mk('Keeps its volume but takes the shape of its container','Liquid','Solid','Gas','Crystal'),
+mk('Spreads out to fill any container','Gas','Liquid','Solid','Gel'),
+mk('A liquid changing into a gas','Evaporation','Condensation','Melting','Freezing'),
+mk('A gas changing into a liquid','Condensation','Evaporation','Sublimation','Melting'),
+mk('A solid changing into a liquid','Melting','Freezing','Condensation','Evaporation'),
+mk('A liquid changing into a solid','Freezing','Melting','Sublimation','Evaporation'),
+mk('A solid changing directly into a gas, like dry ice','Sublimation','Evaporation','Melting','Condensation')]},
+{id:'b-math',subject:'Math',title:'Quick Math Warm-up',prompt:'',items:[
+mk('7 × 8 = ?','56','54','58','64'),
+mk('9 × 6 = ?','54','52','56','63'),
+mk('144 ÷ 12 = ?','12','11','13','14'),
+mk('1/2 + 1/4 = ?','3/4','2/6','1/3','2/3'),
+mk('25% of 80 = ?','20','16','25','40'),
+mk('Area of a 5 cm by 3 cm rectangle','15 cm²','8 cm²','16 cm²','30 cm²'),
+mk('3² + 4² = ?','25','7','14','49'),
+mk('0.5 × 0.4 = ?','0.2','0.02','2','0.9')]},
+{id:'p-pos',pro:true,subject:'English',title:'Parts of Speech',prompt:'Which part of speech is it?',items:[
+mk('Names a person, place, thing or idea','Noun','Verb','Adjective','Adverb'),
+mk('Shows an action or a state of being','Verb','Noun','Pronoun','Preposition'),
+mk('Describes a noun','Adjective','Adverb','Verb','Conjunction'),
+mk('Describes a verb, an adjective or another adverb','Adverb','Adjective','Noun','Interjection'),
+mk('Takes the place of a noun','Pronoun','Noun','Preposition','Verb'),
+mk('Shows how a noun relates to another word (in, on, under)','Preposition','Conjunction','Adverb','Pronoun'),
+mk('Joins words or groups of words (and, but, or)','Conjunction','Preposition','Interjection','Adjective'),
+mk('Shows strong feeling (Wow! Ouch!)','Interjection','Conjunction','Noun','Adverb')]},
+{id:'p-net',pro:true,subject:'Computer',title:'Internet Safety',prompt:'',items:[
+mk('A strong password has…','Letters, numbers and symbols','Only your name','Only your birthday','123456'),
+mk('A fake message that tricks you into giving your password','Phishing','Streaming','Uploading','Browsing'),
+mk('Harmful software that can damage a computer or steal data','Malware','Firmware','Hardware','Freeware'),
+mk('Being mean to someone again and again online','Cyberbullying','Blogging','Vlogging','Gaming'),
+mk('A stranger online asks for your home address. What do you do?','Don’t share it and tell an adult','Send it right away','Share only your street','Post it publicly'),
+mk('The trail of posts, photos and comments you leave online','Digital footprint','Firewall','Browser','Bandwidth'),
+mk('A lock icon and “https” in the address bar mean…','The connection is encrypted','The site is free','The site has no ads','The page loads faster'),
+mk('An extra login step, like a code sent to your phone','Two-factor authentication','Pop-up blocker','Autocomplete','Screen saver')]},
+{id:'p-geo',pro:true,subject:'Araling Panlipunan',title:'Philippine Geography',prompt:'',items:[
+mk('Largest island in the Philippines','Luzon','Mindanao','Samar','Palawan'),
+mk('Capital of the Philippines','Manila','Quezon City','Cebu City','Davao City'),
+mk('Highest mountain in the Philippines','Mount Apo','Mount Pulag','Mayon Volcano','Mount Banahaw'),
+mk('Longest river in the Philippines','Cagayan River','Pasig River','Agusan River','Abra River'),
+mk('Largest lake in the Philippines','Laguna de Bay','Lake Lanao','Taal Lake','Lake Buhi'),
+mk('Volcano in Albay famous for its near-perfect cone','Mayon Volcano','Taal Volcano','Mount Pinatubo','Kanlaon Volcano'),
+mk('Province where the Chocolate Hills are found','Bohol','Cebu','Leyte','Samar'),
+mk('About how many islands make up the Philippines?','About 7,641','About 1,500','About 3,000','About 12,000')]}
+];
+const COLORS={English:'var(--red)',Computer:'var(--blue)','Araling Panlipunan':'var(--sun)',Music:'var(--plum)',Science:'var(--leaf)',Math:'var(--teal)'};
+let custom=[];
+const allSets=()=>[...BUILTIN.map(s=>({...s,builtin:true})),...custom];
+const getSet=id=>{
+  if(id&&id.startsWith('c|')){const[,code,sid]=id.split('|');const c=[...U.joined,...U.classes].find(x=>x.code===code),st=c&&c.sets.find(x=>x.id===sid);
+    return st?{...st,id,srcId:sid,classCode:code,className:c.name,builtin:true,classSet:true}:null}
+  return allSets().find(s=>s.id===id)};
+const saveCustom=()=>{if(U.user){const p=saveCloud();syncClasses();return p}if(!store.set('kumpas.sets.v1',custom)) toast('Could not save in this browser. Use Export to keep a copy.')};
+
+/* ---------- Shared state ---------- */
+const S={set:null,mode:null,scores:[0,0],filter:'all',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview','outline')};
+let tos=[],ivs=[],raf=0;
+const later=(f,ms)=>{const t=setTimeout(f,ms);tos.push(t);return t};
+const every=(f,ms)=>{const t=setInterval(f,ms);ivs.push(t);return t};
+function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null}
+function show(id){cleanup();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));window.scrollTo(0,0)}
+let toastT=0;
+function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
+
+/* ---------- Sound ---------- */
+let AC=null,soundOn=store.get('kumpas.sound',true);
+function tone(f,d,type='sine',t0=0,vol=.16){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;const t=AC.currentTime+t0;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const sfx={ok(){tone(660,.15,'triangle');tone(990,.25,'triangle',.12)},bad(){tone(170,.32,'sawtooth',0,.09)},pop(){tone(880,.07,'square',0,.08);tone(420,.12,'triangle',.05)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',i*.13))}};
+function soundUI(){$('#soundTxt').textContent='Sound: '+(soundOn?'On':'Off')}
+
+/* ---------- Home ---------- */
+const ICONS={
+English:`<path d="M10 18c8-4 16-4 22 1v30c-6-5-14-5-22-1z" fill="#fff"/><path d="M54 18c-8-4-16-4-22 1v30c6-5 14-5 22-1z" fill="#fff" opacity=".75"/><path d="M15 26h11M15 32h11M15 38h8" stroke="var(--c)" stroke-width="2.5" stroke-linecap="round"/>`,
+Computer:`<rect x="8" y="12" width="48" height="32" rx="5" fill="#fff"/><rect x="13" y="17" width="38" height="22" rx="2" fill="var(--c)" opacity=".55"/><path d="M26 44l-3 8h18l-3-8" fill="#fff" opacity=".8"/><rect x="18" y="51" width="28" height="4" rx="2" fill="#fff"/>`,
+'Araling Panlipunan':`<g stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M32 6v9M32 49v9M6 32h9M49 32h9M13.6 13.6l6.4 6.4M44 44l6.4 6.4M13.6 50.4l6.4-6.4M44 20l6.4-6.4"/></g><circle cx="32" cy="32" r="11" fill="#fff"/><g fill="#1b1600" opacity=".55"><circle cx="32" cy="32" r="3"/></g>`,
+Music:`<path d="M24 46V16l26-6v30" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cx="18" cy="47" rx="8" ry="6" fill="#fff"/><ellipse cx="44" cy="41" rx="8" ry="6" fill="#fff"/><path d="M24 24l26-6" stroke="#fff" stroke-width="5"/>`,
+Science:`<path d="M25 8h14M27 8v16L12 50c-2 4 1 7 5 7h30c4 0 7-3 5-7L37 24V8" fill="#fff"/><path d="M18 42h28l5 9c1 2 0 3-2 3H15c-2 0-3-1-2-3z" fill="var(--c)" opacity=".5"/><circle cx="28" cy="47" r="2.5" fill="#fff"/><circle cx="36" cy="44" r="1.8" fill="#fff"/>`,
+Math:`<rect x="8" y="8" width="22" height="22" rx="6" fill="#fff"/><rect x="34" y="8" width="22" height="22" rx="6" fill="#fff" opacity=".75"/><rect x="8" y="34" width="22" height="22" rx="6" fill="#fff" opacity=".75"/><rect x="34" y="34" width="22" height="22" rx="6" fill="#fff"/><g stroke="var(--c)" stroke-width="3.5" stroke-linecap="round"><path d="M19 13v12M13 19h12M40 19h10M14 40l10 10M24 40l-10 10M40 43h10M40 49h10"/></g>`,
+_:`<path d="M10 14c0-4 3-6 7-6h30c4 0 7 2 7 6v22c0 4-3 6-7 6H30l-12 10v-10h-1c-4 0-7-2-7-6z" fill="#fff"/><text x="32" y="35" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="var(--c)">?</text>`};
+const DARK_SUBJ={'Araling Panlipunan':1};
+function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS._,lock=!s.classSet&&((s.pro&&!isPro())||(isGuest()&&!guestSet(s))),glock=isGuest()&&!guestSet(s)&&!s.pro;
+    return`<article class="set${DARK_SUBJ[s.subject]?' dark':''}${lock?' locked':''}" style="--c:${COLORS[s.subject]||'var(--sky)'}">
+    <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}</span></button>
+    <div class="setFoot"><button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
+function renderHome(){
+  document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f===S.filter));
+  const list=allSets().filter(s=>S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin));
+  const g=isGuest();
+  $('#guestBar').hidden=!g;$('#libFoot').hidden=g||!canCreate();
+  $('#classBand').innerHTML=classBandHTML();
+  const mt=document.querySelector('#tabs [data-f=mine]');mt.hidden=!!U.user&&!canCreate();
+  if(mt.hidden&&S.filter==='mine'){S.filter='all';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f==='all'))}
+  if(g&&S.filter==='mine'){document.querySelector('#tabs [data-f=mine]').textContent='My sets';$('#setGrid').innerHTML=`<button class="makeNew" data-act="acct"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></i><b>Log in to see your sets</b><span>Your own sets live in your free account.</span></button>`;return}
+  const make=S.filter==='ready'||(!g&&!canCreate())?'':g?`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Log in free to create and save your own sets.</span></button>`:`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Type your questions, or paste a whole list at once.</span></button>`;
+  const mineTab=document.querySelector('#tabs [data-f=mine]');if(mineTab)mineTab.textContent=isGuest()?'My sets':'My sets ('+custom.length+'/'+setLimit()+')';
+  const cards=list.map(cardHTML).join('');
+  $('#setGrid').innerHTML=make+(cards||(S.filter==='mine'?`<p class="empty">No sets of your own yet. Make one, or import a file you exported before.</p>`:''));
+}
+
+/* ---------- Mode picker ---------- */
+const MODES=[
+{k:'quiz',name:'Quiz',desc:'Four answers. Beat the timer for bonus points.',min:1},
+{k:'tf',name:'True or False',desc:'Is the shown answer right? Decide fast.',min:1},
+{k:'match',name:'Match Up',desc:'Pair each question with its answer.',min:2},
+{k:'wheel',name:'Spin the Wheel',desc:'Spin, land on a question, answer it.',min:1},
+{k:'pop',name:'Balloon Pop',desc:'Pop the balloon with the right answer.',min:1}];
+const PICT={
+quiz:`<svg viewBox="0 0 160 96"><rect x="20" y="14" width="56" height="30" rx="8" fill="#ef4a2f"/><rect x="84" y="14" width="56" height="30" rx="8" fill="#1f8fe8"/><rect x="20" y="52" width="56" height="30" rx="8" fill="#ffc21a"/><rect x="84" y="52" width="56" height="30" rx="8" fill="#11a464"/></svg>`,
+tf:`<svg viewBox="0 0 160 96"><rect x="18" y="20" width="58" height="56" rx="12" fill="#11a464"/><path d="M34 48l9 9 18-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="84" y="20" width="58" height="56" rx="12" fill="#ef4a2f"/><path d="M101 36l24 24M125 36l-24 24" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>`,
+match:`<svg viewBox="0 0 160 96"><g fill="#1d43dc"><rect x="16" y="12" width="44" height="18" rx="6"/><rect x="16" y="39" width="44" height="18" rx="6"/><rect x="16" y="66" width="44" height="18" rx="6"/></g><g fill="#1f8fe8"><rect x="100" y="12" width="44" height="18" rx="6"/><rect x="100" y="39" width="44" height="18" rx="6"/><rect x="100" y="66" width="44" height="18" rx="6"/></g><path d="M60 21L100 75M60 48L100 21M60 75L100 48" stroke="#ffc21a" stroke-width="5" stroke-linecap="round"/></svg>`,
+wheel:`<svg viewBox="0 0 160 96"><g transform="translate(80 52)"><path d="M0 0L0-38A38 38 0 0 1 38 0Z" fill="#ef4a2f"/><path d="M0 0L38 0A38 38 0 0 1 0 38Z" fill="#1f8fe8"/><path d="M0 0L0 38A38 38 0 0 1-38 0Z" fill="#ffc21a"/><path d="M0 0L-38 0A38 38 0 0 1 0-38Z" fill="#11a464"/><circle r="8" fill="#fff"/></g><path d="M72 4h16l-8 14z" fill="#12163a"/></svg>`,
+pop:`<svg viewBox="0 0 160 96"><g stroke="#12163a55" stroke-width="2"><path d="M44 58v32M80 46v44M116 62v28"/></g><ellipse cx="44" cy="38" rx="20" ry="24" fill="#ef4a2f"/><ellipse cx="80" cy="26" rx="20" ry="24" fill="#ffc21a"/><ellipse cx="116" cy="42" rx="20" ry="24" fill="#11a464"/></svg>`};
+let hold=store.get('kumpas.hold',1200);
+function renderModes(){
+  const s=S.set,n=s.items.length;
+  $('#vModes').innerHTML=`<div class="wrap">
+  <button class="btn alt" data-act="home">← All sets</button>
+  <div class="mHead"><span class="chip" style="--c:${COLORS[s.subject]||'var(--sky)'}">${esc(s.subject||'General')}</span><h1>${esc(s.title)}</h1><p>${n} question${n===1?'':'s'}. Choose a game: every game uses these same questions.</p></div>
+  <div class="modes">${MODES.map(m=>{const gl=isGuest()&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
+  <div class="howto">
+    <div><h3>Point</h3><p>Turn on Hand control and raise a hand toward the camera. Your index finger moves a ring on the screen.</p></div>
+    <div><h3>Choose</h3><p>Hold the ring still on an answer until it fills up, or pinch thumb and index finger together.</p></div>
+    <div><h3>Scroll</h3><p>Make a peace sign (two fingers up). Move your hand up to scroll up, down to scroll down. Open your hand to stop.</p></div>
+    <div><h3>Two players</h3><p>Red stands on the left side of the camera, Blue on the right. Each gets their own ring and score.</p></div>
+  </div>
+  <div class="settings">
+    <label for="plSel"><b>Players</b>Who is playing<select id="plSel"><option value="1" ${S.players===1?'selected':''}>1 player (or the whole class)</option><option value="2" ${S.players===2?'selected':''}>2 players: Red vs Blue${isPro()?'':' (Pro)'}</option></select></label>
+    <label for="cvSel"><b>Camera preview</b>What shows in the corner<select id="cvSel">${[['outline','Hand outline only (no face)'],['video','Camera video'],['hidden','Hide the preview']].map(([v,t])=>`<option value="${v}" ${S.camView===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label for="holdSel"><b>Hold time</b>How long to hold before choosing<select id="holdSel">${[[800,'Short (0.8 s)'],[1200,'Normal (1.2 s)'],[1700,'Long (1.7 s), for young kids']].map(([v,t])=>`<option value="${v}" ${v==hold?'selected':''}>${t}</option>`).join('')}</select></label>
+  </div></div>`;
+  $('#plSel').onchange=e=>{const v=+e.target.value;if(v===2&&!isPro()){e.target.value='1';setPlayers(1);return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(v)};
+  $('#cvSel').onchange=e=>{S.camView=e.target.value;store.set('kumpas.camview',S.camView);camView()};
+  $('#holdSel').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold',hold)};
+}
+
+/* ---------- Game helpers ---------- */
+const stage=()=>$('#stage');
+const PN=['Red','Blue'];
+const two=()=>S.players===2;
+let ACT=null; /* which player made the current click (set by hand control) */
+function addPts(p,n){S.scores[p]+=n;renderScore()}
+function renderScore(){$('#pScore').innerHTML=two()?`<span class="sc r">Red <b>${S.scores[0]}</b></span><span class="sc bl">Blue <b>${S.scores[1]}</b></span>`:`Score <b>${S.scores[0]}</b>`}
+function setProg(t){$('#pProg').textContent=t}
+const answerOf=it=>it.c[it.a];
+function optsOf(it){return shuffle(it.c.map((t,k)=>({t,ok:k===it.a})))}
+function promptHTML(){return S.set.prompt?`<p class="prompt">${esc(S.set.prompt)}</p>`:''}
+function endGame(correct,total){
+  cleanup();
+  let head,sub,st=0;
+  if(two()){const[a,b]=S.scores;head=a===b?'It’s a tie!':(a>b?'Red':'Blue')+' wins!';sub=`Red ${a} points · Blue ${b} points`}
+  else{const r=total?correct/total:0;st=r>=1?3:r>=.7?2:r>=.4?1:0;head=S.scores[0]+' points';sub=correct+' of '+total+' correct'}
+  const star=(x,on)=>`<path transform="translate(${x} 0)" d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29L8 37l29-4z" fill="${on?'#ffc21a':'#ffffff00'}" stroke="${on?'#e0a400':'currentColor'}" stroke-opacity="${on?1:.3}" stroke-width="4" stroke-linejoin="round"/>`;
+  stage().innerHTML=`<div class="end">${two()?'':`<div class="stars"><svg viewBox="0 0 300 96">${star(0,st>0)}${star(100,st>1)}${star(200,st>2)}</svg></div>`}
+  <h2>${head}</h2><p>${sub}</p>
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="big" data-act="again">Play again</button><button class="big alt" data-act="modes">Another game</button><button class="big alt" data-act="home">All sets</button></div></div>`;
+  setProg('Finished');sfx.win();recordResult(correct,total);
+}
+function startMode(k){
+  if(two()&&!isPro())setPlayers(1);
+  S.mode=k;show('vPlay');S.scores=[0,0];renderScore();
+  $('#pTitle').textContent=S.set.title+' · '+MODES.find(m=>m.k===k).name+(two()?' · Red vs Blue':'');
+  GAMES[k]();
+}
+
+/* ---------- Answer board (Quiz, True or False, Wheel) ---------- */
+function board(host,{head,opts,cls,timed,explain,onDone}){
+  const T=20000,t0=performance.now(),picks=[null,null],pt=[0,0];let done=false,iv=0;
+  host.innerHTML=`<div class="qwrap">${timed?'<div class="timer"><i></i></div>':''}${promptHTML()}${head}</div>
+  <div class="tiles">${opts.map((o,k)=>`<button class="tile ${cls?cls[k]:'t'+k%4}" data-k="${k}"><b>${k+1}</b><span>${esc(o.t)}</span></button>`).join('')}</div><p class="fb">${two()?'Red and Blue: both choose an answer.':''}</p>`;
+  const bar=host.querySelector('.timer i'),tiles=[...host.querySelectorAll('.tile')],fb=host.querySelector('.fb');
+  const frac=()=>timed?clamp(1-(performance.now()-t0)/T):1;
+  function reveal(){
+    if(done)return;done=true;clearInterval(iv);
+    tiles.forEach((b,i)=>{b.disabled=true;if(opts[i].ok)b.classList.add('ok');else if(picks.includes(i))b.classList.add('bad');else b.classList.add('dim')});
+    if(two()){
+      const parts=[0,1].map(p=>{const k=picks[p];if(k!=null&&opts[k].ok){const n=100+Math.round(50*pt[p]);addPts(p,n);return PN[p]+' +'+n}return PN[p]+(k==null?' did not answer':' missed')});
+      const any=picks.some(k=>k!=null&&opts[k].ok);
+      fb.className='fb '+(any?'good':'no');fb.textContent=parts.join(' · ')+(any?'':'. '+explain);any?sfx.ok():sfx.bad();
+      later(()=>onDone(any),2300);return;
+    }
+    const k=picks[0],ok=k!=null&&opts[k].ok;
+    if(ok){const n=100+Math.round(50*pt[0]);addPts(0,n);fb.className='fb good';fb.textContent='Correct! +'+n;sfx.ok()}
+    else{fb.className='fb no';fb.textContent=(k==null?'Time is up. ':'Not quite. ')+explain;sfx.bad()}
+    later(()=>onDone(ok),1900);
+  }
+  tiles.forEach((b,i)=>b.onclick=()=>{
+    if(done)return;
+    const p=ACT??(two()&&picks[0]!=null?1:0);
+    if(picks[p]!=null)return;
+    picks[p]=i;pt[p]=frac();
+    if(two()){b.insertAdjacentHTML('beforeend',`<i class="pk p${p}">${PN[p]}</i>`);tone(p?660:520,.08,'triangle');if(picks[0]!=null&&picks[1]!=null)reveal()}
+    else reveal();
+  });
+  if(timed)iv=every(()=>{const f=frac();bar.style.width=f*100+'%';if(f<=0)reveal()},100);
+}
+
+/* ---------- Games ---------- */
+const GAMES={
+quiz(){
+  const list=shuffle(S.set.items);let i=0,correct=0;
+  const next=()=>{if(i>=list.length)return endGame(correct,list.length);const it=list[i];setProg('Question '+(i+1)+' of '+list.length);
+    board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2>`,opts:optsOf(it),timed:true,explain:'The answer is '+answerOf(it)+'.',onDone(ok){if(ok)correct++;i++;next()}})};
+  next();
+},
+tf(){
+  const list=shuffle(S.set.items);let i=0,correct=0;
+  const next=()=>{
+    if(i>=list.length)return endGame(correct,list.length);
+    const it=list[i],wrong=it.c.filter((_,k)=>k!==it.a),truth=!wrong.length||Math.random()<.5,shown=truth?answerOf(it):wrong[Math.random()*wrong.length|0];
+    setProg('Question '+(i+1)+' of '+list.length);
+    board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2><p class="claim">Answer: <b>${esc(shown)}</b></p>`,opts:[{t:'True',ok:truth},{t:'False',ok:!truth}],cls:['t3','t0'],timed:true,
+      explain:truth?'It was true.':'It was false. The answer is '+answerOf(it)+'.',onDone(ok){if(ok)correct++;i++;next()}});
+  };
+  next();
+},
+match(){
+  const all=shuffle(S.set.items),pages=[];for(let i=0;i<all.length;i+=5)pages.push(all.slice(i,i+5));
+  if(pages.length>1&&pages[pages.length-1].length<2){pages[pages.length-2].push(...pages.pop())}
+  let pi=0,miss=0,matched=0;
+  const next=()=>{
+    if(pi>=pages.length)return endGame(matched,matched+miss);
+    const pg=pages[pi],right=shuffle(pg.map((it,i)=>({i,t:answerOf(it)})));let sel=[null,null],left=pg.length;
+    setProg('Round '+(pi+1)+' of '+pages.length);
+    stage().innerHTML=`<p class="hint">${S.set.prompt?esc(S.set.prompt)+' ':''}Choose a question, then its answer.${two()?' Each match scores for the player who makes it.':''}</p>
+    <div class="match"><div class="col">${pg.map((it,i)=>`<button class="mt" data-s="L" data-i="${i}">${esc(it.q)}</button>`).join('')}</div>
+    <div class="col">${right.map(r=>`<button class="mt" data-s="R" data-i="${r.i}">${esc(r.t)}</button>`).join('')}</div></div><p class="fb"></p>`;
+    const fb=stage().querySelector('.fb');
+    stage().onclick=e=>{
+      const b=e.target.closest('.mt');if(!b||b.disabled)return;
+      const p=ACT??0,cl=p?'selB':'sel',s=sel[p];
+      if(!s||s.dataset.s===b.dataset.s){if(s)s.classList.remove(cl);sel[p]=s===b?null:b;if(sel[p])sel[p].classList.add(cl);return}
+      sel[p]=null;s.classList.remove(cl);
+      const who=two()?PN[p]+': ':'';
+      if(s.dataset.i===b.dataset.i){[s,b].forEach(x=>{x.classList.remove('sel','selB');x.classList.add('done');x.disabled=true});sel=sel.map(x=>x&&x.disabled?null:x);
+        matched++;addPts(p,100);sfx.ok();fb.className='fb good';fb.textContent=who+'Match! +100';
+        if(--left===0){pi++;later(next,900)}}
+      else{miss++;[s,b].forEach(x=>{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')});sfx.bad();fb.className='fb no';fb.textContent=who+'Not a match. Try again.'}
+    };
+  };
+  next();
+},
+wheel(){
+  let rest=S.set.items.map((it,i)=>({it,n:i+1})),rot=0,correct=0,total=rest.length,spinning=false;
+  const cols=['#ef4a2f','#1f8fe8','#ffc21a','#11a464','#7c3aed','#0b9aab'];
+  const col=(k,n)=>cols[k%(n>6&&n%6===1?5:6)];
+  const P=a=>{const r=a*Math.PI/180;return[(100+94*Math.sin(r)).toFixed(2),(100-94*Math.cos(r)).toFixed(2)]};
+  function draw(){
+    const n=rest.length,seg=360/n;
+    let g=n===1?`<circle cx="100" cy="100" r="94" fill="${cols[0]}"/>`:rest.map((r,k)=>{const[a,b]=P(k*seg),[c,d]=P((k+1)*seg);return`<path d="M100 100L${a} ${b}A94 94 0 ${seg>180?1:0} 1 ${c} ${d}Z" fill="${col(k,n)}" stroke="#fff" stroke-width="1.5"/>`}).join('');
+    g+=rest.map((r,k)=>{const m=(k+.5)*seg*Math.PI/180,x=100+64*Math.sin(m),y=100-64*Math.cos(m);return`<text x="${x.toFixed(1)}" y="${(y+6).toFixed(1)}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${n>12?11:17}" fill="${col(k,n)==='#ffc21a'?'#1b1600':'#fff'}">${r.n}</text>`}).join('');
+    stage().innerHTML=`<div class="wheelArea"><div class="wheelBox"><div class="pointer"></div><svg viewBox="0 0 200 200"><g id="wheel">${g}</g><circle cx="100" cy="100" r="14" fill="#fff" stroke="#12163a" stroke-width="3"/></svg></div>
+    <div class="wheelSide"><h2>${n} question${n===1?'':'s'} left</h2><p class="hint" style="text-align:inherit">Spin to pick a question at random.</p><button class="big" id="spinBtn">Spin</button></div></div>
+    <div class="qpanel" id="qp" hidden></div>`;
+    rot=0;setProg('Answered '+(total-n)+' of '+total);
+    stage().querySelector('#spinBtn').onclick=spin;
+  }
+  function spin(){
+    if(spinning)return;spinning=true;$('#spinBtn').disabled=true;
+    const n=rest.length,seg=360/n,k=Math.random()*n|0,jit=(Math.random()-.5)*seg*.6;
+    rot=Math.ceil(rot/360)*360+360*5+(360-((k+.5)*seg+jit));
+    const w=$('#wheel'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    w.style.transition=reduce?'none':'transform 4.2s cubic-bezier(.15,.7,.2,1)';w.style.transform=`rotate(${rot}deg)`;
+    later(()=>land(k),reduce?300:4350);
+  }
+  function land(k){
+    spinning=false;const r=rest[k],qp=$('#qp');qp.hidden=false;
+    board(qp,{head:`<p class="prompt">Question ${r.n}</p><h2 class="q">${esc(r.it.q)}</h2>`,opts:optsOf(r.it),timed:false,explain:'The answer is '+answerOf(r.it)+'.',
+      onDone(ok){if(ok)correct++;rest.splice(k,1);if(!rest.length)return endGame(correct,total);draw()}});
+  }
+  draw();
+},
+pop(){
+  const list=shuffle(S.set.items);let i=0,correct=0,bl=[],last=0,W=0,H=0;
+  const next=()=>{
+    cancelAnimationFrame(raf);
+    if(i>=list.length)return endGame(correct,list.length);
+    const it=list[i],opts=optsOf(it);let done=false,missed=false;
+    setProg('Question '+(i+1)+' of '+list.length);
+    stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div><div class="sky" id="sky"></div><p class="fb">${two()?'First to pop the right balloon wins the points.':''}</p>`;
+    const sky=$('#sky'),fb=stage().querySelector('.fb');
+    W=sky.clientWidth;H=sky.clientHeight;
+    const lane=W/opts.length;
+    bl=opts.map((o,k)=>{const el=document.createElement('button');el.className='balloon b'+(k%4);el.dataset.fast='1';el.innerHTML=`<span>${esc(o.t)}</span>`;sky.appendChild(el);
+      const bw=el.offsetWidth;return{el,o,bw,x:clamp(lane*k+(lane-bw)/2+(Math.random()-.5)*lane*.3,4,Math.max(4,W-bw-4)),y:H*.45+k*55+Math.random()*50,v:H/10+Math.random()*H/30,ph:Math.random()*6,gone:false}});
+    bl.forEach(b=>b.el.onclick=()=>{
+      if(done||b.gone)return;
+      const p=ACT??0,who=two()?PN[p]+' ':'';
+      b.gone=true;b.el.style.setProperty('--tf',b.el.style.transform);b.el.classList.add('popped');sfx.pop();
+      if(b.o.ok){done=true;if(!missed)correct++;const pts=missed&&!two()?50:100;addPts(p,pts);fb.className='fb good';fb.textContent=(two()?who+'pops it! +':'Pop! Correct +')+pts;later(()=>sfx.ok(),120);i++;later(next,1400)}
+      else{missed=true;fb.className='fb no';fb.textContent=two()?who+'popped a wrong one!':'That one is wrong. Keep looking!';later(()=>sfx.bad(),100);
+        later(()=>{b.gone=false;b.el.classList.remove('popped');b.y=H+60},1500)}
+    });
+    last=performance.now();
+    const step=now=>{
+      const dt=Math.min(.05,(now-last)/1000);last=now;
+      if(sky.clientWidth!==W){W=sky.clientWidth;H=sky.clientHeight}
+      bl.forEach(b=>{if(b.gone)return;b.y-=b.v*dt;b.ph+=dt*1.6;if(b.y<-b.el.offsetHeight-70){b.y=H+30;b.x=clamp(b.x+(Math.random()-.5)*lane*.4,4,Math.max(4,W-b.bw-4))}
+        b.el.style.transform=`translate(${(b.x+Math.sin(b.ph)*10).toFixed(1)}px,${b.y.toFixed(1)}px)`});
+      raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step);
+  };
+  next();
+}};
+
+/* ---------- Editor ---------- */
+let ed=null;
+const blank=()=>({q:'',c:['','','',''],a:0});
+function openEditor(src,asCopy){
+  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',items:src.items.map(it=>({q:it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
+    :{id:null,title:'',subject:'',prompt:'',items:[blank(),blank(),blank()]};
+  show('vEdit');renderEditor();
+}
+function renderEditor(){
+  $('#vEdit').innerHTML=`<div class="wrap">
+  <div class="edHead"><h1>${ed.id?'Edit set':'New set'}</h1><div class="row"><button class="btn alt" data-act="ed-cancel">Cancel</button><button class="btn" data-act="ed-save">Save set</button></div></div>
+  <p class="err" id="edErr"></p>
+  <div class="panel grid3">
+    <label for="edTitle">Title<input id="edTitle" data-f="title" value="${esc(ed.title)}" placeholder="e.g. Parts of a Plant"></label>
+    <label for="edSubject">Subject<input id="edSubject" data-f="subject" list="subjList" value="${esc(ed.subject)}" placeholder="e.g. Science"></label>
+    <label for="edPrompt">Instruction above each question (optional)<input id="edPrompt" data-f="prompt" value="${esc(ed.prompt)}" placeholder="e.g. Which planet is it?"></label>
+    <datalist id="subjList">${Object.keys(COLORS).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+  </div>
+  <div id="edList">${ed.items.map((it,i)=>`<div class="panel">
+    <div class="qtop"><b>Question ${i+1}</b><button class="mini" data-act="ed-del" data-i="${i}">Remove</button></div>
+    <textarea id="q${i}" data-f="q" data-i="${i}" rows="2" placeholder="Type the question" aria-label="Question ${i+1}">${esc(it.q)}</textarea>
+    <div class="choices">${[0,1,2,3].map(k=>`<label class="ch"><input type="radio" name="a${i}" data-f="a" data-i="${i}" data-k="${k}" ${it.a===k?'checked':''} aria-label="Answer ${k+1} is correct"><input id="c${i}_${k}" data-f="c" data-i="${i}" data-k="${k}" value="${esc(it.c[k])}" placeholder="Answer ${k+1}${k>1?' (optional)':''}"></label>`).join('')}</div>
+    <p class="small">Tick the circle next to the correct answer. You need at least 2 answers.</p></div>`).join('')}</div>
+  <button class="btn alt wide" data-act="ed-add">+ Add a question</button>
+  <details class="panel quick"><summary>Quick add: paste many questions at once</summary>
+    <p>One question per line, correct answer first:<br><code>Question | Correct answer | Wrong answer | Wrong answer | Wrong answer</code><br>Tip: ask Claude to write your questions in this format, then paste them here.</p>
+    <textarea id="edQuick" rows="6" placeholder="Largest planet in our solar system | Jupiter | Saturn | Earth | Mars"></textarea>
+    <button class="btn" data-act="ed-quick" style="margin-top:10px">Add these questions</button>
+  </details></div>`;
+}
+$('#vEdit').addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.f;if(!f||!ed)return;const i=+t.dataset.i,k=+t.dataset.k;
+  if(f==='q')ed.items[i].q=t.value;else if(f==='c')ed.items[i].c[k]=t.value;else if(f==='a')ed.items[i].a=k;else if(f!=='quick')ed[f]=t.value;
+});
+function saveEditor(){
+  const err=m=>{$('#edErr').textContent=m;window.scrollTo(0,0)};
+  if(!ed.title.trim())return err('Give your set a title.');
+  const items=[];
+  for(let i=0;i<ed.items.length;i++){
+    const it=ed.items[i],q=it.q.trim(),cs=[];let a=-1;
+    it.c.forEach((c,k)=>{if(c.trim()){if(k===it.a)a=cs.length;cs.push(c.trim())}});
+    if(!q&&!cs.length)continue;
+    if(!q)return err('Question '+(i+1)+' needs question text.');
+    if(cs.length<2)return err('Question '+(i+1)+' needs at least 2 answers.');
+    if(a<0)return err('Question '+(i+1)+': the ticked correct answer is empty.');
+    items.push({q,c:cs,a});
+  }
+  if(!items.length)return err('Add at least one question.');
+  const set={id:ed.id||'u'+Date.now().toString(36),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),items};
+  const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
+  saveCustom();toast('Saved “'+set.title+'”');S.filter='mine';ed=null;S.set=set;show('vModes');renderModes();
+}
+function quickAdd(){
+  const lines=$('#edQuick').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=3&&p[0]&&p[1]);
+  if(!lines.length)return toast('Nothing to add. Use: Question | Correct | Wrong | Wrong');
+  ed.items=ed.items.filter(it=>it.q.trim()||it.c.some(c=>c.trim()));
+  lines.forEach(p=>ed.items.push({q:p[0],c:[0,1,2,3].map(k=>p[k+1]||''),a:0}));
+  renderEditor();toast('Added '+lines.length+' question'+(lines.length===1?'':'s'));
+}
+
+/* ---------- Import / export ---------- */
+function exportSets(){
+  if(!custom.length)return toast('You have no sets of your own to export yet.');
+  const blob=new Blob([JSON.stringify({app:'kumpas',version:1,sets:custom},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kumpas-sets.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Exported '+custom.length+' set'+(custom.length===1?'':'s'));
+}
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.sets;if(!Array.isArray(arr))throw 0;let n=0;
+    arr.forEach(s=>{if(!s||typeof s.title!=='string'||!Array.isArray(s.items))return;
+      const items=s.items.filter(it=>it&&typeof it.q==='string'&&Array.isArray(it.c)&&it.c.length>=2).map(it=>({q:String(it.q),c:it.c.slice(0,4).map(String),a:clamp(+it.a||0,0,Math.min(3,it.c.length-1))}));
+      if(items.length&&custom.length<setLimit()){custom.push({id:'u'+Date.now().toString(36)+n,title:s.title,subject:String(s.subject||''),prompt:String(s.prompt||''),items});n++}});
+    saveCustom();S.filter='mine';renderHome();toast(n?'Imported '+n+' set'+(n===1?'':'s')+(custom.length>=setLimit()?' (plan limit reached)':''):custom.length>=setLimit()?'Your plan is full. Delete a set or go Pro to import more.':'No sets found in that file.')}
+  catch(err){toast('That file could not be read. Choose a file exported from Kumpas.')}
+};
+
+/* ---------- Hand control ---------- */
+const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const Hd={on:false,busy:false,lm:null,stream:null,raf:0,lastVT:-1,last:0};
+const vid=$('#vid'),cam=$('#cam'),cv=$('#camCv'),g2=cv.getContext('2d');
+const mkC=el=>({el,cx:-1,cy:-1,tx:0,ty:0,seen:-1e9,target:null,done:null,dwell:0,cool:0,pinch:false,vc:0,scroll:false,y0:0,sy:0});
+/* finger is straight when its tip is clearly farther from the wrist than its middle joint */
+const ext=(L,tip,pip)=>dist(L[0],L[tip])>dist(L[0],L[pip])*1.15;
+const isV=L=>ext(L,8,6)&&ext(L,12,10)&&!ext(L,16,14)&&!ext(L,20,18);
+const CU=[mkC($('#cur0')),mkC($('#cur1'))];
+const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function camView(){cam.dataset.view=S.camView}
+function handUI(){$('#handBtn').classList.toggle('on',Hd.on);$('#handTxt').textContent='Hand control: '+(Hd.busy?'Starting…':Hd.on?'On':'Off')}
+function camHelp(){toast((two()?'Red stands on the left, Blue on the right. Point, then hold still or pinch.':'One player at a time. Point, then hold still or pinch to choose.')+' Peace sign + move up or down to scroll.',6000)}
+async function handOn(){
+  if(Hd.busy)return;Hd.busy=true;handUI();camView();cam.classList.add('show','loading');$('#camMsg').textContent='Starting camera…';
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){const e=new Error('nocam');e.name='NoMedia';throw e}
+    Hd.stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
+    vid.srcObject=Hd.stream;await vid.play();
+    if(!Hd.lm){
+      $('#camMsg').textContent='Loading hand tracking…';
+      const v=await import(CDN+'/vision_bundle.mjs');
+      const fs=await v.FilesetResolver.forVisionTasks(CDN+'/wasm');
+      const o=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numHands:S.players,minHandDetectionConfidence:.5,minTrackingConfidence:.5});
+      try{Hd.lm=await v.HandLandmarker.createFromOptions(fs,o('GPU'))}catch(e){Hd.lm=await v.HandLandmarker.createFromOptions(fs,o('CPU'))}
+    }else{await Hd.lm.setOptions({numHands:S.players})}
+    Hd.on=true;Hd.busy=false;cam.classList.remove('loading');handUI();camHelp();
+    Hd.last=performance.now();Hd.raf=requestAnimationFrame(handTick);
+  }catch(e){
+    Hd.busy=false;handOff();
+    const m=e.name==='NotAllowedError'?'Camera permission was blocked. Allow the camera (icon in the address bar) and try again.'
+      :e.name==='NotFoundError'?'No camera found. Plug in a webcam and try again.'
+      :e.name==='NotReadableError'?'The camera is being used by another app (like Zoom or Meet). Close it and try again.'
+      :e.name==='NoMedia'?'This browser cannot use the camera here. Open the file in Chrome or Edge on a laptop.'
+      :'Hand tracking could not load. It needs an internet connection. Try Chrome or Edge.';
+    toast(m,7000);
+  }
+}
+function handOff(){
+  Hd.on=false;cancelAnimationFrame(Hd.raf);
+  if(Hd.stream){Hd.stream.getTracks().forEach(t=>t.stop());Hd.stream=null}
+  vid.srcObject=null;cam.classList.remove('show','loading');CU.forEach((c,p)=>{c.el.classList.remove('show');setTarget(c,null,p)});handUI();
+}
+function setPlayers(n){
+  S.players=n;store.set('kumpas.players',n);
+  if(Hd.lm)Hd.lm.setOptions({numHands:n}).catch(()=>{});
+  if(Hd.on)camHelp();
+}
+function setTarget(c,t,p){if(c.target&&c.target!==t)c.target.classList.remove('hh','hhB');c.target=t;if(t)t.classList.add(p&&two()?'hhB':'hh');c.dwell=0}
+function handClick(c,t,now,p){
+  c.dwell=0;c.cool=now+700;c.done=t;c.el.classList.add('click');setTimeout(()=>c.el.classList.remove('click'),220);
+  ACT=two()?p:0;try{t.click()}finally{ACT=null}
+  if(t.matches('select'))t.focus();
+}
+function drawCam(Ls){
+  const W=cv.width,H=cv.height;g2.clearRect(0,0,W,H);g2.textAlign='left';
+  if(two()){g2.strokeStyle='#ffffff66';g2.setLineDash([8,8]);g2.lineWidth=2;g2.beginPath();g2.moveTo(W/2,0);g2.lineTo(W/2,H);g2.stroke();g2.setLineDash([]);
+    g2.font='800 22px Nunito,sans-serif';g2.fillStyle='#ef4a2f';g2.fillText('Red',12,30);g2.fillStyle='#1f8fe8';g2.textAlign='right';g2.fillText('Blue',W-12,30);g2.textAlign='left'}
+  Ls.forEach(L=>{
+    const p=two()&&1-L[9].x>=.5?1:0,col=two()?(p?'#1f8fe8':'#ef4a2f'):'#ffc21a';
+    g2.strokeStyle=col;g2.lineWidth=6;g2.lineCap='round';g2.beginPath();
+    BONES.forEach(([a,b])=>{g2.moveTo((1-L[a].x)*W,L[a].y*H);g2.lineTo((1-L[b].x)*W,L[b].y*H)});g2.stroke();
+    g2.fillStyle='#fff';L.forEach(q=>{g2.beginPath();g2.arc((1-q.x)*W,q.y*H,4,0,7);g2.fill()});
+  });
+  if(!Ls.length){g2.fillStyle='#ffffffcc';g2.font='700 20px Nunito,sans-serif';g2.textAlign='center';g2.fillText('Raise a hand',W/2,H/2+(two()?24:8));g2.textAlign='left'}
+}
+function handTick(now){
+  if(!Hd.on)return;Hd.raf=requestAnimationFrame(handTick);
+  const dt=Math.min(100,now-Hd.last);Hd.last=now;
+  if(vid.readyState>=2&&vid.currentTime!==Hd.lastVT){
+    Hd.lastVT=vid.currentTime;let r=null;try{r=Hd.lm.detectForVideo(vid,now)}catch(e){}
+    const Ls=(r&&r.landmarks)||[];
+    if(S.camView!=='hidden')drawCam(Ls);
+    const used=[false,false];
+    Ls.forEach(L=>{
+      const side=1-L[9].x,p=two()&&side>=.5?1:0;
+      if(used[p])return;used[p]=true;
+      const c=CU[p],tip=L[8],fx=1-tip.x;
+      const nx=two()?(p?(fx-.54)/.42:(fx-.04)/.42):(fx-.18)/.64;
+      c.seen=now;c.tx=clamp(nx)*innerWidth;c.ty=clamp((tip.y-.12)/.6)*innerHeight;
+      c.vc=isV(L)?Math.min(c.vc+1,6):Math.max(c.vc-1,0);
+      if(!c.scroll&&c.vc>=3){c.scroll=true;c.y0=L[9].y;c.pinch=false}else if(c.scroll&&c.vc===0)c.scroll=false;
+      if(c.scroll){c.sy=L[9].y;return}
+      const pr=dist(L[4],L[8])/(dist(L[0],L[9])||.1);
+      if(!c.pinch&&pr<.3){c.pinch=true;if(c.target&&now>c.cool)handClick(c,c.target,now,p)}
+      else if(c.pinch&&pr>.45)c.pinch=false;
+    });
+  }
+  CU.forEach((c,p)=>moveCursor(c,p,now,dt));
+  /* keep the preview out of the way: jump to the other corner when a ring comes near it */
+  if(now>(Hd.dodge||0)){const rc=cam.getBoundingClientRect(),m=70;
+    if(CU.some(c=>c.el.classList.contains('show')&&c.cx>rc.left-m&&c.cx<rc.right+m&&c.cy>rc.top-m)){cam.classList.toggle('r');Hd.dodge=now+800}}
+}
+function moveCursor(c,p,now,dt){
+  const el=c.el;
+  if(now-c.seen>600||(p===1&&!two())){el.classList.remove('show','scrolling');setTarget(c,null,p);c.cx=-1;c.scroll=false;c.vc=0;return}
+  el.classList.add('show');el.dataset.p=two()?String(p):'';
+  if(c.cx<0){c.cx=c.tx;c.cy=c.ty}
+  el.classList.toggle('scrolling',c.scroll);
+  if(c.scroll){
+    /* joystick: hand above where the peace sign started scrolls up, below scrolls down */
+    const off=c.sy-c.y0,dead=.03,mag=Math.max(0,Math.abs(off)-dead);
+    if(mag>0)window.scrollBy(0,Math.sign(off)*mag*innerHeight*3*dt/1000);
+    el.style.setProperty('--dir',off<-dead?'-1':off>dead?'1':'0');
+    setTarget(c,null,p);c.dwell=0;el.style.setProperty('--p','0');
+    el.style.transform=`translate(${c.cx.toFixed(1)}px,${c.cy.toFixed(1)}px)`;return;
+  }
+  c.cx+=(c.tx-c.cx)*.35;c.cy+=(c.ty-c.cy)*.35;
+  el.style.transform=`translate(${c.cx.toFixed(1)}px,${c.cy.toFixed(1)}px)`;
+  const hit=document.elementFromPoint(c.cx,c.cy),t=hit&&hit.closest('button:not(:disabled),select,summary');
+  if(t!==c.target){setTarget(c,t,p);if(t!==c.done)c.done=null}
+  let pr=0;
+  if(t&&t!==c.done&&now>c.cool&&!c.pinch){c.dwell+=dt;const need=t.dataset.fast?Math.min(450,hold*.4):hold;pr=clamp(c.dwell/need);if(c.dwell>=need){handClick(c,t,now,p);pr=0}}
+  el.style.setProperty('--p',pr.toFixed(3));
+}
+
+/* ---------- Accounts: login, cloud saving, Free / Pro ---------- */
+const U={user:null,plan:'free',auth:null,db:null,on:false,signup:false};
+const isPro=()=>U.plan==='pro';
+const isGuest=()=>!U.user;
+const guestSet=s=>GUEST_SETS.includes(s.id);
+const setLimit=()=>isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load '+src));document.head.appendChild(e)});
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+async function initFirebase(){
+  renderAccount();
+  if(!FIREBASE_CONFIG.apiKey)return;
+  try{
+    await loadScript(FB+'firebase-app-compat.js');
+    await Promise.all([loadScript(FB+'firebase-auth-compat.js'),loadScript(FB+'firebase-firestore-compat.js')]);
+    firebase.initializeApp(FIREBASE_CONFIG);
+    U.auth=firebase.auth();U.db=firebase.firestore();U.on=true;
+    U.auth.onAuthStateChanged(u=>onUser(u).catch(e=>{console.error(e);toast('Signed in, but your sets could not load. Check the setup steps (Firestore rules).',7000)}));
+  }catch(e){console.error(e);toast('Login could not load. Check your internet connection.',6000)}
+  renderAccount();
+}
+async function onUser(u){
+  if(!u){const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
+  U.user=u;
+  const ref=U.db.collection('users').doc(u.uid);let snap=await ref.get(),d=snap.exists?snap.data():null;
+  if(!d||!ROLES[d.role]){
+    const role=await pickRole();if(!role||U.user!==u)return;
+    if(!d)await ref.set({plan:'free',role,email:u.email||'',name:u.displayName||'',createdAt:now()});
+    else await ref.update({role});
+    d=(await ref.get()).data();
+  }
+  U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;
+  custom=[];
+  if(canCreate()){
+    const lib=await U.db.collection('libraries').doc(u.uid).get();
+    let cloud=lib.exists&&Array.isArray(lib.data().sets)?lib.data().sets:[];
+    const local=localSets(),ids=new Set(cloud.map(s=>s.id)),fresh=local.filter(s=>!ids.has(s.id));
+    const room=Math.max(0,setLimit()-cloud.length),move=fresh.slice(0,room);
+    custom=cloud.concat(move);
+    if(move.length){await saveCloud();store.set('kumpas.sets.v1',fresh.slice(room));toast('Moved '+move.length+' set'+(move.length===1?'':'s')+' from this browser into your account.')}
+    if(fresh.length>room)toast((fresh.length-room)+' set'+(fresh.length-room===1?'':'s')+' stayed in this browser because the Free plan holds '+FREE_SET_LIMIT+'.',7000);
+  }
+  await loadClasses().catch(e=>console.error(e));
+  renderAccount();refreshViews();
+}
+function localSets(){const v=store.get('kumpas.sets.v1',[]);return Array.isArray(v)?v:[]}
+function saveCloud(){
+  return U.db.collection('libraries').doc(U.user.uid).set({sets:JSON.parse(JSON.stringify(custom)),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+    .catch(e=>{console.error(e);toast(e.code==='permission-denied'?'Could not save: your plan limit was reached or the database rules are not set up.':'Could not save to your account. Check your internet connection.',7000)});
+}
+function refreshViews(){
+  if($('#vHome').classList.contains('show'))renderHome();
+  if($('#vModes').classList.contains('show')&&S.set)renderModes();
+}
+function renderAccount(){
+  const b=$('#acctBtn');
+  if(U.user){const n=(U.user.displayName||U.user.email||'Me').trim();$('#acctAv').textContent=n[0].toUpperCase();$('#acctTxt').innerHTML=`${esc(n.split(/[ @]/)[0])} <i class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</i>`;b.classList.add('in')}
+  else{$('#acctAv').textContent='';$('#acctTxt').textContent='Log in';b.classList.remove('in')}
+}
+/* modal */
+function openModal(html,locked){U.modalLock=!!locked;$('#mbox').innerHTML=(locked?'':`<button class="mx" data-act="mclose" aria-label="Close"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`)+html;$('#modal').hidden=false;const f=$('#mbox').querySelector('input');if(f)f.focus()}
+function closeModal(){U.modalLock=false;$('#modal').hidden=true;$('#mbox').innerHTML=''}
+function closeLogin(){if($('#mbox .gbtn'))closeModal()}
+function loginGate(reason){U.signup=false;loginModal(reason)}
+function loginModal(reason){
+  if(!FIREBASE_CONFIG.apiKey)return openModal(`${reason?`<p class="why">${esc(reason)}</p>`:''}<h2>Login is not set up yet</h2><p>To turn on accounts, paste your Firebase settings at the top of this file (the part marked SETUP), then put the app online. Until then, your sets are saved in this browser.</p>`);
+  const file=location.protocol==='file:';
+  openModal(`<h2>${U.signup?'Create your free account':'Log in to Kumpas'}</h2>
+  ${reason?`<p class="why">${esc(reason)}</p>`:''}
+  <p>A free account unlocks all 5 games and lets you make and save your own sets on any computer.</p>
+  ${file?`<p class="warn">You opened Kumpas as a file. Login only works from the app’s website link.</p>`:''}
+  <button class="gbtn" data-act="g-login"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+  <div class="or"><span>or use your email</span></div>
+  <form id="lgForm" novalidate>
+    ${U.signup?`<label for="lgName">Your name<input id="lgName" autocomplete="name" placeholder="e.g. Teacher Camille"></label>`:''}
+    <label for="lgEmail">Email<input id="lgEmail" type="email" autocomplete="email" placeholder="you@email.com"></label>
+    <label for="lgPass">Password<input id="lgPass" type="password" autocomplete="${U.signup?'new-password':'current-password'}" placeholder="${U.signup?'At least 6 characters':''}"></label>
+    <p class="err" id="lgErr"></p>
+    <button class="btn wide" type="submit">${U.signup?'Create account':'Log in'}</button>
+  </form>
+  <p class="small"><button class="link" data-act="lg-toggle">${U.signup?'Already have an account? Log in':'New here? Create an account'}</button>${U.signup?'':` · <button class="link" data-act="lg-reset">Forgot password?</button>`}</p>`);
+}
+const AUTH_ERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email. Create one first.','auth/email-already-in-use':'That email already has an account. Log in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/invalid-email':'That email address does not look right.','auth/missing-password':'Type your password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed before signing in.','auth/popup-blocked':'The browser blocked the Google window. Allow pop-ups and try again.','auth/unauthorized-domain':'This website address is not allowed yet. Add it in Firebase: Authentication, Settings, Authorized domains.','auth/operation-not-supported-in-this-environment':'Login only works from the app’s website link, not from a file on your computer.','auth/operation-not-allowed':'This sign-in method is off. Turn it on in Firebase: Authentication, Sign-in method.','auth/network-request-failed':'No internet connection.'};
+const authMsg=e=>AUTH_ERR[e.code]||('Something went wrong: '+(e.message||e.code));
+function lgErr(m){const el=$('#lgErr');if(el)el.textContent=m;else toast(m,6000)}
+async function googleLogin(){try{await U.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());closeLogin();toast('Signed in')}catch(e){lgErr(authMsg(e))}}
+async function emailLogin(){
+  const em=$('#lgEmail').value.trim(),pw=$('#lgPass').value;
+  if(U.signup&&!($('#lgName').value.trim()))return lgErr('Type your name. Teachers see it next to your scores.');
+  if(!em||!pw)return lgErr('Type your email and password.');
+  try{
+    if(U.signup){const r=await U.auth.createUserWithEmailAndPassword(em,pw);const nm=$('#lgName')&&$('#lgName').value.trim();if(nm){await r.user.updateProfile({displayName:nm});renderAccount()}}
+    else await U.auth.signInWithEmailAndPassword(em,pw);
+    closeLogin();toast(U.signup?'Account created':'Signed in');U.signup=false;
+  }catch(e){lgErr(authMsg(e))}
+}
+async function resetPw(){
+  const em=$('#lgEmail').value.trim();if(!em)return lgErr('Type your email first, then tap Forgot password.');
+  try{await U.auth.sendPasswordResetEmail(em);lgErr('');toast('Password reset link sent to '+em,6000)}catch(e){lgErr(authMsg(e))}
+}
+function accountModal(){
+  const u=U.user,n=custom.length,lim=setLimit(),r=ROLES[U.role]||{name:'Account'};
+  const usage=canCreate()?`<div class="usage"><div><b>${isPro()?'Pro':'Free'} plan</b><span>${n} of ${lim} sets used</span></div><div class="meter"><i style="width:${Math.min(100,n/lim*100)}%"></i></div></div>`
+    :`<div class="usage"><div><b>${isPro()?'Pro':'Free'} plan</b><span>${U.joined.length} class${U.joined.length===1?'':'es'} joined</span></div></div>`;
+  openModal(`<h2>${esc(u.displayName||'Your account')}</h2><p>${esc(u.email||'')}</p>
+  <p class="roleLine">${ROLE_ICON[U.role]||''}<span><b>${esc(r.name)} account</b><br>To change your account type, contact the Kumpas team.</span></p>
+  ${usage}${isTeacher()?`<p class="small">${U.classes.length} of ${classLimit()} classes used</p>`:''}
+  <div class="row" style="margin-top:16px">${isPro()?'':'<button class="btn" data-act="upgrade">See Pro</button>'}<button class="btn alt" data-act="logout">Sign out</button></div>`);
+}
+function upgradeModal(reason){
+  openModal(`<h2>Kumpas Pro</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
+  <div class="plans">
+    <div class="planCard"><b>Free</b><ul><li>All 5 games</li><li>Hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${U.role==='student'?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets</li>`}${U.role==='teacher'?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul></div>
+    <div class="planCard pro"><b>Pro</b><ul><li>Everything in Free</li>${U.role==='student'?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li>`}${U.role==='teacher'?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul></div>
+  </div>
+  <p class="small">${esc(UPGRADE_NOTE)}</p>
+  ${U.user?'':'<button class="btn wide" data-act="acct">Log in first</button>'}`);
+}
+function canAddSet(n=1){
+  if(custom.length+n<=setLimit())return true;
+  upgradeModal(isPro()?'You have reached '+PRO_SET_LIMIT+' sets. Delete some to make room.':'The Free plan holds '+FREE_SET_LIMIT+' of your own sets. Delete one, or go Pro for more.');
+  return false;
+}
+document.addEventListener('submit',e=>{const id=e.target.id;if(id==='lgForm'){e.preventDefault();emailLogin()}else if(id==='joinForm'){e.preventDefault();joinClass($('#joinCode').value)}else if(id==='clsForm'){e.preventDefault();createClass($('#clsName').value)}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!U.modalLock)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!U.modalLock)closeModal()});
+
+/* ---------- User types and classes ---------- */
+const ROLES={teacher:{name:'Teacher',desc:'Make sets, create classes, see student scores.'},student:{name:'Student',desc:'Join your teacher’s class with a code and play.'},parent:{name:'Parent',desc:'Make practice sets for your kids at home.'},other:{name:'Other',desc:'Tutors, reviewers and everyone else.'}};
+const ROLE_ICON={
+teacher:`<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="24" rx="3" fill="#11a464"/><path d="M12 16h14M12 22h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M18 32l-4 10M30 32l4 10" stroke="#12163a" stroke-width="3" stroke-linecap="round"/></svg>`,
+student:`<svg viewBox="0 0 48 48"><rect x="10" y="14" width="28" height="28" rx="8" fill="#ef4a2f"/><path d="M18 14v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#12163a" stroke-width="3"/><rect x="16" y="26" width="16" height="9" rx="3" fill="#fff" opacity=".85"/></svg>`,
+parent:`<svg viewBox="0 0 48 48"><circle cx="18" cy="14" r="6" fill="#1f8fe8"/><path d="M6 40c0-8 5-14 12-14s12 6 12 14z" fill="#1f8fe8"/><circle cx="34" cy="22" r="5" fill="#ffc21a"/><path d="M26 42c0-6 3.5-10 8-10s8 4 8 10z" fill="#ffc21a"/></svg>`,
+other:`<svg viewBox="0 0 48 48"><path d="M24 5l5.6 11.6 12.8 1.8-9.3 9 2.3 12.6L24 34l-11.4 6 2.3-12.6-9.3-9 12.8-1.8z" fill="#7c3aed"/></svg>`};
+U.role=null;U.classes=[];U.joined=[];
+const canCreate=()=>!!U.user&&U.role!=='student';
+const isTeacher=()=>!!U.user&&U.role==='teacher';
+const classLimit=()=>isPro()?PRO_CLASS_LIMIT:FREE_CLASS_LIMIT;
+const now=()=>firebase.firestore.FieldValue.serverTimestamp();
+const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',items:s.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a}))});
+const userName=()=>(U.user.displayName||U.user.email||'Student').trim();
+let roleResolve=null;
+function pickRole(){return new Promise(res=>{roleResolve=res;openModal(`<h2>Welcome to Kumpas!</h2><p>Who will use this account? This sets up the right tools for you.</p>
+  <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="roleBtn" data-act="role" data-r="${k}">${ROLE_ICON[k]}<b>${r.name}</b><span>${r.desc}</span></button>`).join('')}</div>
+  <p class="small">Only the Kumpas team can change this later. <button class="link" data-act="role-out">Sign out</button></p>`,true)})}
+async function loadClasses(){
+  U.classes=[];U.joined=[];
+  if(!U.user)return;
+  if(isTeacher()){
+    const q=await U.db.collection('classes').where('teacherId','==',U.user.uid).get();
+    U.classes=q.docs.map(x=>({...x.data(),code:x.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  }else if(U.role==='student'){
+    const m=await U.db.collection('memberships').doc(U.user.uid).get();
+    const codes=m.exists&&Array.isArray(m.data().classes)?m.data().classes:[];
+    const docs=await Promise.all(codes.map(c=>U.db.collection('classes').doc(c).get().catch(()=>null)));
+    U.joined=docs.filter(x=>x&&x.exists).map(x=>({...x.data(),code:x.id}));
+  }
+}
+function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);crypto.getRandomValues(r);return[...r].map(n=>A[n%A.length]).join('')}
+function newClassModal(){
+  if(U.classes.length>=classLimit())return upgradeModal(isPro()?'You have reached '+PRO_CLASS_LIMIT+' classes.':'The Free plan includes '+FREE_CLASS_LIMIT+' classes. Go Pro for up to '+PRO_CLASS_LIMIT+'.');
+  openModal(`<h2>New class</h2><p>Students join with a code. You choose which sets they can play.</p><form id="clsForm"><label for="clsName">Class name<input id="clsName" maxlength="60" placeholder="e.g. Grade 9 Perseverance"></label><p class="err" id="clsErr"></p><button class="btn wide" type="submit">Create class</button></form>`);
+}
+async function createClass(name){
+  name=name.trim();if(!name)return($('#clsErr').textContent='Type a class name.');
+  try{
+    let code=null;
+    for(let t=0;t<6&&!code;t++){const c=genCode(),ex=await U.db.collection('classes').doc(c).get();if(!ex.exists)code=c}
+    if(!code)throw new Error('no code');
+    const c={name,teacherId:U.user.uid,teacherName:U.user.displayName||U.user.email||'Teacher',code,sets:[],createdAt:now()};
+    await U.db.collection('classes').doc(code).set(c);
+    U.classes.push({...c});closeModal();openClass(code);toast('Class created. Share the code '+code+' with your students.',6000);
+  }catch(e){console.error(e);$('#clsErr').textContent='Could not create the class. Check your internet connection.'}
+}
+const curClass=()=>U.classes.find(x=>x.code===S.cls);
+async function openClass(code){
+  S.cls=code;show('vClass');renderClass();
+  const c=curClass();if(!c)return;
+  try{
+    const ref=U.db.collection('classes').doc(code);
+    const[m,r]=await Promise.all([ref.collection('members').get(),ref.collection('results').orderBy('at','desc').limit(300).get()]);
+    c._members=m.docs.map(x=>({uid:x.id,...x.data()})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    c._results=r.docs.map(x=>x.data());
+    if(S.cls===code&&$('#vClass').classList.contains('show'))renderClass();
+  }catch(e){console.error(e);toast('Could not load students and scores.')}
+}
+function renderClass(){
+  const v=$('#vClass'),c=curClass();if(!c){v.innerHTML='';return}
+  const mem=c._members,res=c._results;
+  const pool=[...custom.map(s=>({id:s.id,title:s.title,mine:true})),...BUILTIN.filter(s=>!s.pro||isPro()).map(s=>({id:s.id,title:s.title}))].filter(s=>!c.sets.some(x=>x.id===s.id));
+  const gname=k=>(MODES.find(m=>m.k===k)||{name:k}).name;
+  const when=r=>r.at&&r.at.toDate?r.at.toDate().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  v.innerHTML=`<div class="wrap">
+  <button class="btn alt" data-act="home">← Home</button>
+  <div class="clsHead"><div><span class="chip">Class</span><h1>${esc(c.name)}</h1><p>${c.sets.length} set${c.sets.length===1?'':'s'} · ${mem?mem.length+' student'+(mem.length===1?'':'s'):'loading students…'}</p></div>
+    <div class="codeBox"><span>Join code</span><b>${esc(c.code)}</b><button class="mini" data-act="copy-code">Copy code</button></div></div>
+  <div class="clsGrid">
+    <section class="panel"><h2>Sets for this class</h2>
+      ${c.sets.length?`<ul class="clist">${c.sets.map(s=>`<li><span>${esc(s.title)}</span><button class="mini" data-act="cls-rm" data-id="${esc(s.id)}">Remove</button></li>`).join('')}</ul>`:'<p class="small">No sets yet. Add one so your students can play it.</p>'}
+      ${pool.length?`<div class="addRow"><select id="clsAdd" aria-label="Set to add">${pool.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select><button class="btn" data-act="cls-add">Add set</button></div>`:''}
+    </section>
+    <section class="panel"><h2>Students</h2>
+      ${mem?(mem.length?`<ul class="clist">${mem.map(m=>`<li><span>${esc(m.name||m.email)}</span><button class="mini" data-act="cls-kick" data-id="${esc(m.uid)}">Remove</button></li>`).join('')}</ul>`:`<p class="small">No students yet. Students log in, choose Student, and type the code <b>${esc(c.code)}</b>.</p>`):'<p class="small">Loading…</p>'}
+    </section>
+  </div>
+  <section class="panel"><h2>Scores</h2>
+    ${res?(res.length?`<div class="scroll"><table class="scores"><thead><tr><th>Student</th><th>Set</th><th>Game</th><th class="num">Score</th><th class="num">Correct</th><th>When</th></tr></thead><tbody>${res.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.setTitle)}</td><td>${esc(gname(r.mode))}</td><td class="num">${esc(r.score)}</td><td class="num">${esc(r.correct)}/${esc(r.total)}</td><td class="nw">${esc(when(r))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">Scores show up here when students finish a game from this class.</p>'):'<p class="small">Loading…</p>'}
+  </section>
+  <p><button class="link danger" data-act="cls-del">Delete this class</button></p></div>`;
+}
+async function saveClassSets(c){try{await U.db.collection('classes').doc(c.code).update({sets:c.sets})}catch(e){console.error(e);toast('Could not update the class.')}}
+function syncClasses(){
+  if(!isTeacher())return;
+  U.classes.forEach(c=>{let ch=false;c.sets=c.sets.map(x=>{const m=custom.find(s=>s.id===x.id);if(m){const n=cleanSet(m);if(JSON.stringify(n)!==JSON.stringify(x)){ch=true;return n}}return x});if(ch)saveClassSets(c)});
+}
+async function joinClass(raw){
+  const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6)return toast('Class codes have 6 letters and numbers.');
+  if(U.joined.some(c=>c.code===code))return toast('You are already in that class.');
+  try{
+    const ref=U.db.collection('classes').doc(code),snap=await ref.get();
+    if(!snap.exists)return toast('No class found with code '+code+'. Check with your teacher.',5000);
+    await ref.collection('members').doc(U.user.uid).set({name:userName(),email:U.user.email||'',joinedAt:now()});
+    await U.db.collection('memberships').doc(U.user.uid).set({classes:firebase.firestore.FieldValue.arrayUnion(code)},{merge:true});
+    U.joined.push({...snap.data(),code});renderHome();toast('You joined '+snap.data().name);
+  }catch(e){console.error(e);toast('Could not join the class. Try again.')}
+}
+async function leaveClass(code){
+  try{
+    await U.db.collection('classes').doc(code).collection('members').doc(U.user.uid).delete().catch(()=>{});
+    await U.db.collection('memberships').doc(U.user.uid).set({classes:firebase.firestore.FieldValue.arrayRemove(code)},{merge:true});
+    U.joined=U.joined.filter(c=>c.code!==code);renderHome();toast('You left the class.');
+  }catch(e){console.error(e);toast('Could not leave the class.')}
+}
+function recordResult(correct,total){
+  if(!U.user||!S.set||!S.set.classCode||two()||U.role!=='student')return;
+  U.db.collection('classes').doc(S.set.classCode).collection('results').add({uid:U.user.uid,name:userName(),setId:S.set.srcId,setTitle:S.set.title,mode:S.mode,score:S.scores[0],correct,total,at:now()})
+    .then(()=>toast('Your score was sent to your teacher.')).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});
+}
+function classBandHTML(){
+  if(!U.user)return'';
+  if(isTeacher())return`<div class="cband"><div class="cbHead"><h2>My classes</h2><button class="btn" data-act="cls-new">+ New class</button></div>
+    ${U.classes.length?`<div class="clsTiles">${U.classes.map(c=>`<button class="clsTile" data-act="class" data-id="${esc(c.code)}"><b>${esc(c.name)}</b><span>Code <strong>${esc(c.code)}</strong> · ${c.sets.length} set${c.sets.length===1?'':'s'}</span></button>`).join('')}</div>`
+    :'<p class="small">Make a class, add sets to it, and share the join code with your students. Their scores show up in the class.</p>'}</div>`;
+  if(U.role==='student')return`<div class="cband"><div class="cbHead"><h2>My classes</h2><form id="joinForm" class="joinForm"><input id="joinCode" maxlength="8" placeholder="Class code" aria-label="Class code" autocomplete="off"><button class="btn" type="submit">Join class</button></form></div>
+    ${U.joined.length?U.joined.map(c=>`<div class="jcls"><div class="jhead"><b>${esc(c.name)}</b><span>${esc(c.teacherName||'')}</span><button class="mini" data-act="cls-leave" data-id="${esc(c.code)}">Leave</button></div>
+      ${c.sets.length?`<div class="grid">${c.sets.map(s=>cardHTML({...s,id:'c|'+c.code+'|'+s.id,builtin:true,classSet:true,className:c.name})).join('')}</div>`:'<p class="small">Your teacher has not added sets yet.</p>'}</div>`).join('')
+    :'<p class="small">Ask your teacher for the 6-letter class code and type it here.</p>'}</div>`;
+  return'';
+}
+
+/* ---------- Global actions ---------- */
+let delArm=null,delT=0;
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a==='home'){S.filter=S.filter||'all';show('vHome');renderHome()}
+  else if(a==='hand'){tone(1,.01,'sine',0,.0001);Hd.on?handOff():handOn()}
+  else if(a==='sound'){soundOn=!soundOn;store.set('kumpas.sound',soundOn);soundUI();if(soundOn)sfx.ok()}
+  else if(a==='full'){document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here.'))}
+  else if(a==='filter'){S.filter=b.dataset.f;renderHome()}
+  else if(a==='open'){const st=getSet(id);if(st&&isGuest()&&!guestSet(st))return loginGate('Log in free to play “'+st.title+'”.');if(st&&st.pro&&!isPro())return upgradeModal('“'+st.title+'” is a Pro set.');S.set=st;if(S.set){show('vModes');renderModes()}}
+  else if(a==='acct'){U.user?accountModal():loginModal()}
+  else if(a==='g-login')googleLogin();
+  else if(a==='lg-toggle'){U.signup=!U.signup;loginModal()}
+  else if(a==='lg-reset')resetPw();
+  else if(a==='logout'){closeModal();U.auth.signOut().then(()=>toast('Signed out'))}
+  else if(a==='upgrade')upgradeModal('');
+  else if(a==='mclose')closeModal();
+  else if(a==='role'){const r=b.dataset.r;closeModal();if(roleResolve){roleResolve(r);roleResolve=null}}
+  else if(a==='role-out'){closeModal();if(roleResolve){roleResolve(null);roleResolve=null}U.auth.signOut()}
+  else if(a==='cls-new')newClassModal();
+  else if(a==='class')openClass(id);
+  else if(a==='copy-code'){const c=curClass();if(c&&navigator.clipboard)navigator.clipboard.writeText(c.code).then(()=>toast('Copied '+c.code),()=>toast('Code: '+c.code));else if(c)toast('Code: '+c.code)}
+  else if(a==='cls-add'){const c=curClass(),st=getSet($('#clsAdd').value);if(!c||!st)return;if(c.sets.length>=50)return toast('A class can have up to 50 sets.');c.sets.push(cleanSet(st));saveClassSets(c);renderClass();toast('Added “'+st.title+'”')}
+  else if(a==='cls-rm'){const c=curClass();if(!c)return;c.sets=c.sets.filter(x=>x.id!==id);saveClassSets(c);renderClass()}
+  else if(a==='cls-kick'){const c=curClass();if(!c)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again';b.classList.add('warn');return}
+    U.db.collection('classes').doc(c.code).collection('members').doc(id).delete().then(()=>{c._members=c._members.filter(m=>m.uid!==id);renderClass();toast('Student removed')}).catch(()=>toast('Could not remove the student.'))}
+  else if(a==='cls-del'){const c=curClass();if(!c)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete “'+c.name+'” for good';return}
+    U.db.collection('classes').doc(c.code).delete().then(()=>{U.classes=U.classes.filter(x=>x.code!==c.code);show('vHome');renderHome();toast('Class deleted')}).catch(()=>toast('Could not delete the class.'))}
+  else if(a==='cls-leave'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to leave';b.classList.add('warn');return}leaveClass(id)}
+  else if(a==='mode'){if(isGuest()&&!GUEST_MODES.includes(b.dataset.k))return loginGate('Log in free to play '+MODES.find(m=>m.k===b.dataset.k).name+'.');startMode(b.dataset.k)}
+  else if(a==='again'){if(isGuest()&&!GUEST_MODES.includes(S.mode))return loginGate('Log in free to keep playing.');startMode(S.mode)}
+  else if(a==='modes'){if(S.set){show('vModes');renderModes()}}
+  else if(a==='new'){if(isGuest())return loginGate('Log in to make your own sets.');if(!canCreate())return toast('Student accounts play the sets from their teacher’s class.');if(canAddSet())openEditor(null)}
+  else if(a==='edit')openEditor(getSet(id),false);
+  else if(a==='copy'){if(isGuest())return loginGate('Log in to edit and save sets.');if(!canCreate())return;if(canAddSet())openEditor(getSet(id),true)}
+  else if(a==='del'){
+    if(delArm!==id){delArm=id;b.textContent='Tap again to delete';b.classList.add('warn');clearTimeout(delT);delT=setTimeout(()=>{delArm=null;renderHome()},3000);return}
+    custom=custom.filter(s=>s.id!==id);delArm=null;saveCustom();renderHome();toast('Set deleted');
+  }
+  else if(a==='export'){if(isGuest())return loginGate('Log in to export your sets.');exportSets()}
+  else if(a==='import'){if(isGuest())return loginGate('Log in to import sets.');$('#importFile').click()}
+  else if(a==='ed-add'){ed.items.push(blank());renderEditor();const n=ed.items.length-1;$('#q'+n).focus()}
+  else if(a==='ed-del'){ed.items.splice(+b.dataset.i,1);if(!ed.items.length)ed.items.push(blank());renderEditor()}
+  else if(a==='ed-quick')quickAdd();
+  else if(a==='ed-save')saveEditor();
+  else if(a==='ed-cancel'){ed=null;show('vHome');renderHome()}
+});
+document.addEventListener('keydown',e=>{
+  if(!$('#vPlay').classList.contains('show')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const n=+e.key;if(n>=1&&n<=4){const host=$('#qp:not([hidden])')||$('#stage');const t=host.querySelectorAll('.tile')[n-1];if(t&&!t.disabled)t.click()}
+  if(e.key===' '){const s=$('#spinBtn');if(s&&!s.disabled){e.preventDefault();s.click()}}
+});
+if(S.players===2)S.players=1;
+soundUI();handUI();camView();renderHome();initFirebase();
+}
+</script>
+</body>
+</html>
