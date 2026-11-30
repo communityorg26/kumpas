@@ -260,6 +260,8 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .searchRow .mini[hidden]{display:none}
 .levels{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 22px}
 .levels[hidden]{display:none}
+.subjSel{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:800;font-size:14px;color:var(--soft)}.subjSel select{margin:0;background:var(--card);color:var(--ink);font-weight:700}
+@media(max-width:700px){.subjSel{margin-left:0;width:100%}.subjSel select{flex:1}}
 .lvl{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-weight:800;display:grid;text-align:left;line-height:1.15}
 .lvl small{font-weight:600;color:var(--soft);font-size:12px}
 .lvl.on{background:var(--blue);border-color:var(--blue);color:#fff}.lvl.on small{color:#dbe2ff}
@@ -616,12 +618,129 @@ mk('As price goes up, the quantity sellers offer goes up','Law of supply','Law o
 mk('A general rise in prices over time','Inflation','Deflation','Recession','Surplus'),
 mk('The total value of goods and services produced in a country in a year','Gross Domestic Product (GDP)','Inflation rate','National debt','Trade balance'),
 mk('A market with only one seller','Monopoly','Oligopoly','Perfect competition','Monopsony'),
-mk('When quantity supplied is greater than quantity demanded','Surplus','Shortage','Equilibrium','Scarcity')]}
+mk('When quantity supplied is greater than quantity demanded','Surplus','Shortage','Equilibrium','Scarcity')]},
+{id:'b-words',levels:['elem'],subject:'English',title:'Nouns, Verbs and Adjectives',prompt:'',items:[
+mk('Which word is a noun? “The dog runs fast.”','dog','runs','fast','the'),
+mk('Which word is a verb? “Mia sings every morning.”','sings','Mia','every','morning'),
+mk('Which word is an adjective? “I have a red ball.”','red','ball','have','I'),
+mk('Which word is a noun? “The teacher smiled.”','teacher','smiled','the','happily'),
+mk('Which word is a verb? “Birds fly in the sky.”','fly','birds','sky','the'),
+mk('Which word is an adjective? “The tall tree fell.”','tall','tree','fell','the'),
+mk('A word that names a person, place, animal or thing','Noun','Verb','Adjective','Adverb'),
+mk('A word that describes a noun','Adjective','Verb','Noun','Preposition')]},
+{id:'b-fractions',levels:['elem'],subject:'Math',title:'Fractions for Kids',prompt:'',items:[
+mk('What is 1/2 of 10?','5','2','10','20'),
+mk('Which is bigger?','1/2','1/4','1/8','1/10'),
+mk('Which fraction is equal to 1/2?','2/4','1/3','3/4','2/3'),
+mk('1/3 + 1/3 = ?','2/3','2/6','1/6','1/9'),
+mk('What is the numerator of 9/10?','9','10','19','1'),
+mk('What is the denominator of 3/7?','7','3','10','4'),
+mk('How many fourths make one whole?','4','2','1','8'),
+mk('A pizza is cut into 8 equal slices. You eat 3. What fraction did you eat?','3/8','5/8','3/5','8/3')]},
+{id:'b-fil',levels:['elem'],subject:'Filipino',title:'Bahagi ng Pananalita',prompt:'',items:[
+mk('Ano ang tawag sa salitang nagsasaad ng kilos?','Pandiwa','Pangngalan','Pang-uri','Panghalip'),
+mk('Ano ang tawag sa salitang tumutukoy sa tao, bagay, hayop, lugar o pangyayari?','Pangngalan','Pandiwa','Pang-abay','Pang-uri'),
+mk('Ano ang tawag sa salitang naglalarawan sa pangngalan?','Pang-uri','Pandiwa','Panghalip','Pangatnig'),
+mk('Ano ang tawag sa salitang ipinapalit sa pangngalan?','Panghalip','Pang-uri','Pandiwa','Pang-ukol'),
+mk('Alin ang pandiwa? “Tumakbo nang mabilis ang aso.”','Tumakbo','mabilis','aso','ang'),
+mk('Alin ang pang-uri? “Malaki ang bahay nila.”','Malaki','bahay','nila','ang'),
+mk('Alin ang panghalip? “Siya ay mabait na guro.”','Siya','mabait','guro','ay'),
+mk('Alin ang pangngalang pantangi?','Maynila','lungsod','paaralan','guro')]},
+{id:'b-cell',levels:['jhs'],subject:'Science',title:'The Cell',prompt:'Which part of the cell is it?',items:[
+mk('The “powerhouse” that releases energy for the cell','Mitochondria','Nucleus','Ribosome','Vacuole'),
+mk('Controls the cell’s activities and holds the DNA','Nucleus','Cytoplasm','Cell wall','Chloroplast'),
+mk('Where photosynthesis happens in plant cells','Chloroplast','Mitochondria','Nucleus','Ribosome'),
+mk('Thin layer that controls what enters and leaves the cell','Cell membrane','Cell wall','Cytoplasm','Vacuole'),
+mk('Rigid outer layer found in plant cells but not animal cells','Cell wall','Cell membrane','Nucleus','Ribosome'),
+mk('Tiny structures that make proteins','Ribosomes','Vacuoles','Chloroplasts','Lysosomes'),
+mk('Jelly-like fluid that fills the cell','Cytoplasm','Nucleus','Cell wall','Chlorophyll'),
+mk('Stores water and food; very large in plant cells','Vacuole','Ribosome','Mitochondria','Nucleus')]},
+{id:'b-algebra',levels:['jhs'],subject:'Math',title:'Algebra Basics',prompt:'',items:[
+mk('Solve: 2x + 3 = 11','x = 4','x = 7','x = 5','x = 3'),
+mk('Solve: x − 7 = 5','x = 12','x = 2','x = −2','x = 35'),
+mk('Solve: 3x = 21','x = 7','x = 18','x = 24','x = 63'),
+mk('Simplify: 2x + 3x','5x','6x','5x²','6'),
+mk('What is 3a when a = 4?','12','7','34','1'),
+mk('Multiply: (x + 2)(x + 3)','x² + 5x + 6','x² + 6x + 5','x² + 5','2x + 5'),
+mk('What is the slope of y = 2x + 1?','2','1','x','−2'),
+mk('Solve: x ÷ 4 = 2','x = 8','x = 6','x = 2','x = 0.5')]},
+{id:'b-story',levels:['jhs'],subject:'English',title:'Elements of a Story',prompt:'Which story element is it?',items:[
+mk('The time and place where the story happens','Setting','Plot','Theme','Conflict'),
+mk('The sequence of events in the story','Plot','Setting','Point of view','Theme'),
+mk('The struggle between opposing forces','Conflict','Resolution','Setting','Climax'),
+mk('The turning point, or the most exciting part','Climax','Exposition','Resolution','Setting'),
+mk('How the conflict is solved at the end','Resolution','Climax','Rising action','Conflict'),
+mk('The central message or lesson of the story','Theme','Plot','Setting','Character'),
+mk('The perspective from which the story is told','Point of view','Theme','Setting','Climax'),
+mk('The main character of the story','Protagonist','Antagonist','Narrator','Author')]},
+{id:'b-excel',levels:['jhs','shs'],subject:'Computer',title:'Spreadsheet Basics',prompt:'',items:[
+mk('Function that adds up numbers','SUM','AVERAGE','COUNT','MAX'),
+mk('Function that finds the average','AVERAGE','SUM','MIN','IF'),
+mk('Function that finds the highest value','MAX','MIN','SUM','COUNT'),
+mk('Every formula starts with this symbol','=','+','#','@'),
+mk('The name of the cell in column B, row 3','B3','3B','C2','B:3'),
+mk('A horizontal line of cells','Row','Column','Range','Sheet'),
+mk('A vertical line of cells','Column','Row','Cell','Tab'),
+mk('Function that counts cells with numbers','COUNT','SUM','MAX','ROUND')]},
+{id:'b-earth',levels:['shs'],subject:'Science',title:'Earth and Life Science',prompt:'',items:[
+mk('The outermost layer of the Earth, where we live','Crust','Mantle','Outer core','Inner core'),
+mk('The hottest layer of the Earth','Inner core','Crust','Mantle','Lithosphere'),
+mk('Rock formed when magma or lava cools','Igneous rock','Sedimentary rock','Metamorphic rock','Fossil'),
+mk('Rock formed from layers of pressed sediments','Sedimentary rock','Igneous rock','Metamorphic rock','Magma'),
+mk('Rock changed by heat and pressure','Metamorphic rock','Igneous rock','Sedimentary rock','Lava'),
+mk('The theory that Earth’s outer shell is made of moving plates','Plate tectonics','Big Bang theory','Cell theory','Evolution'),
+mk('The basic unit of life','Cell','Atom','Tissue','Organ'),
+mk('How plants make food using sunlight','Photosynthesis','Respiration','Digestion','Transpiration')]},
+{id:'b-genmath',levels:['shs'],subject:'Math',title:'Functions and Interest',prompt:'',items:[
+mk('If f(x) = 2x + 1, what is f(3)?','7','6','5','9'),
+mk('The set of all possible inputs of a function','Domain','Range','Slope','Intercept'),
+mk('The set of all possible outputs of a function','Range','Domain','Origin','Asymptote'),
+mk('For f(x) = 1/x, which value is NOT in the domain?','0','1','−1','2'),
+mk('If f(x) = x², what is f(−3)?','9','−9','6','−6'),
+mk('A relation where each input has exactly one output','Function','Equation','Inequality','Sequence'),
+mk('Simple interest formula','I = Prt','I = P + r + t','I = P/rt','I = P(1 + r)'),
+mk('Simple interest on ₱1,000 at 5% per year for 2 years','₱100','₱50','₱1,100','₱200')]},
+{id:'b-mil',levels:['shs'],subject:'Media Literacy',title:'Media and Information Literacy',prompt:'',items:[
+mk('False information spread on purpose to deceive','Disinformation','Misinformation','Satire','Opinion'),
+mk('False information shared without meaning to deceive','Misinformation','Disinformation','Propaganda','Fact'),
+mk('Checking whether a claim is true','Fact-checking','Plagiarism','Copyright','Clickbait'),
+mk('Legal protection for a creator’s original work','Copyright','Plagiarism','Fair play','Hashtag'),
+mk('Using someone else’s work or ideas without giving credit','Plagiarism','Citation','Paraphrasing','Copyright'),
+mk('A one-sided message made to influence people’s opinions','Propaganda','News report','Encyclopedia','Fact sheet'),
+mk('A catchy headline made mainly to get clicks','Clickbait','Byline','Caption','Abstract'),
+mk('The ability to access, analyze, evaluate and create media','Media literacy','Digital divide','Censorship','Netiquette')]},
+{id:'b-psych',levels:['college'],subject:'Psychology',title:'Intro to Psychology',prompt:'',items:[
+mk('The scientific study of the mind and behavior','Psychology','Sociology','Anthropology','Philosophy'),
+mk('Founder of psychoanalysis','Sigmund Freud','Ivan Pavlov','B. F. Skinner','Jean Piaget'),
+mk('Known for classical conditioning experiments with dogs','Ivan Pavlov','Sigmund Freud','Abraham Maslow','Carl Rogers'),
+mk('Created the hierarchy of needs','Abraham Maslow','Jean Piaget','Ivan Pavlov','Erik Erikson'),
+mk('Known for operant conditioning (rewards and punishments)','B. F. Skinner','Sigmund Freud','Abraham Maslow','Wilhelm Wundt'),
+mk('Described stages of cognitive development in children','Jean Piaget','B. F. Skinner','Ivan Pavlov','Carl Jung'),
+mk('The part of a neuron that receives signals','Dendrite','Axon','Myelin sheath','Synapse'),
+mk('Learning by watching and copying others','Observational learning','Classical conditioning','Habituation','Insight learning')]},
+{id:'b-stats',levels:['college','shs'],subject:'Statistics',title:'Statistics Basics',prompt:'',items:[
+mk('The average of a set of numbers','Mean','Median','Mode','Range'),
+mk('The middle value when numbers are in order','Median','Mean','Mode','Variance'),
+mk('The value that appears most often','Mode','Mean','Median','Range'),
+mk('Highest value minus lowest value','Range','Mean','Mode','Median'),
+mk('What is the mean of 2, 4 and 6?','4','6','12','3'),
+mk('What is the median of 3, 7 and 9?','7','3','9','6'),
+mk('Measures how spread out the data is from the mean','Standard deviation','Median','Mode','Frequency'),
+mk('A smaller group chosen to represent a population','Sample','Census','Parameter','Variable')]},
+{id:'b-const',levels:['college','shs'],subject:'Political Science',title:'The 1987 Philippine Constitution',prompt:'',items:[
+mk('The three branches of the Philippine government','Executive, Legislative, Judicial','National, Regional, Local','Senate, House, Cabinet','Civil, Military, Police'),
+mk('Term of the President of the Philippines','6 years, no reelection','4 years, one reelection','5 years, one reelection','6 years, one reelection'),
+mk('Number of senators in the Philippine Senate','24','12','30','48'),
+mk('Minimum age to run for President','40','35','30','45'),
+mk('The article of the 1987 Constitution that holds the Bill of Rights','Article III','Article I','Article VII','Article X'),
+mk('The legislative branch of the Philippines is called','Congress','Cabinet','Supreme Court','Senate only'),
+mk('Head of the judicial branch','Chief Justice','President','Senate President','Ombudsman'),
+mk('Year the current Philippine Constitution was ratified','1987','1986','1935','1973')]}
 ];
 const LEVELS=[{k:'elem',name:'Elementary',sub:'Grades 1–6'},{k:'jhs',name:'Junior High',sub:'Grades 7–10'},{k:'shs',name:'Senior High',sub:'Grades 11–12'},{k:'college',name:'College',sub:''}];
 const levelsOf=s=>Array.isArray(s.levels)?s.levels:(s.level?[s.level]:[]);
 const levelName=k=>(LEVELS.find(l=>l.k===k)||{name:''}).name;
-const COLORS={English:'var(--red)',Computer:'var(--blue)','Araling Panlipunan':'var(--sun)',Music:'var(--plum)',Science:'var(--leaf)',Math:'var(--teal)',Research:'var(--sky)',Economics:'var(--teal)'};
+const COLORS={English:'var(--red)',Computer:'var(--blue)','Araling Panlipunan':'var(--sun)',Music:'var(--plum)',Science:'var(--leaf)',Math:'var(--teal)',Research:'var(--sky)',Economics:'var(--teal)',Filipino:'var(--red)',Psychology:'var(--plum)',Statistics:'var(--teal)','Media Literacy':'var(--blue)','Political Science':'var(--sun)'};
 let custom=[];
 const allSets=()=>[...BUILTIN.map(s=>({...s,builtin:true})),...custom];
 const getSet=id=>{
@@ -659,8 +778,9 @@ Math:`<rect x="8" y="8" width="22" height="22" rx="6" fill="#fff"/><rect x="34" 
 Research:`<circle cx="27" cy="27" r="16" fill="#fff"/><circle cx="27" cy="27" r="10" fill="var(--c)" opacity=".45"/><path d="M39 39l14 14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
 Economics:`<rect x="8" y="36" width="10" height="18" rx="3" fill="#fff" opacity=".75"/><rect x="23" y="26" width="10" height="28" rx="3" fill="#fff"/><rect x="38" y="16" width="10" height="38" rx="3" fill="#fff" opacity=".75"/><path d="M8 24l14-10 10 6 22-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
 _:`<path d="M10 14c0-4 3-6 7-6h30c4 0 7 2 7 6v22c0 4-3 6-7 6H30l-12 10v-10h-1c-4 0-7-2-7-6z" fill="#fff"/><text x="32" y="35" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="var(--c)">?</text>`};
-const DARK_SUBJ={'Araling Panlipunan':1};
-function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS._,lock=!s.classSet&&((s.pro&&!isPro())||(isGuest()&&!guestSet(s))),glock=isGuest()&&!guestSet(s)&&!s.pro;
+const DARK_SUBJ={'Araling Panlipunan':1,'Political Science':1};
+const ICON_ALIAS={Filipino:'English',Statistics:'Economics','Media Literacy':'Computer','Political Science':'Araling Panlipunan',Psychology:'Research'};
+function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS[ICON_ALIAS[s.subject]]||ICONS._,lock=!s.classSet&&((s.pro&&!isPro())||(isGuest()&&!guestSet(s))),glock=isGuest()&&!guestSet(s)&&!s.pro;
     return`<article class="set${DARK_SUBJ[s.subject]?' dark':''}${lock?' locked':''}" style="--c:${COLORS[s.subject]||'var(--sky)'}">
     <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}${s.community&&s.ownerName?' · by '+esc(s.ownerName):''}${!s.builtin&&s.visibility==='private'?' · Private':''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}${levelsOf(s).length&&!isGuest()?' · '+levelsOf(s).map(levelName).join(', '):''}</span></button>
     <div class="setFoot"><button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
@@ -670,8 +790,13 @@ function renderHome(){
   const g=isGuest();
   S.level=store.get('kumpas.level','all');
   $('#levels').hidden=g;
-  $('#levels').innerHTML=[{k:'all',name:'All levels',sub:''},...LEVELS].map(l=>`<button class="lvl${S.level===l.k?' on':''}" data-act="level" data-f="${l.k}">${l.name}${l.sub?`<small>${l.sub}</small>`:''}</button>`).join('');
-  const lvOk=s=>g||S.level==='all'||levelsOf(s).includes(S.level);
+  S.subj=store.get('kumpas.subj','all');
+  const subjects=[...new Set([...allSets(),...(U.community||[])].map(x=>x.subject).filter(Boolean))].sort();
+  if(S.subj!=='all'&&!subjects.includes(S.subj))S.subj='all';
+  $('#levels').innerHTML=[{k:'all',name:'All levels',sub:''},...LEVELS].map(l=>`<button class="lvl${S.level===l.k?' on':''}" data-act="level" data-f="${l.k}">${l.name}${l.sub?`<small>${l.sub}</small>`:''}</button>`).join('')
+    +`<label class="subjSel" for="subjSel"><span>Subject</span><select id="subjSel"><option value="all">All subjects</option>${subjects.map(x=>`<option value="${esc(x)}" ${S.subj===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+  $('#subjSel').onchange=e=>{store.set('kumpas.subj',e.target.value);renderHome()};
+  const lvOk=s=>g||((S.level==='all'||levelsOf(s).includes(S.level))&&(S.subj==='all'||s.subject===S.subj));
   $('#searchRow').hidden=g;$('#searchClear').hidden=!S.q;
   const words=g?[]:S.q.toLowerCase().split(/\s+/).filter(Boolean);
   const hay=s=>[s.title,s.subject,s.ownerName,s.prompt,...levelsOf(s).map(levelName),...(s.items||[]).flatMap(it=>[it.q,...(it.c||[])])].join(' ').toLowerCase();
@@ -686,7 +811,7 @@ function renderHome(){
   const make=S.filter==='ready'||g||!canCreate()?'':g?`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Log in free to create and save your own sets.</span></button>`:`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Type your questions, or paste a whole list at once.</span></button>`;
   const mineTab=document.querySelector('#tabs [data-f=mine]');if(mineTab)mineTab.textContent=isGuest()?'My sets':'My sets ('+custom.length+'/'+setLimit()+')';
   const cards=list.map(cardHTML).join('');
-  if(words.length&&!list.length){$('#setGrid').innerHTML=`<p class="empty">No sets match “${esc(S.q)}”${S.level!=='all'?' in '+esc(levelName(S.level)):''}. Try other words${S.filter!=='community'?', or check the Community tab':''}.</p>`;return}
+  if(words.length&&!list.length){$('#setGrid').innerHTML=`<p class="empty">No sets match “${esc(S.q)}”${S.level!=='all'?' in '+esc(levelName(S.level)):''}${S.subj!=='all'?' ('+esc(S.subj)+')':''}. Try other words${S.filter!=='community'?', or check the Community tab':''}.</p>`;return}
   $('#setGrid').innerHTML=(S.filter==='community'||words.length?'':make)+(cards||(S.filter==='mine'?`<p class="empty">No sets of your own yet. Make one, or import a file you exported before.</p>`:S.filter==='community'?`<p class="empty">${U.communityLoaded?'No shared sets yet. Sets other users make will show up here.':'Loading shared sets…'}</p>`:''));
 }
 
