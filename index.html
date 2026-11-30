@@ -571,6 +571,19 @@ body.playing.fs #stage .qImg{max-height:min(38vh,460px);max-width:min(100%,760px
 .qwrap .aBtn{display:flex;width:max-content}
 .aBtn.sm{padding:5px 8px;margin:0 8px 0 0;font-size:13px;box-shadow:0 2px 0 #c99500;vertical-align:middle}
 body.playing.fs #stage .aBtn:not(.sm){font-size:clamp(16px,2.4vh,26px);padding:12px 24px}
+.acctMenu{position:fixed;top:66px;right:max(16px,calc((100vw - 1400px)/2));width:300px;z-index:200;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:22px;box-shadow:0 18px 40px #0b1a5a33,0 6px 0 var(--line);padding:16px;display:grid;gap:8px;opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;transition:opacity .16s,transform .16s}
+.acctMenu.open{opacity:1;transform:none}
+.acctMenu[hidden]{display:none}
+.amHead{display:grid;justify-items:center;text-align:center;gap:4px;padding:4px 0 10px;border-bottom:2px solid var(--line)}
+.amHead .acAv{width:64px;height:64px;font-size:30px}.amHead b{font:800 18px var(--disp)}.amHead>span{color:var(--soft);font-size:13.5px;font-weight:600;word-break:break-all}
+.amList{display:grid;gap:2px}
+.amItem{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:12px;padding:10px 12px;font:800 15.5px var(--body);color:var(--ink);text-align:left}
+.amItem:hover,.amItem.hh{background:color-mix(in srgb,var(--blue) 9%,transparent)}
+.amItem svg{color:var(--blue);flex:none}.amItem span{flex:1}
+.amTag{font-style:normal;font-size:12px;font-weight:800;background:var(--sun);color:#1b1600;border-radius:999px;padding:2px 9px}.amTag.red{background:var(--red);color:#fff}
+.amOut{border-top:2px solid var(--line);border-radius:0 0 12px 12px;margin-top:2px;padding-top:12px}.amOut svg{color:var(--red)}
+.acChips .chip,.acChips .plan{display:inline-flex;align-items:center;line-height:1.2;padding:5px 12px;font-size:13px!important;margin:0}
+@media(max-width:600px){.acctMenu{right:10px;left:10px;width:auto;top:60px}}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -737,7 +750,8 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <button class="tbtn" id="handBtn" data-act="hand"><svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7S5 17.5 4.5 15L3.3 11.6a1.4 1.4 0 0 1 2.5-1.2L7.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="handTxt">Hand control: Off</span></button>
     <button class="tbtn" id="soundBtn" data-act="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="soundTxt">Sound: On</span></button>
     <button class="tbtn" data-act="join"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Join a game</span></button>
-    <button class="tbtn acct" id="acctBtn" data-act="acct"><span class="av" id="acctAv"></span><span id="acctTxt">Log in</span></button>
+    <button class="tbtn acct" id="acctBtn" data-act="acct" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctAv"></span><span id="acctTxt">Log in</span></button>
+    <div class="acctMenu" id="acctMenu" role="menu" hidden></div>
     <button class="tbtn fsBtn" data-act="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button>
   </div>
 </header>
@@ -2260,6 +2274,26 @@ async function resetPw(){
   const em=$('#lgEmail').value.trim();if(!em)return lgErr('Type your email first, then tap Forgot password.');
   try{await U.auth.sendPasswordResetEmail(em);lgErr('');toast('Password reset link sent to '+em,6000)}catch(e){lgErr(authMsg(e))}
 }
+/* ---------- Account menu (floating) ---------- */
+function toggleAcctMenu(){const m=$('#acctMenu');if(!m.hidden)return closeAcctMenu();
+  const u=U.user,r=ROLES[U.role]||{name:'Account'},nm=(u.displayName||'').trim(),ini=(nm||u.email||'?')[0].toUpperCase();
+  const it=(sec,label,icon,extra='')=>`<button class="amItem" role="menuitem" data-act="am-go" data-sec="${sec}">${icon}<span>${label}</span>${extra}</button>`;
+  const I=d=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  m.innerHTML=`<div class="amHead"><div class="acAv">${esc(ini)}</div><b>${esc(nm||'No name yet')}</b><span>${esc(u.email||'')}</span>
+    <div class="acChips"><span class="chip" style="--c:var(--leaf)">${esc(r.name)}</span><span class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</span></div></div>
+    <div class="amList">
+    ${it('acProfile','Profile',I('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'))}
+    ${it('acPlan','Plan',I('M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z'),isPro()?'':'<i class="amTag">Upgrade</i>')}
+    ${it('acGame','Game settings',I('M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6'))}
+    ${it('acSec','Sign-in',I('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'))}
+    ${U.admin?it('acAdmin','Pro requests',I('M4 6h16v12H4zM4 7l8 6 8-6'),U.proPending?`<i class="amTag red">${U.proPending}</i>`:''):''}
+    </div>
+    <button class="amItem amOut" role="menuitem" data-act="logout">${I('M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11')}<span>Sign out</span></button>`;
+  m.hidden=false;$('#acctBtn').setAttribute('aria-expanded','true');requestAnimationFrame(()=>m.classList.add('open'));
+}
+function closeAcctMenu(){const m=$('#acctMenu');if(!m||m.hidden)return;m.classList.remove('open');m.hidden=true;$('#acctBtn').setAttribute('aria-expanded','false')}
+document.addEventListener('click',e=>{const m=$('#acctMenu');if(m&&!m.hidden&&!e.target.closest('#acctMenu,#acctBtn'))closeAcctMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAcctMenu()});
 /* ---------- Account & settings page ---------- */
 function renderAccountPage(){
   const u=U.user;if(!u||u.isAnonymous)return go('home');
@@ -2953,7 +2987,8 @@ document.addEventListener('click',e=>{
   else if(a==='full'){document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here.'))}
   else if(a==='filter'){S.filter=b.dataset.f;renderHome()}
   else if(a==='open'){const st=getSet(id);if(st&&isGuest()&&!guestSet(st))return loginGate('Log in free to play “'+st.title+'”.');if(st&&st.pro&&!isPro())return upgradeModal('“'+st.title+'” is a Pro set.');S.set=st;if(S.set){show('vModes');renderModes()}}
-  else if(a==='acct'){U.user&&!U.user.isAnonymous?go('account'):loginModal()}
+  else if(a==='acct'){U.user&&!U.user.isAnonymous?toggleAcctMenu():loginModal()}
+  else if(a==='am-go'){closeAcctMenu();const sec=b.dataset.sec;go('account');if(sec)setTimeout(()=>{const el=$('#'+sec);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
   else if(a==='ac-name')saveDisplayName();
   else if(a==='ac-reset')sendReset();
   else if(a==='ac-verify'){U.user.sendEmailVerification().then(()=>toast('Check your email and click the link. Then come back and tap “I’ve verified it”.',7000)).catch(()=>toast('Could not send the email. Try again in a minute.'))}
@@ -2963,7 +2998,7 @@ document.addEventListener('click',e=>{
   else if(a==='g-login')googleLogin();
   else if(a==='lg-toggle'){U.signup=!U.signup;loginModal()}
   else if(a==='lg-reset')resetPw();
-  else if(a==='logout'){closeModal();U.auth.signOut().then(()=>toast('Signed out'))}
+  else if(a==='logout'&&!closeAcctMenu()){closeModal();U.auth.signOut().then(()=>toast('Signed out'))}
   else if(a==='upgrade')upgradeModal('');
   else if(a==='mclose')closeModal();
   else if(a==='pro-req')requestPro();
