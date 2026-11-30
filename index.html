@@ -494,6 +494,26 @@ html.acctLoading #classBand,html.acctLoading #setGrid,html.acctLoading #tabs,htm
 .otherG{font-size:20px;margin:22px 0 10px}
 @media(max-width:600px){.pickBanner{grid-template-columns:1fr;text-align:center;justify-items:center}}
 .vcRow{display:flex;gap:6px;align-items:center}.vcRow select{flex:1}
+.acGrid{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}
+.acSide{position:sticky;top:90px;display:grid;justify-items:center;text-align:center;gap:6px}
+.acAv{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--plum));color:#fff;display:grid;place-items:center;font:800 38px var(--disp);box-shadow:0 5px 0 #0002}
+.acName{font:800 20px var(--disp);margin-top:4px}.acChips{display:flex;gap:6px;margin:4px 0 8px}
+.acNav{display:grid;width:100%;gap:2px;margin:6px 0 10px;text-align:left}
+.acNav a{padding:9px 12px;border-radius:10px;font-weight:700;color:var(--ink);text-decoration:none}.acNav a:hover{background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.acMain{display:grid;gap:14px}.acSec{scroll-margin-top:90px;display:grid;gap:12px}.acSec h2{font-size:22px;margin:0}
+.acSec label{display:grid;gap:6px;font-weight:800}
+.acRow{display:flex;gap:8px;align-items:center}.acRow input,.acRow select{flex:1;min-width:0}
+.acKV{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.acKV span{color:var(--soft);font-weight:600}.acKV b{display:inline-flex;align-items:center;gap:8px}.acKV b svg{width:22px;height:22px}
+.acPlanTop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.acPlanTop>span:not(.plan){flex:1;min-width:180px}
+.acPlanTop .plan.big,.acChips .plan{display:inline-flex;align-items:center;height:auto;width:auto;min-width:0;line-height:1.2;font:800 14px var(--body);padding:5px 14px;border-radius:999px;box-shadow:none;font-style:normal}
+.acPlanTop .plan.big:not(.pro),.acChips .plan:not(.pro){background:var(--line);color:var(--ink)}.acPlanTop .plan.pro,.acChips .plan.pro{background:var(--sun);color:#1b1600}
+.acMeter{display:grid;gap:6px}.acMeter>div:first-child{display:flex;justify-content:space-between}.acMeter span{color:var(--soft);font-weight:700}
+.acSet{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.acSet>span:first-child{display:grid;gap:2px}.acSet small{color:var(--soft);font-weight:600}.acSet select{max-width:260px}
+.switch{width:56px;height:32px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none;padding:0;transition:background .2s}
+.switch i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0003;transition:transform .2s}
+.switch.on{background:var(--leaf)}.switch.on i{transform:translateX(24px)}
+@media(max-width:800px){.acGrid{grid-template-columns:1fr}.acSide{position:static}.acNav{display:none}.acSet{flex-wrap:wrap}.acSet select{max-width:none;width:100%}}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -738,6 +758,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 
 <section class="view" id="vFolders"></section>
 <section class="view" id="vHistory"></section>
+<section class="view" id="vAccount"></section>
 
 <div class="cur" id="cur0"></div><div class="cur" id="cur1"></div>
 <div id="cam" data-view="hidden"><div class="vbox"><video id="vid" playsinline muted></video><canvas id="camCv" width="320" height="240"></canvas></div><p id="camMsg">Starting camera…</p></div>
@@ -2109,7 +2130,7 @@ function loginModal(reason){
   </form>
   <p class="small"><button class="link" data-act="lg-toggle">${U.signup?'Already have an account? Log in':'New here? Create an account'}</button>${U.signup?'':` · <button class="link" data-act="lg-reset">Forgot password?</button>`}</p>`);
 }
-function loadProReqCount(){U.proPending=0;if(!U.admin)return;U.db.collection('proRequests').where('status','==','pending').get().then(q=>{U.proPending=q.docs.length;renderAccount()}).catch(()=>{})}
+function loadProReqCount(){U.proPending=0;if(!U.admin)return;U.db.collection('proRequests').where('status','==','pending').get().then(q=>{U.proPending=q.docs.length;renderAccount();if($('#vAccount').classList.contains('show'))renderAccountPage()}).catch(()=>{})}
 const AUTH_ERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email. Create one first.','auth/email-already-in-use':'That email already has an account. Log in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/invalid-email':'That email address does not look right.','auth/missing-password':'Type your password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed before signing in.','auth/popup-blocked':'The browser blocked the Google window. Allow pop-ups and try again.','auth/unauthorized-domain':'This website address is not allowed yet. Add it in Firebase: Authentication, Settings, Authorized domains.','auth/operation-not-supported-in-this-environment':'Login only works from the app’s website link, not from a file on your computer.','auth/operation-not-allowed':'This sign-in method is off. Turn it on in Firebase: Authentication, Sign-in method.','auth/network-request-failed':'No internet connection.','auth/admin-restricted-operation':'This sign-in method is off. Turn it on in Firebase: Authentication, Sign-in method.'};
 const authMsg=e=>AUTH_ERR[e.code]||('Something went wrong: '+(e.message||e.code));
 function lgErr(m){const el=$('#lgErr');if(el)el.textContent=m;else toast(m,6000)}
@@ -2128,6 +2149,63 @@ async function resetPw(){
   const em=$('#lgEmail').value.trim();if(!em)return lgErr('Type your email first, then tap Forgot password.');
   try{await U.auth.sendPasswordResetEmail(em);lgErr('');toast('Password reset link sent to '+em,6000)}catch(e){lgErr(authMsg(e))}
 }
+/* ---------- Account & settings page ---------- */
+function renderAccountPage(){
+  const u=U.user;if(!u||u.isAnonymous)return go('home');
+  const r=ROLES[U.role]||{name:'Account'},n=custom.length,lim=setLimit(),nm=(u.displayName||'').trim(),ini=(nm||u.email||'?')[0].toUpperCase();
+  const google=(u.providerData||[]).some(p=>p&&p.providerId==='google.com');
+  const meter=(label,a,b)=>`<div class="acMeter"><div><b>${label}</b><span>${a} of ${b}</span></div><div class="meter"><i style="width:${Math.min(100,b?a/b*100:0)}%"></i></div></div>`;
+  const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+  $('#vAccount').innerHTML=`<div class="wrap"><div class="mHead"><h1>Account &amp; settings</h1><p>Your profile, plan and how games play on this device.</p></div>
+  <div class="acGrid">
+    <aside class="acSide panel">
+      <div class="acAv">${esc(ini)}</div><b class="acName">${esc(nm||'No name yet')}</b><span class="small">${esc(u.email||'')}</span>
+      <div class="acChips"><span class="chip" style="--c:var(--leaf)">${esc(r.name)}</span><span class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</span></div>
+      <nav class="acNav">${[['acProfile','Profile'],['acPlan','Plan'],['acGame','Game settings'],['acSec','Sign-in'],...(U.admin?[['acAdmin','Admin']]:[])].map(([id,t])=>`<a href="#account" data-go="${id}">${t}</a>`).join('')}</nav>
+      <button class="btn alt wide" data-act="logout">Sign out</button>
+    </aside>
+    <div class="acMain">
+      <section class="panel acSec" id="acProfile"><h2>Profile</h2>
+        <label for="acNameIn">Display name<span class="small">Shown on your sets, classes and leaderboards.</span>
+          <span class="acRow"><input id="acNameIn" maxlength="60" value="${esc(nm)}" placeholder="e.g. Teacher Camille" autocomplete="name"><button class="btn" data-act="ac-name">Save</button></span></label>
+        <div class="acKV"><span>Email</span><b>${esc(u.email||'—')}</b></div>
+        <div class="acKV"><span>Account type</span><b>${ROLE_ICON[U.role]||''}${esc(r.name)}</b></div>
+        <p class="small">Need a different account type? Contact the Kumpas team.</p>
+      </section>
+      <section class="panel acSec" id="acPlan"><h2>Plan</h2>
+        <div class="acPlanTop"><span class="plan big${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</span><span>${isPro()?'Thank you for using Kumpas Pro.':'Upgrade for more sets, private sets, folders and 2-player games.'}</span>${isPro()?'':'<button class="btn" data-act="upgrade">Upgrade to Pro</button>'}</div>
+        ${canCreate()?meter('Your sets',n,lim):''}${isTeacher()?meter('Classes',U.classes.length,classLimit()):''}
+        ${U.role==='student'?`<div class="acKV"><span>Classes joined</span><b>${U.joined.length}</b></div>`:''}
+        ${isPro()?`<div class="acKV"><span>Folders</span><b>${U.folders.length}</b></div>`:''}
+      </section>
+      <section class="panel acSec" id="acGame"><h2>Game settings</h2><p class="small">Saved on this device.</p>
+        <div class="acSet"><span><b>Sound effects</b><small>Sounds for right and wrong answers</small></span><button class="switch${soundOn?' on':''}" data-act="ac-sound" role="switch" aria-checked="${soundOn}"><i></i></button></div>
+        <div class="acSet"><span><b>Camera preview</b><small>What shows in the corner during hand control</small></span>${sel('acCam',[['hidden','Hidden (recommended)'],['outline','Hand outline only'],['video','Camera video']],S.camView)}</div>
+        <div class="acSet"><span><b>Choose by holding still</b><small>Also pick an answer by keeping the ring on it</small></span>${sel('acHold',[[0,'Off'],[1200,'On: 1.2 s'],[1700,'On: 1.7 s (young kids)']],hold)}</div>
+        <div class="acSet"><span><b>Players</b><small>Whole class, or Red vs Blue${isPro()?'':' (Pro)'}</small></span>${sel('acPl',[[1,'1 player / whole class'],[2,'2 players']],S.players)}</div>
+        ${TTS.ok?`<div class="acSet"><span><b>Read-aloud voice</b><small>For Hear the word in Spell It</small></span><span class="acRow"><select id="acVoice">${voiceOpts()}</select><button class="mini" data-act="ac-vtest">Test</button></span></div>
+        <div class="acSet"><span><b>Speaking speed</b><small>How fast words are read</small></span>${sel('acRate',[[0.75,'Slow'],[0.9,'Normal'],[1.05,'Fast']],+store.get('kumpas.vrate',0.9))}</div>`:''}
+      </section>
+      <section class="panel acSec" id="acSec"><h2>Sign-in</h2>
+        ${google?`<div class="acKV"><span>Signed in with</span><b>Google</b></div><p class="small">Your password is managed by your Google account.</p>`
+          :`<div class="acKV"><span>Signed in with</span><b>Email and password</b></div><button class="btn alt" data-act="ac-reset">Email me a link to change my password</button>`}
+      </section>
+      ${U.admin?`<section class="panel acSec" id="acAdmin"><h2>Admin</h2><div class="acPlanTop"><span>${U.proPending?`<b>${U.proPending}</b> Pro request${U.proPending===1?'':'s'} waiting for approval.`:'No Pro requests waiting.'}</span><button class="btn${U.proPending?'':' alt'}" data-act="admin">Open Pro requests</button></div></section>`:''}
+    </div>
+  </div></div>`;
+  const v=$('#vAccount');
+  v.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#'+a.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
+  $('#acCam').onchange=e=>{S.camView=e.target.value;store.set('kumpas.camview2',S.camView);camView();toast('Saved')};
+  $('#acHold').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold2',hold);toast('Saved')};
+  $('#acPl').onchange=e=>{const n=+e.target.value;if(n===2&&!isPro()){e.target.value='1';return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(n);toast('Saved')};
+  if($('#acVoice')){$('#acVoice').onchange=e=>{store.set('kumpas.voice',e.target.value);speak('Necessary.')};$('#acRate').onchange=e=>{store.set('kumpas.vrate',+e.target.value);speak('Necessary.')}}
+}
+async function saveDisplayName(){
+  const v=($('#acNameIn').value||'').trim().slice(0,60);if(!v)return toast('Type a name first.');
+  try{await U.user.updateProfile({displayName:v});U.db.collection('users').doc(U.user.uid).update({name:v}).catch(()=>{});renderAccount();renderAccountPage();toast('Name saved')}
+  catch(e){console.error(e);toast('Could not save your name. Check your internet connection.')}
+}
+async function sendReset(){try{await U.auth.sendPasswordResetEmail(U.user.email);toast('Check your email for a link to change your password.',6000)}catch(e){console.error(e);toast('Could not send the email. Try again in a minute.')}}
 function accountModal(){
   const u=U.user,n=custom.length,lim=setLimit(),r=ROLES[U.role]||{name:'Account'};
   const usage=canCreate()?`<div class="usage"><div><b>${isPro()?'Pro':'Free'} plan</b><span>${n} of ${lim} sets used</span></div><div class="meter"><i style="width:${Math.min(100,n/lim*100)}%"></i></div></div>`
@@ -2140,7 +2218,7 @@ function accountModal(){
 function upgradeModal(reason){
   openModal(`<h2>Kumpas Pro</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
   <div class="plans">
-    <div class="planCard"><b>Free</b><ul><li>All 5 games</li><li>Hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${U.role==='student'?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets, shared with everyone</li>`}${U.role==='teacher'?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul></div>
+    <div class="planCard"><b>Free</b><ul><li>All ${MODES.length} games</li><li>Hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${U.role==='student'?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets, shared with everyone</li>`}${U.role==='teacher'?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul></div>
     <div class="planCard pro"><b>Pro</b><ul><li>Everything in Free</li>${U.role==='student'?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${U.role==='teacher'?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>Private folders to sort your sets</li><li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul></div>
   </div>
   <p class="small">${esc(UPGRADE_NOTE)}</p>
@@ -2678,7 +2756,7 @@ function saveToModal(ref){
 }
 
 /* ---------- Pages: Home, Community, Classes, Results ---------- */
-const PAGES=['home','community','classes','folders','history','results'];
+const PAGES=['home','community','classes','folders','history','results','account'];
 function navUI(){
   const n=$('#mainNav');if(!n)return;
   const show=!!U.user&&!U.user.isAnonymous;n.hidden=!show;
@@ -2695,6 +2773,7 @@ function go(page,keepHash){
   }else if(page==='classes'){show('vClasses');renderClassesPage()}
   else if(page==='folders'){show('vFolders');renderFoldersPage()}
   else if(page==='history'){show('vHistory');renderHistory()}
+  else if(page==='account'){show('vAccount');renderAccountPage()}
   else if(page==='results'){if(isTeacher())openResults();else{show('vResults');renderMyProgress()}}
   navUI();
   if(!keepHash){try{history.replaceState(null,'',page==='home'?location.pathname:'#'+page)}catch(e){}}
@@ -2760,7 +2839,11 @@ document.addEventListener('click',e=>{
   else if(a==='full'){document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here.'))}
   else if(a==='filter'){S.filter=b.dataset.f;renderHome()}
   else if(a==='open'){const st=getSet(id);if(st&&isGuest()&&!guestSet(st))return loginGate('Log in free to play “'+st.title+'”.');if(st&&st.pro&&!isPro())return upgradeModal('“'+st.title+'” is a Pro set.');S.set=st;if(S.set){show('vModes');renderModes()}}
-  else if(a==='acct'){U.user&&!U.user.isAnonymous?accountModal():loginModal()}
+  else if(a==='acct'){U.user&&!U.user.isAnonymous?go('account'):loginModal()}
+  else if(a==='ac-name')saveDisplayName();
+  else if(a==='ac-reset')sendReset();
+  else if(a==='ac-vtest')speak('Hello! Spell the word: necessary.');
+  else if(a==='ac-sound'){soundOn=!soundOn;store.set('kumpas.sound',soundOn);soundUI();b.classList.toggle('on',soundOn);b.setAttribute('aria-checked',soundOn);if(soundOn)sfx.ok()}
   else if(a==='g-login')googleLogin();
   else if(a==='lg-toggle'){U.signup=!U.signup;loginModal()}
   else if(a==='lg-reset')resetPw();

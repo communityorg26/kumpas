@@ -46,11 +46,15 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['plan', 'role', 'email', 'name', 'createdAt'])
         && request.resource.data.plan == 'free'
         && request.resource.data.role in roles();
-      // the user may set a missing role once; an admin may switch plan between free and pro
+      // the user may set a missing role once and change their name; an admin may switch plan between free and pro
       allow update: if (isOwner(uid)
           && !('role' in resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
           && request.resource.data.role in roles())
+        || (isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 60)
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
           && request.resource.data.plan in ['free', 'pro']);
