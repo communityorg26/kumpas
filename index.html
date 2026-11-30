@@ -591,6 +591,24 @@ body.playing .top,#vPlay{zoom:1}
 .amZoom{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:2px solid var(--line);font:800 15px var(--body)}
 .amZoom span{flex:1}.amZoom button{width:38px;height:34px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 15px var(--body)}
 .amZoom button:disabled{opacity:.35}.amZoom b{min-width:46px;text-align:center;font-size:13px;color:var(--soft)}
+.plans.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.planCard{display:flex;flex-direction:column}
+.mbox:has(.plans.three){width:min(880px,100%)}
+.plans.three .planCard ul{flex:1;align-content:start}
+.joinPop{color:var(--ink)}
+.planCard.max{border-color:var(--plum);background:color-mix(in srgb,var(--plum) 8%,var(--card))}
+.planCard.max b i{font-style:normal;font-size:11px;background:var(--plum);color:#fff;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;letter-spacing:.04em;text-transform:uppercase}
+.maxBtn{background:var(--plum)!important;box-shadow:0 5px 0 #5124ad!important}
+.pcNow{display:block;text-align:center;font-weight:800;color:var(--soft);padding:10px;border:2px dashed var(--line);border-radius:12px;margin-top:8px}
+.plan.max{background:var(--plum)!important;color:#fff!important}
+@media(max-width:700px){.plans.three{grid-template-columns:1fr}}
+.joinPop{position:fixed;top:66px;right:max(140px,calc((100vw - 1400px)/2 + 140px));width:min(420px,calc(100vw - 20px));z-index:210;opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top right;transition:opacity .16s,transform .16s}
+.joinPop.open{opacity:1;transform:none}.joinPop[hidden]{display:none}
+.joinPop .joinWrap{min-height:0;padding:0;display:block}
+.joinPop .joinCard{position:relative;margin:0;width:100%;box-shadow:0 18px 40px #0b1a5a40,0 7px 0 #0f2a99;border:2px solid var(--line)}
+.joinPop .joinCard h1{font-size:30px}
+.jpX{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:0;background:color-mix(in srgb,var(--blue) 10%,var(--card));color:var(--ink);font:700 24px/1 var(--body)}
+@media(max-width:600px){.joinPop{right:10px;left:10px;width:auto;top:60px}}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -759,6 +777,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <button class="tbtn" data-act="join"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Join a game</span></button>
     <button class="tbtn acct" id="acctBtn" data-act="acct" aria-haspopup="menu" aria-expanded="false"><span class="av" id="acctAv"></span><span id="acctTxt">Log in</span></button>
     <div class="acctMenu" id="acctMenu" role="menu" hidden></div>
+    <div class="joinPop" id="joinPop" role="dialog" aria-label="Join a game" hidden></div>
     <button class="tbtn fsBtn" data-act="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button>
   </div>
 </header>
@@ -849,13 +868,13 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
    1. Firebase console > Project settings > Your apps > Web app > copy the config values here.
    2. Leave apiKey empty to run without login (sets save in this browser only). */
 const FIREBASE_CONFIG={apiKey:"AIzaSyByvUAqn3k4GtaGkxsLZQ-4v_0jLhLQeeU",authDomain:"kumpas-a8705.firebaseapp.com",projectId:"kumpas-a8705",storageBucket:"kumpas-a8705.firebasestorage.app",messagingSenderId:"341582693891",appId:"1:341582693891:web:590fd1b6457be95c98b036",measurementId:"G-WSKR7053XR"};
-const FREE_SET_LIMIT=3,PRO_SET_LIMIT=200;
+const FREE_SET_LIMIT=3,PRO_SET_LIMIT=200,MAX_SET_LIMIT=5000;
 const OWNER_EMAILS=['campomanescamille10@gmail.com'];   /* app owner: always Pro and admin (Gmail ignores dots) */
 const normEmail=e=>{e=String(e||'').trim().toLowerCase();const at=e.lastIndexOf('@');if(at<0)return e;let l=e.slice(0,at),d=e.slice(at+1);if(d==='gmail.com'||d==='googlemail.com'){l=l.split('+')[0].replace(/\./g,'');d='gmail.com'}return l+'@'+d};
 const GUEST_SETS=['b-fos','b-comp','b-math'];   /* sets guests can play without logging in */
 const GUEST_MODES=['quiz','tf'];
-const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20;     /* classes a teacher can create */               /* games guests can play without logging in */
-const UPGRADE_NOTE='Online payment is coming soon. Tap Request Pro and the Kumpas team will contact you to turn on Pro.';
+const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20,MAX_CLASS_LIMIT=500;const PRO_ITEMS=200,MAX_ITEMS=500,PRO_FOLDERS=50,MAX_FOLDERS=300;     /* classes a teacher can create */               /* games guests can play without logging in */
+const UPGRADE_NOTE='Online payment is coming soon. Send a request and the Kumpas team will contact you to turn on your plan.';
 /* ===================================================== */
 {
 const $=s=>document.querySelector(s);
@@ -1137,7 +1156,7 @@ function qNav(len,get,set,render,label){
 function qnavUI(){const q=$('#qNav');if(!q)return;const c=S.qnav&&$('#vPlay').classList.contains('show')?S.qnav:null;q.hidden=!c;if(!c)return;
   $('#qPrev').disabled=!c.canPrev();}
 function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null;st._dd=null}
-function show(id){cleanup();S.qnav=null;S.lastAuto=null;try{AUDP.pause()}catch(e){}setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
+function show(id){if(id!=='vPlay'&&$('#vPlay').classList.contains('show'))saveStopped();cleanup();closeJoinPop();S.qnav=null;S.lastAuto=null;try{AUDP.pause()}catch(e){}setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
 document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
 let toastT=0;
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
@@ -1192,7 +1211,7 @@ function renderHome(){
   if(mt.hidden&&S.filter==='mine'){S.filter='all';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f==='all'))}
   if(g&&S.filter==='mine'){document.querySelector('#tabs [data-f=mine]').textContent='My sets';$('#setGrid').innerHTML=`<button class="makeNew" data-act="acct"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></i><b>Log in to see your sets</b><span>Your own sets live in your free account.</span></button>`;return}
   const make=S.filter==='ready'||g||!canCreate()?'':g?`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Log in free to create and save your own sets.</span></button>`:`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Type your questions, or paste a whole list at once.</span></button>`;
-  const mineTab=document.querySelector('#tabs [data-f=mine]');if(mineTab)mineTab.textContent=isGuest()?'My sets':'My sets ('+custom.length+'/'+setLimit()+')';
+  const mineTab=document.querySelector('#tabs [data-f=mine]');if(mineTab)mineTab.textContent=isGuest()?'My sets':'My sets ('+custom.length+(isMax()?'':'/'+setLimit())+')';
   const cards=list.map(cardHTML).join('');
   if(words.length&&!list.length){$('#setGrid').innerHTML=`<p class="empty">No sets match “${esc(S.q)}”${S.level!=='all'?' in '+esc(levelName(S.level)):''}${S.subj!=='all'?' ('+esc(S.subj)+')':''}. Try other words${S.filter!=='community'?', or check the Community tab':''}.</p>`;return}
   $('#setGrid').innerHTML=(S.filter==='community'||words.length?'':make)+(cards||(S.filter==='mine'?`<p class="empty">No sets of your own yet. Make one, or import a file you exported before.</p>`:S.filter==='community'?`<p class="empty">${U.communityLoaded?'No shared sets yet. Sets other users make will show up here.':'Loading shared sets…'}</p>`:''));
@@ -1361,7 +1380,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 function optsOf(it){return shuffle(it.c.map((t,k)=>({t,ok:k===it.a})))}
 function promptHTML(){return S.set.prompt?`<p class="prompt">${esc(S.set.prompt)}</p>`:''}
 function endGame(correct,total){
-  cleanup();S.qnav=null;qnavUI();
+  cleanup();S.qnav=null;qnavUI();S.ended=true;
   let head,sub,st=0;
   if(two()){const[a,b]=S.scores;head=a===b?'It’s a tie!':(a>b?'Red':'Blue')+' wins!';sub=`Red ${a} points · Blue ${b} points`}
   else{const r=total?correct/total:0;st=r>=1?3:r>=.7?2:r>=.4?1:0;head=S.scores[0]+' points';sub=correct+' of '+total+' correct'}
@@ -1375,7 +1394,7 @@ function endGame(correct,total){
 }
 function startMode(k){
   if(two()&&!isPro())setPlayers(1);
-  S.mode=k;show('vPlay');S.scores=[0,0];renderScore();S.answers=S.set.items.map(()=>null);
+  S.mode=k;show('vPlay');S.ended=false;S.scores=[0,0];renderScore();S.answers=S.set.items.map(()=>null);
   $('#pTitle').textContent=S.set.title+' · '+MODES.find(m=>m.k===k).name+(two()?' · Red vs Blue':'');
   GAMES[k]();
 }
@@ -1983,6 +2002,7 @@ function saveEditor(){
     items.push(withImg({q:q||(it.img?'What is in the picture?':'Listen. What is it?'),c:cs,a},it));
   }
   if(!items.length)return err('Add at least one '+one.toLowerCase()+'.');
+  if(items.length>itemLimit())return err('A set can have up to '+itemLimit()+' '+one.toLowerCase()+'s'+(isMax()?'.':' on your plan. Go Max for up to '+MAX_ITEMS+'.'));
   {const kb=Math.round(JSON.stringify(items).length/1024);if(kb>850)return err('This set has too many pictures or sounds to save ('+kb+' KB of 850 KB). Remove a few, use shorter sounds, or split it into two sets.')}
   if(ed.visibility==='private'&&!isPro())return err('Private sets are a Pro feature. Choose Everyone, or go Pro.');
   const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',game:ed.game||'',items,visibility:ed.visibility==='private'?'private':'public'};
@@ -2154,10 +2174,15 @@ function moveCursor(c,p,now,dt){
 /* ---------- Accounts: login, cloud saving, Free / Pro ---------- */
 const U={user:null,plan:'free',auth:null,db:null,on:false,signup:false};
 const isOwnerAcct=()=>!!U.user&&!U.user.isAnonymous&&U.user.emailVerified!==false&&OWNER_EMAILS.includes(normEmail(U.user.email));
-const isPro=()=>U.plan==='pro'||isOwnerAcct();
+const isPro=()=>U.plan==='pro'||U.plan==='max'||isOwnerAcct();
+const isMax=()=>U.plan==='max'||isOwnerAcct();
+const planName=()=>isMax()?'Max':isPro()?'Pro':'Free';
+const planCls=()=>isMax()?' max':isPro()?' pro':'';
+const itemLimit=()=>isMax()?MAX_ITEMS:PRO_ITEMS;
+const lim=n=>n>=MAX_SET_LIMIT||n>=MAX_CLASS_LIMIT&&n<1000?'Unlimited':String(n);
 const isGuest=()=>!U.user||!!U.user.isAnonymous;
 const guestSet=s=>GUEST_SETS.includes(s.id);
-const setLimit=()=>isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
+const setLimit=()=>isMax()?MAX_SET_LIMIT:isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
 const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load '+src));document.head.appendChild(e)});
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 function acctLoading(on){document.documentElement.classList.toggle('acctLoading',!!on)}
@@ -2177,7 +2202,7 @@ async function initFirebase(){
 async function onUser(u){
   if(!u){store.set('kumpas.signedIn',false);const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];U.folders=[];U.community=[];U.communityLoaded=false;custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
   U.user=u;
-  if(u.isAnonymous){U.role='player';U.plan='free';custom=[];U.classes=[];U.joined=[];U.sessions=[];U.community=[];renderAccount();if(!$('#vPlay').classList.contains('show')&&!$('#vJoin').classList.contains('show'))refreshViews();return}
+  if(u.isAnonymous){U.role='player';U.plan='free';custom=[];U.classes=[];U.joined=[];U.sessions=[];U.community=[];renderAccount();if(!$('#vPlay').classList.contains('show')&&!$('#vJoin').classList.contains('show')&&!S.joinPop)refreshViews();return}
   const ref=U.db.collection('users').doc(u.uid);let snap=await ref.get(),d=snap.exists?snap.data():null;
   if(!d||!ROLES[d.role]){
     const role=await pickRole();if(!role||U.user!==u)return;
@@ -2185,8 +2210,8 @@ async function onUser(u){
     else await ref.update({role});
     d=(await ref.get()).data();
   }
-  U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;U.admin=d.admin===true||isOwnerAcct();setTimeout(loadProReqCount,0);store.set('kumpas.signedIn',true);
-  loadPractice().then(()=>{if($('#vHome').classList.contains('show'))renderHome()});
+  U.plan=d.plan==='max'?'max':d.plan==='pro'?'pro':'free';U.role=d.role;U.admin=d.admin===true||isOwnerAcct();setTimeout(loadProReqCount,0);store.set('kumpas.signedIn',true);
+  loadPractice().then(()=>{if($('#vHome').classList.contains('show'))renderHome();else if($('#vHistory').classList.contains('show'))renderHistory();else if($('#vResults').classList.contains('show')&&!isTeacher())renderMyProgress()});
   loadFolders().then(()=>{if($('#vFolders').classList.contains('show'))renderFoldersPage()});
   U.proReq=null;U.db.collection('proRequests').doc(u.uid).get().then(r=>{U.proReq=r.exists?r.data():null}).catch(()=>{});
   custom=[];
@@ -2236,7 +2261,7 @@ function refreshViews(){
 }
 function renderAccount(){navUI&&navUI();
   const b=$('#acctBtn');document.body.classList.toggle('isTeacher',isTeacher());
-  if(U.user&&!U.user.isAnonymous){const n=(U.user.displayName||U.user.email||'Me').trim();$('#acctAv').textContent=n[0].toUpperCase();$('#acctTxt').innerHTML=`${esc(n.split(/[ @]/)[0])} <i class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</i>${U.admin&&U.proPending?`<i class="reqDot" title="Pro requests waiting">${U.proPending}</i>`:''}`;b.classList.add('in')}
+  if(U.user&&!U.user.isAnonymous){const n=(U.user.displayName||U.user.email||'Me').trim();$('#acctAv').textContent=n[0].toUpperCase();$('#acctTxt').innerHTML=`${esc(n.split(/[ @]/)[0])} <i class="plan${planCls()}">${planName()}</i>${U.admin&&U.proPending?`<i class="reqDot" title="Pro requests waiting">${U.proPending}</i>`:''}`;b.classList.add('in')}
   else{$('#acctAv').textContent='';$('#acctTxt').textContent='Log in';b.classList.remove('in')}
 }
 /* modal */
@@ -2249,7 +2274,7 @@ function loginModal(reason){
   const file=location.protocol==='file:';
   openModal(`<h2>${U.signup?'Create your free account':'Log in to Kumpas'}</h2>
   ${reason?`<p class="why">${esc(reason)}</p>`:''}
-  <p>A free account unlocks all 5 games and lets you make and save your own sets on any computer.</p>
+  <p>A free account unlocks all ${MODES.length} games and lets you make and save your own sets on any computer.</p>
   ${file?`<p class="warn">You opened Kumpas as a file. Login only works from the app’s website link.</p>`:''}
   <button class="gbtn" data-act="g-login"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
   <div class="or"><span>or use your email</span></div>
@@ -2293,7 +2318,7 @@ function toggleAcctMenu(){const m=$('#acctMenu');if(!m.hidden)return closeAcctMe
   const it=(sec,label,icon,extra='')=>`<button class="amItem" role="menuitem" data-act="am-go" data-sec="${sec}">${icon}<span>${label}</span>${extra}</button>`;
   const I=d=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   m.innerHTML=`<div class="amHead"><div class="acAv">${esc(ini)}</div><b>${esc(nm||'No name yet')}</b><span>${esc(u.email||'')}</span>
-    <div class="acChips"><span class="chip" style="--c:var(--leaf)">${esc(r.name)}</span><span class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</span></div></div>
+    <div class="acChips"><span class="chip" style="--c:var(--leaf)">${esc(r.name)}</span><span class="plan${planCls()}">${planName()}</span></div></div>
     <div class="amList">
     ${it('acProfile','Profile',I('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'))}
     ${it('acPlan','Plan',I('M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z'),isPro()?'':'<i class="amTag">Upgrade</i>')}
@@ -2313,13 +2338,13 @@ function renderAccountPage(){
   const u=U.user;if(!u||u.isAnonymous)return go('home');
   const r=ROLES[U.role]||{name:'Account'},n=custom.length,lim=setLimit(),nm=(u.displayName||'').trim(),ini=(nm||u.email||'?')[0].toUpperCase();
   const google=(u.providerData||[]).some(p=>p&&p.providerId==='google.com');
-  const meter=(label,a,b)=>`<div class="acMeter"><div><b>${label}</b><span>${a} of ${b}</span></div><div class="meter"><i style="width:${Math.min(100,b?a/b*100:0)}%"></i></div></div>`;
+  const meter=(label,a,b)=>isMax()?`<div class="acMeter"><div><b>${label}</b><span>${a} · Unlimited</span></div></div>`:`<div class="acMeter"><div><b>${label}</b><span>${a} of ${b}</span></div><div class="meter"><i style="width:${Math.min(100,b?a/b*100:0)}%"></i></div></div>`;
   const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
   $('#vAccount').innerHTML=`<div class="wrap"><div class="mHead"><h1>Account &amp; settings</h1><p>Your profile, plan and how games play on this device.</p></div>
   <div class="acGrid">
     <aside class="acSide panel">
       <div class="acAv">${esc(ini)}</div><b class="acName">${esc(nm||'No name yet')}</b><span class="small">${esc(u.email||'')}</span>
-      <div class="acChips"><span class="chip" style="--c:var(--leaf)">${esc(r.name)}</span><span class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</span></div>
+      <div class="acChips"><span class="chip" style="--c:var(--leaf)">${esc(r.name)}</span><span class="plan${planCls()}">${planName()}</span></div>
       <nav class="acNav">${[['acProfile','Profile'],['acPlan','Plan'],['acGame','Game settings'],['acSec','Sign-in'],...(U.admin?[['acAdmin','Admin']]:[])].map(([id,t])=>`<a href="#account" data-go="${id}">${t}</a>`).join('')}</nav>
       <button class="btn alt wide" data-act="logout">Sign out</button>
     </aside>
@@ -2332,7 +2357,7 @@ function renderAccountPage(){
         <p class="small">Need a different account type? Contact the Kumpas team.</p>
       </section>
       <section class="panel acSec" id="acPlan"><h2>Plan</h2>
-        <div class="acPlanTop"><span class="plan big${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</span><span>${isPro()?'Thank you for using Kumpas Pro.':'Upgrade for more sets, private sets, folders and 2-player games.'}</span>${isPro()?'':'<button class="btn" data-act="upgrade">Upgrade to Pro</button>'}</div>
+        <div class="acPlanTop"><span class="plan big${planCls()}">${planName()}</span><span>${isMax()?'You have Kumpas Max: no limits on sets, classes or folders.':isPro()?'You have Kumpas Pro. Go Max for no limits.':'Upgrade for more sets, private sets, folders and 2-player games.'}</span>${isMax()?'':`<button class="btn" data-act="upgrade">${isPro()?'See Max':'See plans'}</button>`}</div>
         ${canCreate()?meter('Your sets',n,lim):''}${isTeacher()?meter('Classes',U.classes.length,classLimit()):''}
         ${U.role==='student'?`<div class="acKV"><span>Classes joined</span><b>${U.joined.length}</b></div>`:''}
         ${isPro()?`<div class="acKV"><span>Folders</span><b>${U.folders.length}</b></div>`:''}
@@ -2380,22 +2405,25 @@ function accountModal(){
   <div class="row" style="margin-top:16px">${isPro()?'':'<button class="btn" data-act="upgrade">Upgrade to Pro</button>'}${U.admin?`<button class="btn${U.proPending?'':' alt'}" data-act="admin">Pro requests${U.proPending?' ('+U.proPending+' waiting)':''}</button>`:''}<button class="btn alt" data-act="logout">Sign out</button></div>`);
 }
 function upgradeModal(reason){
-  openModal(`<h2>Kumpas Pro</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
-  <div class="plans">
-    <div class="planCard"><b>Free</b><ul><li>All ${MODES.length} games</li><li>Hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${U.role==='student'?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets, shared with everyone</li>`}${U.role==='teacher'?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul></div>
-    <div class="planCard pro"><b>Pro</b><ul><li>Everything in Free</li>${U.role==='student'?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${U.role==='teacher'?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>Private folders to sort your sets</li><li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul></div>
+  const st=U.role==='student',tc=U.role==='teacher',pending=U.proReq&&U.proReq.status==='pending';
+  const btn=pl=>!U.user||U.user.isAnonymous?'':(pl==='pro'&&isPro())||(pl==='max'&&isMax())?'<span class="pcNow">Your plan</span>'
+    :pending?`<button class="btn wide" disabled>${U.proReq.plan===pl||(!U.proReq.plan&&pl==='pro')?'Request sent':'Request pending'}</button>`
+    :`<button class="btn wide${pl==='max'?' maxBtn':''}" data-act="pro-req" data-plan="${pl}">Request ${pl==='max'?'Max':'Pro'}</button>`;
+  openModal(`<h2>Kumpas plans</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
+  <div class="plans three">
+    <div class="planCard"><b>Free</b><ul><li>All ${MODES.length} games and hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${st?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets, shared with everyone</li>`}${tc?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul>${!isPro()&&U.user&&!U.user.isAnonymous?'<span class="pcNow">Your plan</span>':''}</div>
+    <div class="planCard pro"><b>Pro</b><ul><li>Everything in Free</li>${st?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${tc?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>Up to ${PRO_FOLDERS} private folders</li><li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul>${btn('pro')}</div>
+    <div class="planCard max"><b>Max <i>Unlimited</i></b><ul><li>Everything in Pro</li>${st?'':'<li>Unlimited sets</li>'}${tc?'<li>Unlimited classes</li>':''}<li>Unlimited folders</li>${st?'':`<li>Up to ${MAX_ITEMS} questions in one set</li>`}</ul>${btn('max')}</div>
   </div>
   <p class="small">${esc(UPGRADE_NOTE)}</p>
-  ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>'
-    :isPro()?'<p class="why">You already have Pro.</p>'
-    :U.proReq&&U.proReq.status==='pending'?'<button class="btn wide" disabled>Request sent. Waiting for approval</button>'
-    :`${U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}<button class="btn wide" data-act="pro-req">Request Pro</button>`}`);
+  ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>':U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}`);
 }
-async function requestPro(){
+async function requestPro(plan){
+  plan=plan==='max'?'max':'pro';
   try{
-    const d={uid:U.user.uid,name:U.user.displayName||'',email:U.user.email||'',role:U.role||'',status:'pending',at:now()};
+    const d={uid:U.user.uid,name:U.user.displayName||'',email:U.user.email||'',role:U.role||'',plan,status:'pending',at:now()};
     await U.db.collection('proRequests').doc(U.user.uid).set(d);
-    U.proReq=d;upgradeModal('');toast('Pro request sent. The Kumpas team will contact you at '+(U.user.email||'your email')+'.',6000);
+    U.proReq=d;upgradeModal('');toast((plan==='max'?'Max':'Pro')+' request sent. The Kumpas team will contact you at '+(U.user.email||'your email')+'.',6000);
   }catch(e){console.error(e);toast(e.code==='permission-denied'?'Could not send: the database rules in Firebase need to be published again.':'Could not send the request. Check your internet connection.',7000)}
 }
 async function openAdmin(){
@@ -2406,7 +2434,7 @@ async function openAdmin(){
 function renderAdmin(){
   const r=S.adminReqs,when=t=>{const m=tsMs(t);return m?new Date(m).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''};
   const pend=r?r.filter(x=>x.status==='pending'):[],rest=r?r.filter(x=>x.status!=='pending'):[];
-  const row=x=>`<li><span><b>${esc(x.name||'(no name)')}</b><br><span class="small">${esc(x.email)} · ${esc(x.role)} · ${esc(when(x.at))}</span></span>${x.status==='pending'?`<span class="row"><button class="btn" data-act="adm-ok" data-id="${esc(x.uid)}">Approve</button><button class="mini" data-act="adm-no" data-id="${esc(x.uid)}">Decline</button></span>`:`<i class="plan ${x.status==='approved'?'pro':''} st">${x.status==='approved'?'Approved':'Declined'}</i>`}</li>`;
+  const row=x=>`<li><span><b>${esc(x.name||'(no name)')}</b><br><span class="small">${esc(x.email)} · ${esc(x.role)} · wants <b>${x.plan==='max'?'Max':'Pro'}</b> · ${esc(when(x.at))}</span></span>${x.status==='pending'?`<span class="row"><button class="btn" data-act="adm-ok" data-id="${esc(x.uid)}">Approve ${x.plan==='max'?'Max':'Pro'}</button><button class="mini" data-act="adm-no" data-id="${esc(x.uid)}">Decline</button></span>`:`<i class="plan ${x.status==='approved'?'pro':''} st">${x.status==='approved'?'Approved':'Declined'}</i>`}</li>`;
   $('#vAdmin').innerHTML=`<div class="wrap"><button class="btn alt" data-act="home">← Home</button>
   <div class="mHead"><span class="chip">Admin</span><h1>Pro requests</h1><p>Approve a request after the user has paid. Their account switches to Pro the next time they open the app.</p></div>
   <section class="panel"><h2>Waiting (${pend.length})</h2>${r?(pend.length?`<ul class="clist adm">${pend.map(row).join('')}</ul>`:'<p class="small">No new requests.</p>'):'<p class="small">Loading…</p>'}</section>
@@ -2415,15 +2443,16 @@ function renderAdmin(){
 async function decidePro(uid,ok){
   try{
     const b=U.db.batch();
-    if(ok)b.update(U.db.collection('users').doc(uid),{plan:'pro'});
+    const rq=(S.adminReqs||[]).find(y=>y.uid===uid),pl=rq&&rq.plan==='max'?'max':'pro';
+    if(ok)b.update(U.db.collection('users').doc(uid),{plan:pl});
     b.update(U.db.collection('proRequests').doc(uid),{status:ok?'approved':'declined',decidedAt:now()});
     await b.commit();
-    const x=S.adminReqs.find(y=>y.uid===uid);if(x)x.status=ok?'approved':'declined';U.proPending=S.adminReqs.filter(y=>y.status==='pending').length;renderAccount();renderAdmin();toast(ok?'Approved. They now have Pro.':'Request declined.');
+    const x=S.adminReqs.find(y=>y.uid===uid);if(x)x.status=ok?'approved':'declined';U.proPending=S.adminReqs.filter(y=>y.status==='pending').length;renderAccount();renderAdmin();toast(ok?'Approved. They now have '+(pl==='max'?'Max':'Pro')+'.':'Request declined.');
   }catch(e){console.error(e);toast('Could not update. Check that the rules are published.',6000)}
 }
 function canAddSet(n=1){
   if(custom.length+n<=setLimit())return true;
-  upgradeModal(isPro()?'You have reached '+PRO_SET_LIMIT+' sets. Delete some to make room.':'The Free plan holds '+FREE_SET_LIMIT+' of your own sets. Delete one, or go Pro for more.');
+  upgradeModal(isMax()?'You have reached '+MAX_SET_LIMIT+' sets.':isPro()?'Pro holds '+PRO_SET_LIMIT+' sets. Go Max for unlimited sets, or delete some to make room.':'The Free plan holds '+FREE_SET_LIMIT+' of your own sets. Delete one, or upgrade for more.');
   return false;
 }
 document.addEventListener('submit',e=>{const id=e.target.id;
@@ -2443,7 +2472,7 @@ other:`<svg viewBox="0 0 48 48"><path d="M24 5l5.6 11.6 12.8 1.8-9.3 9 2.3 12.6L
 U.role=null;U.classes=[];U.joined=[];
 const canCreate=()=>!!U.user&&['teacher','parent','other'].includes(U.role);
 const isTeacher=()=>!!U.user&&U.role==='teacher';
-const classLimit=()=>isPro()?PRO_CLASS_LIMIT:FREE_CLASS_LIMIT;
+const classLimit=()=>isMax()?MAX_CLASS_LIMIT:isPro()?PRO_CLASS_LIMIT:FREE_CLASS_LIMIT;
 const now=()=>firebase.firestore.FieldValue.serverTimestamp();
 const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',game:s.game||'',items:s.items.map(it=>Object.assign({q:it.q,c:it.c.slice(),a:it.a},it.img?{img:it.img}:{},it.aud?{aud:it.aud}:{}))});
 const userName=()=>U.user.isAnonymous?(S.playerName||'Player'):(U.user.displayName||U.user.email||'Student').trim();
@@ -2453,7 +2482,7 @@ function pickRole(){return new Promise(res=>{roleResolve=res;openModal(`<h2>Welc
   <p class="small">Only the Kumpas team can change this later. <button class="link" data-act="role-out">Sign out</button></p>`,true)})}
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);crypto.getRandomValues(r);return[...r].map(n=>A[n%A.length]).join('')}
 function newClassModal(){
-  if(U.classes.length>=classLimit())return upgradeModal(isPro()?'You have reached '+PRO_CLASS_LIMIT+' classes.':'The Free plan includes '+FREE_CLASS_LIMIT+' classes. Go Pro for up to '+PRO_CLASS_LIMIT+'.');
+  if(U.classes.length>=classLimit())return upgradeModal(isMax()?'You have reached '+MAX_CLASS_LIMIT+' classes.':isPro()?'Pro includes '+PRO_CLASS_LIMIT+' classes. Go Max for unlimited classes.':'The Free plan includes '+FREE_CLASS_LIMIT+' classes. Go Pro for up to '+PRO_CLASS_LIMIT+', or Max for unlimited.');
   openModal(`<h2>New class</h2><p>Students join with a code. You choose which sets they can play.</p><form id="clsForm"><label for="clsName">Class name<input id="clsName" maxlength="60"></label><p class="err" id="clsErr"></p><button class="btn wide" type="submit">Create class</button></form>`);
 }
 async function saveClassSets(c){try{await U.db.collection('classes').doc(c.code).update({sets:c.sets})}catch(e){console.error(e);toast('Could not update the class.')}}
@@ -2653,10 +2682,15 @@ const funNames=()=>{const out=new Set();while(out.size<3)out.add(FUN_A[Math.rand
 const fmtCode=c=>String(c).replace(/^(\d{3})(\d{3})$/,'$1 $2');
 const joinUrl=c=>location.origin+location.pathname+'#'+c;
 const tsMs=t=>t&&t.toMillis?t.toMillis():(t&&t.t)||0;
-function openJoin(code){S.join={code:String(code||'').replace(/\D/g,'').slice(0,6),name:'',ok:false,fun:funNames()};show('vJoin');renderJoin()}
+function openJoin(code,pop){S.join={code:String(code||'').replace(/\D/g,'').slice(0,6),name:'',ok:false,fun:funNames()};
+  if(pop){closeAcctMenu();const jp=$('#joinPop');if(!jp.hidden)return closeJoinPop();S.joinPop=true;jp.hidden=false;renderJoin();requestAnimationFrame(()=>jp.classList.add('open'));return}
+  closeJoinPop();show('vJoin');renderJoin()}
+function closeJoinPop(){const jp=$('#joinPop');if(!jp||jp.hidden)return;jp.classList.remove('open');jp.hidden=true;jp.innerHTML='';S.joinPop=false}
+document.addEventListener('click',e=>{const jp=$('#joinPop');if(jp&&!jp.hidden&&e.target.isConnected&&!e.target.closest('#joinPop,[data-act=join]'))closeJoinPop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeJoinPop()});
 function renderJoin(){
   const j=S.join;
-  $('#vJoin').innerHTML=`<div class="joinWrap"><div class="joinCard">
+  (S.joinPop?$('#joinPop'):$('#vJoin')).innerHTML=`<div class="joinWrap"><div class="joinCard">${S.joinPop?'<button class="jpX" data-act="join-x" aria-label="Close">×</button>':''}
   ${!j.ok?`<h1>Join a game</h1><p>Type the code your teacher shows on the screen.</p>
     <form id="jCodeForm" novalidate><input id="jCode" class="bigIn" inputmode="numeric" maxlength="7" value="${esc(fmtCode(j.code))}" placeholder="123 456" aria-label="Game code" autocomplete="off"><p class="err" id="jErr"></p><button class="btn wide bigBtn" type="submit">Join</button></form>`
   :`<span class="chip">${esc(j.title)} · ${esc(j.modeName)}</span><h1>What’s your name?</h1><p>Your teacher will see it next to your score.</p>
@@ -2804,14 +2838,32 @@ const canPractice=()=>!!U.user&&!U.user.isAnonymous&&!!U.db;
 async function loadPractice(){
   U.practice=null;if(!canPractice())return;
   try{const d=await U.db.collection('practice').doc(U.user.uid).get();U.practice=d.exists?d.data():null}catch(e){console.error(e)}
+  const loc=store.get('kumpas.hist.'+U.user.uid,null);
+  if(loc&&typeof loc==='object'){
+    if(!U.practice)U.practice=loc;
+    else{const seen=new Set((U.practice.history||[]).map(h=>h.h)),extra=(loc.history||[]).filter(h=>h&&!seen.has(h.h));
+      if(extra.length||(!U.practice.history&&loc.history)){U.practice.history=(U.practice.history||[]).concat(extra).sort((a,b)=>b.at-a.at).slice(0,100)}
+      if((loc.games||0)>(U.practice.games||0)){['streak','best','lastDay','days','answered','right','games','recent','missed'].forEach(k=>{if(loc[k]!==undefined)U.practice[k]=loc[k]})}}
+  }
+}
+function saveStopped(){
+  if(S.ended||!S.set||!S.answers||two())return;const done=S.answers.filter(x=>x!==null);if(!done.length)return;
+  S.ended=true;try{recordPractice(done.filter(x=>x===1).length,done.length,true)}catch(e){console.error(e)}}
+/* save practice to the account; keep a copy on this device so nothing is lost */
+function putPractice(p){
+  try{store.set('kumpas.hist.'+U.user.uid,p)}catch(e){}
+  const db=U.db.collection('practice').doc(U.user.uid);
+  return db.set({...p,updatedAt:now()}).catch(e=>{
+    if(e&&e.code==='permission-denied'){const {history,...rest}=p;S.histLocal=true;return db.set({...rest,updatedAt:now()}).catch(er=>console.error(er))}
+    console.error(e)})
 }
 function liveStreak(p){
   if(!p||!p.lastDay)return 0;
   const y=new Date();y.setDate(y.getDate()-1);
   return p.lastDay===dayKey()||p.lastDay===dayKey(y)?(p.streak||0):0;
 }
-function recordPractice(correct,total){
-  if(!canPractice()||two()||!S.set||!total)return null;
+function recordPractice(correct,total,quit){
+  if(!canPractice()||two()||!S.set||!total)return null;S.ended=true;
   const p=JSON.parse(JSON.stringify(U.practice||{streak:0,best:0,lastDay:'',days:[],answered:0,right:0,games:0,recent:[],missed:[]}));
   const today=dayKey(),y=new Date();y.setDate(y.getDate()-1);
   if(p.lastDay!==today){p.streak=p.lastDay===dayKey(y)?(p.streak||0)+1:1;p.lastDay=today;p.days=(p.days||[]).concat(today).slice(-60)}
@@ -2819,7 +2871,7 @@ function recordPractice(correct,total){
   p.answered=(p.answered||0)+total;p.right=(p.right||0)+correct;p.games=(p.games||0)+1;
   const key=S.set.srcId||S.set.id;
   if(!p.history)p.history=(p.recent||[]).map((r,i)=>({...r,at:Date.parse((r.day||today)+'T12:00:00')-i,h:'h'+i}));
-  p.history=[{h:Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:key,title:S.set.title,mode:S.mode,correct,total,at:Date.now(),review:!!S.set.review}].concat(p.history).slice(0,100);
+  p.history=[{h:Date.now().toString(36)+Math.random().toString(36).slice(2,5),id:key,title:S.set.title,mode:S.mode,correct,total,at:Date.now(),review:!!S.set.review,...(quit?{quit:true}:{})}].concat(p.history).slice(0,100);
   if(!S.set.review){p.recent=[{id:key,title:S.set.title,mode:S.mode,correct,total,day:today}].concat((p.recent||[]).filter(r=>r.id!==key)).slice(0,12)}
   /* missed questions: add the ones answered wrong, remove the ones now answered right */
   let missed=(p.missed||[]).slice();
@@ -2828,7 +2880,7 @@ function recordPractice(correct,total){
   p.missed=missed.slice(0,60);
   const isNewDay=!U.practice||U.practice.lastDay!==today;
   U.practice=p;
-  U.db.collection('practice').doc(U.user.uid).set({...p,updatedAt:now()}).catch(e=>console.error(e));
+  putPractice(p);
   return{streak:p.streak,isNewDay};
 }
 function practiceBandHTML(){
@@ -2868,7 +2920,7 @@ function saveFolders(){
 const newFolderId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function addFolder(name,firstRef){
   name=String(name||'').trim().slice(0,40);if(!name)return toast('Type a folder name.'),null;
-  if(U.folders.length>=50){toast('You can have up to 50 folders.');return null}
+  if(U.folders.length>=(isMax()?MAX_FOLDERS:PRO_FOLDERS)){isMax()?toast('You can have up to '+MAX_FOLDERS+' folders.'):upgradeModal('Pro includes '+PRO_FOLDERS+' folders. Go Max for unlimited folders.');return null}
   const f={id:newFolderId(),name,items:firstRef?[firstRef]:[]};U.folders.push(f);saveFolders();return f;
 }
 function renderFoldersPage(){
@@ -2953,17 +3005,17 @@ function renderClassesPage(){
   ${band||`<div class="empty">Classes are made by teachers. Student accounts can join them. Your account type is ${esc((ROLES[U.role]||{name:'Other'}).name)}.</div>`}</div>`;
 }
 function histList(){const p=U.practice;if(!p)return[];if(p.history)return p.history;return(p.recent||[]).map((r,i)=>({...r,at:Date.parse((r.day||dayKey())+'T12:00:00')-i,h:'h'+i}))}
-function savePractice(){U.db.collection('practice').doc(U.user.uid).set({...U.practice,updatedAt:now()}).catch(e=>{console.error(e);toast('Could not save. Check your connection.')})}
+function savePractice(){putPractice(U.practice)}
 function renderHistory(){
   const all=histList(),t=(S.hq||'').toLowerCase(),list=all.filter(r=>!t||(r.title||'').toLowerCase().includes(t));
   const groups=[];list.forEach(r=>{const d=new Date(r.at),k=dayKey(d);let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,d,rows:[]});g.rows.push(r)});
   const lab=g=>{const y=new Date();y.setDate(y.getDate()-1);return g.k===dayKey()?'Today':g.k===dayKey(y)?'Yesterday':g.d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})};
   const mName=k=>(MODES.find(m=>m.k===k)||{name:k}).name;
-  $('#vHistory').innerHTML=`<div class="wrap"><div class="mHead"><h1>History</h1><p>Every game you tried, newest first. Only you can see this.</p></div>
+  $('#vHistory').innerHTML=`<div class="wrap"><div class="mHead"><h1>History</h1><p>Every game you tried, newest first. Only you can see this.</p></div>${S.histLocal?'<p class="gpNote">History is being kept on this device for now. Ask the app owner to publish the latest database rules so it also saves to your account.</p>':''}
   ${all.length?`<div class="hBar"><input id="hSearch" placeholder="Search your history" aria-label="Search your history" value="${esc(S.hq||'')}" autocomplete="off"><button class="mini" data-act="hist-clear" title="Also resets your streak, scores and mistakes list">Clear all history</button></div>`:''}
   ${!all.length?`<div class="empty">Nothing here yet. Play any set and it shows up here.</div>`:!list.length?`<div class="empty">No games match “${esc(S.hq)}”.</div>`:
   groups.map(g=>`<h2 class="hDay">${esc(lab(g))}</h2><ul class="hList">${g.rows.map(r=>{const pct=r.total?Math.round(r.correct/r.total*100):0,st=getSet(r.id);
-    return`<li><span class="hScore ${pct>=80?'hi':pct>=50?'mid':'lo'}">${pct}%</span><span class="hMain"><b>${esc(r.title)}${r.review?' <i class="tag">Review</i>':''}</b><span class="small">${esc(mName(r.mode))} · ${esc(r.correct)}/${esc(r.total)} right · ${new Date(r.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span></span>
+    return`<li><span class="hScore ${pct>=80?'hi':pct>=50?'mid':'lo'}">${pct}%</span><span class="hMain"><b>${esc(r.title)}${r.review?' <i class="tag">Review</i>':''}${r.quit?' <i class="tag">Stopped early</i>':''}</b><span class="small">${esc(mName(r.mode))} · ${esc(r.correct)}/${esc(r.total)} right · ${new Date(r.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span></span>
     <span class="hActs">${st&&!r.review?`<button class="mini" data-act="hist-play" data-id="${esc(r.id)}" data-m="${esc(r.mode)}">Play again</button>`:''}<button class="mini hDel" data-act="hist-del" data-id="${esc(r.h)}" aria-label="Delete ${esc(r.title)} from history" title="Delete"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></li>`}).join('')}</ul>`).join('')}
   </div>`;
   const hs=$('#hSearch');if(hs){hs.oninput=()=>{S.hq=hs.value;const pos=hs.selectionStart;renderHistory();const n=$('#hSearch');n.focus();n.setSelectionRange(pos,pos)}}
@@ -3018,10 +3070,11 @@ document.addEventListener('click',e=>{
   else if(a==='logout'&&!closeAcctMenu()){closeModal();U.auth.signOut().then(()=>toast('Signed out'))}
   else if(a==='upgrade')upgradeModal('');
   else if(a==='mclose')closeModal();
-  else if(a==='pro-req')requestPro();
+  else if(a==='pro-req')requestPro(b.dataset.plan);
   else if(a==='admin'){closeModal();openAdmin()}
   else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
-  else if(a==='join')openJoin('');
+  else if(a==='join')openJoin('',true);
+  else if(a==='join-x')closeJoinPop();
   else if(a==='results')go('results');
   else if(a==='review')startReview();
   else if(a==='search-clear'){S.q='';$('#searchIn').value='';renderHome();$('#searchIn').focus()}

@@ -1,7 +1,7 @@
 rules_version = '2';
 // Kumpas - Firestore security rules
 //
-// users/{uid}         plan ("free"/"pro") and role ("teacher"/"student"/"parent"/"other").
+// users/{uid}         plan ("free"/"pro"/"max") and role ("teacher"/"student"/"parent"/"other").
 //                     Users pick their role once. Only you (in the Firebase console) can change plan or role.
 // libraries/{uid}     ids of a user's own sets. Students can't have one. Free = 3 sets, Pro = 200.
 // sets/{id}           the sets themselves. Public by default (shown in Community); private needs Pro.
@@ -22,8 +22,9 @@ service cloud.firestore {
     function roles() { return ['teacher', 'student', 'parent', 'other']; }
     // the app owner is always Pro and admin
     function ownerEmail() { return signedIn() && request.auth.token.email in ['campomanescamille10@gmail.com', 'campomanes.camille10@gmail.com'] && request.auth.token.email_verified == true; }
-    function isPro() { return ownerEmail() || me().plan == 'pro'; }
-    function maxSets() { return isPro() ? 200 : 3; }
+    function isPro() { return ownerEmail() || me().plan in ['pro', 'max']; }
+    function isMax() { return ownerEmail() || me().plan == 'max'; }
+    function maxSets() { return isMax() ? 5000 : (isPro() ? 200 : 3); }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
     function isAdmin() { return ownerEmail() || (signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('admin', false) == true); }
@@ -34,7 +35,7 @@ service cloud.firestore {
         && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 120
         && request.resource.data.items is list
-        && request.resource.data.items.size() <= 200
+        && (request.resource.data.items.size() <= 200 || (isMax() && request.resource.data.items.size() <= 500))
         && request.resource.data.visibility in ['public', 'private']
         && (request.resource.data.visibility == 'public' || isPro())
         && id in getAfter(/databases/$(db)/documents/libraries/$(request.auth.uid)).data.ids;
@@ -57,7 +58,7 @@ service cloud.firestore {
           && request.resource.data.name.size() <= 60)
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
-          && request.resource.data.plan in ['free', 'pro']);
+          && request.resource.data.plan in ['free', 'pro', 'max']);
       allow delete: if false;
     }
 
@@ -171,15 +172,17 @@ service cloud.firestore {
     match /proRequests/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'status', 'at'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'plan', 'status', 'at'])
         && request.resource.data.uid == uid
+        && request.resource.data.get('plan', 'pro') in ['pro', 'max']
         && request.resource.data.status == 'pending';
       allow update: if (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
           && request.resource.data.status in ['approved', 'declined'])
         || (isOwner(uid)
-          && resource.data.status == 'declined'
-          && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'status', 'at'])
+          && (resource.data.status == 'declined' || (resource.data.status == 'approved' && request.resource.data.get('plan', 'pro') == 'max'))
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'plan', 'status', 'at'])
+          && request.resource.data.get('plan', 'pro') in ['pro', 'max']
           && request.resource.data.status == 'pending');
     }
 
@@ -202,7 +205,7 @@ service cloud.firestore {
         && isPro()
         && request.resource.data.keys().hasOnly(['folders', 'updatedAt'])
         && request.resource.data.folders is list
-        && request.resource.data.folders.size() <= 50;
+        && (request.resource.data.folders.size() <= 50 || (isMax() && request.resource.data.folders.size() <= 300));
       allow delete: if isOwner(uid);
     }
 
