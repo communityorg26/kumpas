@@ -568,7 +568,7 @@ function renderHome(){
   const g=isGuest();
   $('#libFoot').hidden=g||!canCreate();
   $('#tabs').hidden=g;
-  $('#classBand').innerHTML=(isTeacher()?'':joinBoxHTML())+classBandHTML()+sessionBandHTML();
+  $('#classBand').innerHTML=(isTeacher()?'':joinBoxHTML())+classBandHTML();
   const mt=document.querySelector('#tabs [data-f=mine]');mt.hidden=!U.user||!canCreate();
   if(mt.hidden&&S.filter==='mine'){S.filter='all';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f==='all'))}
   if(g&&S.filter==='mine'){document.querySelector('#tabs [data-f=mine]').textContent='My sets';$('#setGrid').innerHTML=`<button class="makeNew" data-act="acct"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></i><b>Log in to see your sets</b><span>Your own sets live in your free account.</span></button>`;return}
