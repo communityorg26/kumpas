@@ -1085,7 +1085,7 @@ function qNav(len,get,set,render,label){
 }
 function qnavUI(){const q=$('#qNav');if(!q)return;const c=S.qnav&&$('#vPlay').classList.contains('show')?S.qnav:null;q.hidden=!c;if(!c)return;
   $('#qPrev').disabled=!c.canPrev();}
-function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null}
+function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null;st._dd=null}
 function show(id){cleanup();S.qnav=null;setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
 document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
 let toastT=0;
@@ -1150,7 +1150,7 @@ function renderHome(){
 /* ---------- Mode picker ---------- */
 /* tap or drag: elements with data-drag can be dropped on elements with data-drop */
 function dragDrop(root,{tap,drop,move}){
-  let d=null,skip=false;
+  let d=null,skip=false;root._dd={tap,drop,move};
   root.onpointerdown=e=>{const el=e.target.closest('[data-drag]');if(!el||el.disabled||e.button>0)return;d={el,x:e.clientX,y:e.clientY,on:false,ghost:null,id:e.pointerId}};
   root.onpointermove=e=>{if(!d||e.pointerId!==d.id)return;
     if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.on=true;if(!move){const g=d.el.cloneNode(true),r=d.el.getBoundingClientRect();g.classList.add('dragGhost');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);d.ghost=g;d.ox=e.clientX-r.left;d.oy=e.clientY-r.top;d.el.classList.add('dragging')}}
@@ -1600,7 +1600,7 @@ spell(){
       <div class="spBoard"><div class="spSlots">${words.map(w=>`<span class="spWord">${w.map(s=>s.fixed?`<span class="spFix">${esc(s.ch)}</span>`:`<button class="spSlot" data-drop="1" data-n="${s.n}" tabindex="-1"></button>`).join('')}</span>`).join('')}</div>
       <div class="spTiles">${tiles.map(t=>`<button class="spTile" data-drag="1" data-k="${t.k}">${esc(t.ch.toUpperCase())}</button>`).join('')}</div></div>
       <div class="spActs"><button class="mini" data-sp="hint">Hint</button><button class="mini" data-sp="clear">Clear</button><button class="mini" data-sp="skip">Show answer</button></div>
-      <p class="fb tip">Tap the letters in order${Hd.on?' (close your hand on a letter)':', or drag them into the boxes'}.</p>`;
+      <p class="fb tip">${Hd.on?'Open hand to point. Close your hand to grab a letter, move it to a box, then open your hand to let go.':'Tap the letters in order, or drag them into the boxes.'}</p>`;
     const fb=stage().querySelector('.fb'),slotEl=n=>stage().querySelector(`.spSlot[data-n="${n}"]`),tileEl=k=>stage().querySelector(`.spTile[data-k="${k}"]`);
     const draw=()=>{slots.forEach(s=>{if(s.fixed)return;const e=slotEl(s.n);e.textContent=s.tile?s.tile.ch.toUpperCase():'';e.classList.toggle('full',!!s.tile);e.classList.toggle('lock',!!s.lock)});
       tiles.forEach(t=>{const e=tileEl(t.k);e.classList.toggle('used',t.used);e.disabled=t.used})};
@@ -1692,7 +1692,7 @@ drag(){
     const chips=shuffle([...pg.map((it,n)=>({t:answerOf(it),n})),...decoys.map(t=>({t,n:-1}))]);
     let left=pg.length;const missed=new Set();
     setProg('Round '+(pi+1)+' of '+pages.length);
-    stage().innerHTML=`<p class="hint">${S.set.prompt?esc(S.set.prompt)+' ':''}Drag each answer into its blank${Hd.on?'. Close your hand on an answer, move it, then open your hand over the blank':', or tap an answer and then its blank'}.</p>
+    stage().innerHTML=`<p class="hint">${S.set.prompt?esc(S.set.prompt)+' ':''}Drag each answer into its blank${Hd.on?'. Open hand to point, close your hand to grab an answer, move it to its blank, then open your hand to let go':', or tap an answer and then its blank'}.</p>
       <div class="ddRows">${pg.map((it,n)=>`<div class="ddRow"><span class="ddQ" data-fit="13">${esc(it.q)}</span><button class="ddSlot" data-drop="1" data-n="${n}" tabindex="-1"><span>Drop here</span></button></div>`).join('')}</div>
       <div class="ddPool">${chips.map((c,k)=>`<button class="ddChip c${k%4}" data-drag="1" data-k="${k}">${esc(c.t)}</button>`).join('')}</div><p class="fb"></p>`;
     const fb=stage().querySelector('.fb');let picked=null;
@@ -2009,9 +2009,15 @@ function handTick(now){
       c.fc=f?Math.min((c.fc||0)+1,4):o?Math.max((c.fc||0)-1,0):(c.fc||0);
       if(!c.closed&&c.fc>=2){            /* hand just closed: choose / grab */
         c.closed=true;c.dragY=null;
-        if(c.target&&now>c.cool){c.grab=c.target;handClick(c,c.target,now,p);handGhost(c)}else{c.grab=null;c.scrolling=true}
+        const st=$('#stage'),dd=st._dd,dg=dd&&c.target&&st.contains(c.target)&&c.target.hasAttribute('data-drag')&&!c.target.disabled;
+        if(dg){c.grab=c.target;c.dd=dd;c.gx=c.cx;c.gy=c.cy;handGhost(c,true);c.el.classList.add('click');setTimeout(()=>c.el.classList.remove('click'),220)}
+        else if(c.target&&now>c.cool){c.grab=c.target;handClick(c,c.target,now,p);handGhost(c)}else{c.grab=null;c.scrolling=true}
       }else if(c.closed&&c.fc===0){       /* hand opened again: drop */
         c.closed=false;
+        if(c.dd){const dd=c.dd,g=c.grab,t=c.dropT;document.querySelectorAll('.dropHover').forEach(x=>x.classList.remove('dropHover'));
+          ACT=two()?p:0;try{if(g&&g.isConnected){if(t&&t!==g)dd.drop(g,t);else if(Math.hypot(c.cx-c.gx,c.cy-c.gy)<40)dd.tap(g);else if(dd.move)dd.move(g,null)}}finally{ACT=null}
+          c.dd=null;c.dropT=null;c.grab=null;c.scrolling=false;c.cool=now+350;dropGhost(c);
+        }else
         if(c.grab&&c.target&&c.target!==c.grab&&((c.grab.classList.contains('mt')&&c.target.classList.contains('mt'))||(c.grab.classList.contains('picked')&&c.grab.isConnected&&c.target.hasAttribute('data-drop')))){c.cool=0;handClick(c,c.target,now,p)}
         c.grab=null;c.scrolling=false;dropGhost(c);
       }
@@ -2023,14 +2029,14 @@ function handTick(now){
     if(CU.some(c=>c.el.classList.contains('show')&&c.cx>rc.left-m&&c.cx<rc.right+m&&c.cy>rc.top-m)){cam.classList.toggle('r');Hd.dodge=now+800}}
 }
 /* while the fist is closed, the picked card follows the hand */
-function handGhost(c){const g=c.grab;if(!g||!g.isConnected||g.disabled||!g.closest('#stage'))return;
-  if(!(g.classList.contains('picked')||g.classList.contains('sel')||g.classList.contains('selB')))return;
+function handGhost(c,force){const g=c.grab;if(!g||!g.isConnected||g.disabled||!g.closest('#stage'))return;
+  if(!force&&!(g.classList.contains('picked')||g.classList.contains('sel')||g.classList.contains('selB')))return;
   dropGhost(c);const r=g.getBoundingClientRect(),x=g.cloneNode(true);x.classList.remove('hh','hhB');x.classList.add('dragGhost','handGhost');x.style.width=r.width+'px';x.style.height=r.height+'px';
   document.body.appendChild(x);c.ghost=x;c.gw=r.width;c.gh=r.height;g.classList.add('dragging')}
 function dropGhost(c){if(c.ghost){c.ghost.remove();c.ghost=null}document.querySelectorAll('#stage .dragging').forEach(e=>e.classList.remove('dragging'))}
 function moveCursor(c,p,now,dt){
   const el=c.el;
-  if(now-c.seen>600||(p===1&&!two())){dropGhost(c);el.classList.remove('show','grab');setTarget(c,null,p);c.cx=-1;c.closed=false;c.fc=0;c.grab=null;c.scrolling=false;return}
+  if(now-c.seen>600||(p===1&&!two())){if(c.dd&&c.dd.move&&c.grab)c.dd.move(c.grab,null);c.dd=null;c.dropT=null;document.querySelectorAll('.dropHover').forEach(x=>x.classList.remove('dropHover'));dropGhost(c);el.classList.remove('show','grab');setTarget(c,null,p);c.cx=-1;c.closed=false;c.fc=0;c.grab=null;c.scrolling=false;return}
   el.classList.add('show');el.dataset.p=two()?String(p):'';
   if(c.cx<0){c.cx=c.tx;c.cy=c.ty}
   const py=c.cy;
@@ -2039,6 +2045,9 @@ function moveCursor(c,p,now,dt){
   el.style.transform=`translate(${c.cx.toFixed(1)}px,${c.cy.toFixed(1)}px)`;
   if(c.ghost)c.ghost.style.transform=`translate(${(c.cx-c.gw/2).toFixed(1)}px,${(c.cy-c.gh/2).toFixed(1)}px)`;
   if(c.closed&&c.scrolling){window.scrollBy(0,-(c.cy-py)*1.6);setTarget(c,null,p);el.style.setProperty('--p','0');return}
+  if(c.closed&&c.dd){const h=document.elementFromPoint(c.cx,c.cy),dt2=h&&h.closest('#stage [data-drop]');
+    if(dt2!==c.dropT){if(c.dropT)c.dropT.classList.remove('dropHover');c.dropT=dt2;if(dt2&&dt2!==c.grab)dt2.classList.add('dropHover')}
+    if(c.dd.move&&c.grab)c.dd.move(c.grab,dt2);setTarget(c,null,p);el.style.setProperty('--p','0');return}
   const hit=document.elementFromPoint(c.cx,c.cy),t=hit&&hit.closest('button:not(:disabled),select,summary');
   if(t!==c.target){setTarget(c,t,p);if(t!==c.done)c.done=null}
   let pr=0;
