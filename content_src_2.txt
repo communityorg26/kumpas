@@ -1,0 +1,167 @@
+## j-mixtures | jhs | Science | Solutions and Mixtures |
+A mixture that looks the same throughout, like saltwater | Solution | Suspension | Colloid | Element
+The substance that gets dissolved | Solute | Solvent | Solution | Precipitate
+The substance that does the dissolving | Solvent | Solute | Mixture | Compound
+Called the “universal solvent” | Water | Oil | Alcohol | Vinegar
+A mixture whose particles settle when left standing | Suspension | Solution | Colloid | Alloy
+Separating sand from water using paper | Filtration | Evaporation | Distillation | Magnetism
+Getting salt back from saltwater by heating | Evaporation | Filtration | Decanting | Sifting
+A mixture like milk whose particles do not settle | Colloid | Suspension | Solution | Element
+The smallest unit of an element | Atom | Molecule | Cell | Compound
+Two or more atoms bonded together | Molecule | Atom | Proton | Nucleus
+
+## j-elements | jhs | Science | Chemical Symbols | What is the chemical symbol?
+Oxygen | O | Ox | Og | Om
+Sodium | Na | So | Sd | S
+Gold | Au | Go | Gd | Ag
+Iron | Fe | Ir | In | F
+Hydrogen | H | Hy | Hd | He
+Carbon | C | Ca | Cb | Cr
+Silver | Ag | Si | Sv | Au
+Potassium | K | P | Po | Pt
+Chlorine | Cl | C | Ch | Cn
+Helium | He | H | Hl | Hm
+
+## j-forces | jhs | Science | Forces and Motion |
+An object stays at rest or in motion unless a force acts on it | Law of inertia | Law of acceleration | Law of interaction | Law of gravity
+Force = mass × acceleration | Newton’s second law | Newton’s first law | Newton’s third law | Ohm’s law
+For every action there is an equal and opposite reaction | Newton’s third law | Newton’s first law | Newton’s second law | Hooke’s law
+The SI unit of force | Newton | Joule | Watt | Meter
+The force that pulls objects toward the Earth | Gravity | Friction | Magnetism | Tension
+The force that slows down sliding objects | Friction | Gravity | Buoyancy | Inertia
+Speed = ? | Distance ÷ time | Time ÷ distance | Mass × time | Force × distance
+The SI unit of speed | Meters per second | Kilograms | Newtons | Seconds
+Speed of a runner who goes 100 m in 20 s | 5 m/s | 20 m/s | 2,000 m/s | 0.2 m/s
+The rate at which velocity changes | Acceleration | Speed | Distance | Displacement
+
+## j-space | jhs | Science | Earth and Space |
+The planet closest to the Sun | Mercury | Venus | Earth | Mars
+The largest planet in our solar system | Jupiter | Saturn | Neptune | Earth
+The planet called the Red Planet | Mars | Jupiter | Venus | Uranus
+The planet best known for its bright rings | Saturn | Mars | Mercury | Venus
+The name of our galaxy | Milky Way | Andromeda | Orion | Big Dipper
+Earth’s natural satellite | Moon | Sun | Mars | Halley’s Comet
+The star at the center of our solar system | Sun | Polaris | Sirius | Moon
+The layer of the atmosphere where we live and weather happens | Troposphere | Stratosphere | Mesosphere | Thermosphere
+The layer that protects us from the Sun’s UV rays | Ozone layer | Crust | Ionosphere | Magma
+A crack in the Earth’s crust where rocks move | Fault | Crater | Volcano | Plateau
+
+## j-integers | jhs | Math | Integers and Exponents |
+−5 + 8 = ? | 3 | −3 | 13 | −13
+−4 × −3 = ? | 12 | −12 | −7 | 7
+2⁵ = ? | 32 | 10 | 25 | 16
+10⁰ = ? | 1 | 0 | 10 | 100
+(−2)³ = ? | −8 | 8 | −6 | 6
+The absolute value of −7 | 7 | −7 | 0 | 1/7
+−12 ÷ 4 = ? | −3 | 3 | −48 | −8
+3² × 3³ = ? | 3⁵ | 3⁶ | 9⁵ | 6⁵
+√81 = ? | 9 | 8 | 18 | 40.5
+6² = ? | 36 | 12 | 26 | 66
+
+## j-geometry | jhs | Math | Geometry |
+Sum of the angles of a triangle | 180° | 90° | 360° | 270°
+A right angle measures | 90° | 180° | 45° | 60°
+Sum of the angles of a quadrilateral | 360° | 180° | 540° | 270°
+A triangle with all sides equal | Equilateral | Isosceles | Scalene | Right
+A right triangle has legs 3 and 4. The hypotenuse is | 5 | 7 | 6 | 12
+Area of a circle | πr² | 2πr | πd | r²
+Circumference of a circle | 2πr | πr² | 4r | πr
+An angle smaller than 90° | Acute angle | Obtuse angle | Right angle | Straight angle
+A polygon with 5 sides | Pentagon | Hexagon | Octagon | Quadrilateral
+Two angles that add up to 90° | Complementary | Supplementary | Vertical | Adjacent
+
+## j-grammar | jhs | English | Verbs and Agreement | Choose the correct word.
+She ___ to school every day. | goes | go | going | gone
+They ___ playing basketball now. | are | is | was | be
+He ___ his homework yesterday. | finished | finish | finishes | finishing
+We ___ Baguio next week. | will visit | visited | visits | have visited
+Each of the boys ___ a notebook. | has | have | having | are having
+The news ___ surprising. | is | are | were | have been
+The children ___ tired after the trip. | were | was | is | has
+I have already ___ my lunch. | eaten | eat | ate | eating
+She has ___ sick since Monday. | been | be | being | was
+My brother ___ short stories. | writes | write | writing | written
+
+## j-phlit | jhs | Filipino | Philippine Literature |
+Author of Noli Me Tángere | José Rizal | Francisco Balagtas | Andrés Bonifacio | Marcelo H. del Pilar
+Author of Florante at Laura | Francisco Balagtas | José Rizal | Graciano López Jaena | Severino Reyes
+Ibong Adarna is an example of this tale in verse | Korido | Haiku | Sonnet | Limerick
+Epic chant of the Ifugao | Hudhud | Ibalon | Darangan | Biag ni Lam-ang
+Epic from the Bicol region | Ibalon | Hudhud | Hinilawod | Tuwaang
+Epic of the Ilocanos | Biag ni Lam-ang | Ibalon | Hudhud | Labaw Donggon
+Rizal’s novel that continues Noli Me Tángere | El Filibusterismo | Florante at Laura | Mga Ibong Mandaragit | Dekada ’70
+National Artist who wrote “May Day Eve” | Nick Joaquin | F. Sionil José | Lualhati Bautista | Bienvenido Lumbera
+Author of Mga Ibong Mandaragit | Amado V. Hernandez | Lope K. Santos | Nick Joaquin | Jose Garcia Villa
+The language Rizal used to write his two novels | Spanish | Tagalog | English | Latin
+
+## j-network | jhs | Computer | The Internet and Networks |
+Inventor of the World Wide Web | Tim Berners-Lee | Bill Gates | Steve Jobs | Mark Zuckerberg
+LAN stands for | Local Area Network | Large Access Node | Line And Network | Long Area Net
+Device that sends data between networks, like your home internet box | Router | Monitor | Scanner | Speaker
+The address of a website, like www.deped.gov.ph | URL | PDF | USB | RAM
+The secure version of the web protocol, shown with a lock | HTTPS | FTP | HTML | SMS
+Software used to view websites | Web browser | Spreadsheet | Word processor | Antivirus
+Unwanted bulk email | Spam | Phishing | Cookie | Firewall
+Wireless way of connecting devices to a network | Wi-Fi | HDMI | VGA | Ethernet cable
+8 bits make one | Byte | Kilobyte | Pixel | Hertz
+Saving files on the internet instead of your own device | Cloud storage | Hard drive | Flash drive | Recycle bin
+
+## j-coding | jhs | Computer | Coding Basics |
+Step-by-step instructions to solve a problem | Algorithm | Variable | Bug | Browser
+An error in a program | Bug | Loop | Function | Output
+Finding and fixing errors in code | Debugging | Compiling | Typing | Formatting
+Repeating a set of instructions | Loop | Variable | Comment | Input
+A named container that stores a value | Variable | Loop | Condition | Algorithm
+An if–else decision in a program | Conditional | Loop | Variable | Array
+A block-based coding language made for learners | Scratch | Python | Java | C++
+The two digits used in binary | 0 and 1 | 1 and 2 | 0 and 9 | 1 and 10
+The language that builds the structure of web pages | HTML | Excel | PowerPoint | Paint
+The flowchart shape used for Start and End | Oval | Diamond | Rectangle | Parallelogram
+
+## j-crops | jhs | TLE | Crop Production |
+Small hand tool used to dig holes and transplant seedlings | Trowel | Wheelbarrow | Sprinkler | Rake
+Cart with one wheel used to carry soil and tools | Wheelbarrow | Trowel | Bolo | Hoe
+Used to cut small branches and twigs | Pruning shears | Wheelbarrow | Watering can | Rake
+Used to water seedlings gently | Watering can | Spading fork | Bolo | Mattock
+Used to loosen and turn over garden soil | Spading fork | Watering can | Pruning shears | Sprayer
+Decayed plant and animal matter used as natural fertilizer | Compost | Pesticide | Plastic mulch | Sand
+Sowing seeds straight into the field | Direct seeding | Transplanting | Grafting | Harvesting
+Removing unwanted plants that compete with crops | Weeding | Watering | Pruning | Mulching
+Moving seedlings from the seedbed to the field | Transplanting | Direct seeding | Composting | Fertilizing
+Covering the soil to keep moisture and stop weeds | Mulching | Plowing | Weeding | Spraying
+
+## j-phmusic | jhs | Music | Philippine Music and Dance |
+Gong-chime instrument from Mindanao | Kulintang | Banduria | Guitar | Piano
+Ensemble of plucked string instruments | Rondalla | Choir | Marching band | Orchestra
+Filipino love song | Kundiman | Rap | Lullaby | Anthem
+Tinikling dancers hop between these | Bamboo poles | Fans | Oil lamps | Hats
+Pandanggo sa Ilaw dancers balance these | Oil lamps | Bamboo poles | Coconut shells | Umbrellas
+Royal Maranao dance with fans and clapping bamboo | Singkil | Tinikling | Itik-itik | Maglalatik
+Composer of the music of Lupang Hinirang | Julián Felipe | José Palma | Lucio San Pedro | Ryan Cayabyab
+Singing outside a window at night to court someone | Harana | Balagtasan | Pabasa | Bayanihan
+Flat gongs played in the Cordillera | Gangsa | Kulintang | Kudyapi | Agung
+A 14-string instrument of the rondalla | Banduria | Ukulele | Violin | Harp
+
+## j-asia | jhs | Araling Panlipunan | Asia: Land and History |
+The largest continent | Asia | Africa | Europe | North America
+The highest mountain in the world | Mount Everest | Mount Fuji | K2 | Mount Apo
+The longest river in Asia | Yangtze River | Mekong River | Ganges River | Indus River
+Country of the Great Wall | China | Japan | Korea | Mongolia
+Country of the Taj Mahal | India | Pakistan | Nepal | Sri Lanka
+Country of Angkor Wat | Cambodia | Thailand | Vietnam | Laos
+Country of the Borobudur temple | Indonesia | Malaysia | Myanmar | Philippines
+Year ASEAN was founded | 1967 | 1946 | 1975 | 1992
+Known as the Land of the Rising Sun | Japan | China | Thailand | South Korea
+Large cold desert in Mongolia and China | Gobi Desert | Sahara Desert | Thar Desert | Atacama Desert
+
+## j-health | jhs | P.E. and Health | Health and Fitness |
+Ability of the heart and lungs to work during long exercise | Cardiovascular endurance | Flexibility | Agility | Balance
+Ability to move joints through a full range of motion | Flexibility | Speed | Power | Coordination
+A measure of weight compared to height | Body Mass Index | Heart rate | Blood type | Pulse
+Rice, bread and root crops that give energy | Go foods | Grow foods | Glow foods | Junk foods
+Meat, fish, eggs and beans that build the body | Grow foods | Go foods | Glow foods | Sweets
+Fruits and vegetables that keep you healthy | Glow foods | Go foods | Grow foods | Snacks
+Light exercise done before a workout | Warm-up | Cool-down | Marathon | Nap
+Injury to a ligament from twisting a joint | Sprain | Fracture | Bruise | Cramp
+Ability to change direction quickly | Agility | Endurance | Flexibility | Strength
+Hours of sleep teenagers need each night | 8–10 hours | 4–5 hours | 2–3 hours | 12–14 hours

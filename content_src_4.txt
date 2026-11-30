@@ -1,0 +1,95 @@
+## c-phhistory | college | History | Readings in Philippine History |
+Year the Katipunan started the revolution against Spain | 1896 | 1872 | 1898 | 1901
+The first Philippine Republic, founded in Bulacan | Malolos Republic | Biak-na-Bato Republic | Commonwealth | Third Republic
+Year the Malolos Constitution was adopted | 1899 | 1896 | 1935 | 1946
+The 1898 Treaty of Paris transferred the Philippines from Spain to | The United States | Japan | Great Britain | France
+First President of the Philippine Commonwealth | Manuel L. Quezon | Sergio Osmeña | Emilio Aguinaldo | Manuel Roxas
+Year of the EDSA People Power Revolution | 1986 | 1972 | 1983 | 2001
+Year martial law was declared under Ferdinand Marcos | 1972 | 1965 | 1981 | 1986
+U.S. commodore who won the Battle of Manila Bay in 1898 | George Dewey | Douglas MacArthur | William McKinley | Arthur MacArthur
+The Tydings–McDuffie Act promised | Independence after 10 years | Statehood in the U.S. | Spanish rule again | Japanese protection
+Date the United States recognized Philippine independence | July 4, 1946 | June 12, 1898 | August 21, 1983 | February 25, 1986
+
+## c-global | college | Social Science | The Contemporary World |
+Organization that settles trade disputes between countries | World Trade Organization | United Nations | World Health Organization | UNICEF
+International organization founded in 1945 to keep world peace | United Nations | League of Nations | NATO | ASEAN
+Lends money to countries with balance-of-payments problems | International Monetary Fund | World Trade Organization | UNESCO | Interpol
+Hiring companies abroad to do business tasks | Outsourcing | Protectionism | Nationalization | Tariff
+A large Philippine industry that grew from outsourcing | BPO | Mining | Shipbuilding | Steel making
+Regional group of Southeast Asian countries | ASEAN | European Union | African Union | NAFTA
+Money that overseas workers send home | Remittances | Tariffs | Subsidies | Dividends
+The spread of goods, ideas and cultures across the world | Globalization | Isolationism | Feudalism | Colonialism
+Global products adapted to local tastes | Glocalization | Urbanization | Deforestation | Inflation
+Number of UN Sustainable Development Goals | 17 | 10 | 8 | 25
+
+## c-ethics | college | Philosophy | Ethics |
+The branch of philosophy that studies right and wrong | Ethics | Logic | Aesthetics | Metaphysics
+The greatest happiness for the greatest number | Utilitarianism | Deontology | Egoism | Nihilism
+Ethics based on duty and rules | Deontology | Utilitarianism | Hedonism | Relativism
+Philosopher of the categorical imperative | Immanuel Kant | John Stuart Mill | Plato | Confucius
+Founders of classical utilitarianism | Jeremy Bentham and John Stuart Mill | Plato and Aristotle | Kant and Hegel | Marx and Engels
+Philosopher of virtue ethics and the golden mean | Aristotle | Immanuel Kant | Jeremy Bentham | Thomas Hobbes
+Acting only in one’s own self-interest | Egoism | Altruism | Stoicism | Utilitarianism
+Said “The unexamined life is not worth living” | Socrates | Aristotle | Descartes | Nietzsche
+The view that morality depends on culture | Cultural relativism | Universalism | Deontology | Virtue ethics
+Associated with natural law ethics | Thomas Aquinas | David Hume | Karl Marx | Jean-Paul Sartre
+
+## c-sts | college | Science | Science, Technology and Society |
+Country where the Industrial Revolution began | Great Britain | United States | France | Japan
+Introduced movable-type printing in Europe | Johannes Gutenberg | Leonardo da Vinci | Galileo Galilei | Isaac Newton
+Proposed the theory of evolution by natural selection | Charles Darwin | Gregor Mendel | Louis Pasteur | Albert Einstein
+Proposed that the Earth revolves around the Sun | Nicolaus Copernicus | Ptolemy | Aristotle | Johannes Kepler
+Created the World Wide Web | Tim Berners-Lee | Alan Turing | Steve Wozniak | Charles Babbage
+First person to walk on the Moon | Neil Armstrong | Yuri Gagarin | Buzz Aldrin | John Glenn
+Discovered penicillin | Alexander Fleming | Marie Curie | Robert Koch | Edward Jenner
+Developed the theory of relativity | Albert Einstein | Isaac Newton | Niels Bohr | Max Planck
+Filipino engineer linked to NASA’s Lunar Rover (“Moon Buggy”) | Eduardo San Juan | Diosdado Banatao | Gregorio Zara | Fe del Mundo
+Formulated the three laws of motion | Isaac Newton | Galileo Galilei | Albert Einstein | Archimedes
+
+## c-mmw | college | Math | Mathematics in the Modern World |
+Next number: 1, 1, 2, 3, 5, 8, … | 13 | 11 | 12 | 16
+The golden ratio is about | 1.618 | 3.14 | 2.718 | 1.414
+A sentence that is either true or false | Proposition | Question | Command | Variable
+The statement “If p, then q” | Conditional | Conjunction | Disjunction | Negation
+A sequence with a common difference | Arithmetic sequence | Geometric sequence | Fibonacci sequence | Random sequence
+A sequence with a common ratio | Geometric sequence | Arithmetic sequence | Harmonic sequence | Constant sequence
+Next number: 2, 6, 18, 54, … | 162 | 108 | 72 | 216
+25% of 200 = ? | 50 | 25 | 75 | 40
+Probability of getting heads in one fair coin toss | 1/2 | 1/4 | 1 | 0
+The binary number 101 equals | 5 | 3 | 101 | 7
+
+## c-accounting | college | Business | Basic Accounting |
+The basic accounting equation | Assets = Liabilities + Equity | Assets = Revenue − Expenses | Liabilities = Assets + Equity | Equity = Revenue + Assets
+Resources a business owns | Assets | Liabilities | Expenses | Drawings
+What a business owes to others | Liabilities | Assets | Revenue | Equity
+The owner’s claim on the business | Equity | Liabilities | Expenses | Payables
+Revenue minus expenses | Net income | Gross sales | Capital | Assets
+Book where transactions are first recorded by date | Journal | Ledger | Trial balance | Balance sheet
+Book that groups transactions by account | Ledger | Journal | Invoice | Receipt
+The left side of an account | Debit | Credit | Balance | Total
+The right side of an account | Credit | Debit | Footing | Column
+Report of assets, liabilities and equity on a certain date | Balance sheet | Income statement | Cash budget | Payroll
+
+## c-programming | college | Computer | Programming Concepts |
+Hiding an object’s internal details | Encapsulation | Inheritance | Polymorphism | Recursion
+A class taking on the features of another class | Inheritance | Encapsulation | Abstraction | Compilation
+One interface, many forms | Polymorphism | Inheritance | Encapsulation | Iteration
+A last-in, first-out data structure | Stack | Queue | Tree | Graph
+A first-in, first-out data structure | Queue | Stack | Heap | Hash table
+Time complexity of binary search | O(log n) | O(n) | O(n²) | O(1)
+Language used to query databases | SQL | HTML | CSS | Markdown
+A data type that is only true or false | Boolean | Integer | String | Float
+A function that calls itself | Recursion | Iteration | Compilation | Overloading
+A popular version control system | Git | Excel | Photoshop | Zoom
+
+## c-health | college | Health | Human Body and Health |
+Normal body temperature is about | 37°C | 35°C | 39°C | 40°C
+Normal adult resting heart rate | 60–100 beats per minute | 20–40 beats per minute | 120–160 beats per minute | 180–200 beats per minute
+The largest organ of the human body | Skin | Liver | Brain | Lungs
+The protein in red blood cells that carries oxygen | Hemoglobin | Insulin | Keratin | Collagen
+Blood cells that fight infection | White blood cells | Red blood cells | Platelets | Plasma
+Blood cell fragments that help blood clot | Platelets | Red blood cells | White blood cells | Hormones
+Number of bones in the adult human body | 206 | 106 | 306 | 186
+Organ that makes insulin | Pancreas | Liver | Kidney | Stomach
+Organs that filter blood and make urine | Kidneys | Lungs | Heart | Spleen
+A normal adult blood pressure is about | 120/80 mmHg | 180/120 mmHg | 80/40 mmHg | 200/100 mmHg

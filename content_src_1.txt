@@ -1,0 +1,143 @@
+## e-animals | elem | Science | Animal Groups |
+Which animal is a mammal? | Carabao | Tilapia | Frog | Lizard
+Which animal is a bird? | Maya | Bat | Butterfly | Snake
+Which animal is a reptile? | Crocodile | Toad | Dolphin | Shark
+Which animal is an amphibian? | Frog | Turtle | Eel | Duck
+Which animal is a fish? | Bangus | Whale | Seal | Octopus
+Which animal is an insect? | Ant | Spider | Earthworm | Crab
+Which animal has feathers and lays eggs? | Chicken | Cat | Goat | Bat
+Which animal breathes with gills? | Shark | Dolphin | Whale | Sea turtle
+The national bird of the Philippines | Philippine Eagle | Kalaw | Parrot | Owl
+Which animal has eight legs? | Spider | Bee | Butterfly | Grasshopper
+
+## e-body | elem | Science | My Body | Which body part is it?
+Helps you see | Eyes | Ears | Nose | Tongue
+Helps you hear | Ears | Eyes | Skin | Lungs
+Helps you smell | Nose | Ears | Heart | Hands
+Helps you taste | Tongue | Nose | Eyes | Brain
+Helps you feel hot, cold and rough things | Skin | Tongue | Ears | Stomach
+Pumps blood around the body | Heart | Lungs | Brain | Liver
+Help you breathe in air | Lungs | Heart | Kidneys | Stomach
+Controls the whole body and helps you think | Brain | Heart | Bones | Muscles
+The hard frame that holds up the body | Skeleton | Skin | Blood | Hair
+Where food goes after you swallow it | Stomach | Lungs | Heart | Brain
+
+## e-addsub | elem | Math | Addition and Subtraction |
+25 + 17 = ? | 42 | 32 | 41 | 52
+63 − 28 = ? | 35 | 45 | 31 | 25
+100 − 45 = ? | 55 | 65 | 45 | 50
+48 + 36 = ? | 84 | 74 | 82 | 94
+90 − 37 = ? | 53 | 63 | 57 | 47
+156 + 244 = ? | 400 | 390 | 300 | 410
+500 − 125 = ? | 375 | 385 | 425 | 365
+9 + 8 + 7 = ? | 24 | 23 | 25 | 22
+1,000 − 1 = ? | 999 | 990 | 900 | 1,001
+72 − 0 = ? | 72 | 0 | 71 | 7
+
+## e-muldiv | elem | Math | Multiplication and Division |
+6 × 7 = ? | 42 | 36 | 48 | 49
+8 × 9 = ? | 72 | 64 | 81 | 63
+56 ÷ 8 = ? | 7 | 6 | 8 | 9
+81 ÷ 9 = ? | 9 | 8 | 7 | 11
+12 × 5 = ? | 60 | 50 | 65 | 17
+0 × 99 = ? | 0 | 99 | 1 | 990
+48 ÷ 6 = ? | 8 | 6 | 7 | 9
+11 × 11 = ? | 121 | 111 | 112 | 22
+100 ÷ 4 = ? | 25 | 20 | 40 | 24
+3 × 4 × 2 = ? | 24 | 14 | 9 | 12
+
+## e-shapes | elem | Math | Shapes and Measurement |
+How many sides does a triangle have? | 3 sides | 4 sides | 5 sides | 6 sides
+Which shape has 4 equal sides and 4 square corners? | Square | Triangle | Circle | Oval
+Which shape has no corners? | Circle | Square | Triangle | Rectangle
+1 meter = ? | 100 centimeters | 10 centimeters | 1,000 centimeters | 50 centimeters
+1 kilogram = ? | 1,000 grams | 100 grams | 10 grams | 500 grams
+Perimeter of a square with 5 cm sides | 20 cm | 25 cm | 10 cm | 15 cm
+1 hour = ? | 60 minutes | 100 minutes | 30 minutes | 24 minutes
+How many sides does a hexagon have? | 6 sides | 5 sides | 8 sides | 7 sides
+1 week = ? | 7 days | 5 days | 10 days | 30 days
+1 liter = ? | 1,000 milliliters | 100 milliliters | 10 milliliters | 500 milliliters
+
+## e-opposites | elem | English | Opposites and Same Meanings |
+The opposite of hot | cold | warm | sunny | big
+The opposite of big | small | huge | tall | wide
+A word that means the same as happy | glad | sad | angry | tired
+A word that means the same as begin | start | stop | end | finish
+The opposite of early | late | soon | first | quick
+A word that means the same as fast | quick | slow | heavy | loud
+The opposite of up | down | over | above | high
+A word that means the same as tiny | little | large | giant | long
+The opposite of open | closed | wide | empty | full
+A word that means the same as beautiful | pretty | ugly | plain | old
+
+## e-plurals | elem | English | Plural Nouns | What is the plural?
+child | children | childs | childes | childrens
+mouse | mice | mouses | meese | mices
+box | boxes | boxs | boxies | box
+baby | babies | babys | babyes | babiess
+tooth | teeth | tooths | teeths | toothes
+leaf | leaves | leafs | leafes | leavs
+man | men | mans | mens | manes
+goose | geese | gooses | geeses | goosen
+foot | feet | foots | feets | footes
+bus | buses | bus's | busies | busen
+
+## e-symbols | elem | Araling Panlipunan | Symbols of the Philippines |
+The national flower of the Philippines | Sampaguita | Gumamela | Rose | Orchid
+The national tree of the Philippines | Narra | Mango tree | Acacia | Coconut tree
+The animal popularly known as the national animal | Carabao | Tamaraw | Horse | Tarsier
+The fish popularly known as the national fish | Bangus | Tilapia | Galunggong | Lapu-lapu
+The national anthem of the Philippines | Lupang Hinirang | Bayan Ko | Pilipinas Kong Mahal | Ako ay Pilipino
+The national language of the Philippines | Filipino | Spanish | Cebuano | Ilocano
+The capital city of the Philippines | Manila | Quezon City | Cebu City | Davao City
+How many stars are on the Philippine flag? | 3 | 5 | 7 | 8
+How many rays does the sun on the flag have? | 8 | 3 | 6 | 12
+The national bird, a large forest raptor | Philippine Eagle | Maya | Kalaw | Kingfisher
+
+## e-weather | elem | Science | Weather and the Water Cycle |
+Water turning into water vapor because of heat | Evaporation | Condensation | Precipitation | Freezing
+Water vapor cooling and forming clouds | Condensation | Evaporation | Melting | Runoff
+Rain, hail or snow falling from clouds | Precipitation | Evaporation | Condensation | Collection
+Instrument that measures temperature | Thermometer | Barometer | Ruler | Compass
+Instrument that shows wind direction | Wind vane | Thermometer | Rain gauge | Microscope
+A strong storm with heavy rain and wind (bagyo) | Typhoon | Drizzle | Fog | Rainbow
+The Philippine weather agency | PAGASA | PHIVOLCS | DepEd | DOH
+The two seasons in the Philippines | Wet and dry | Spring and fall | Summer and winter | Hot and snowy
+Water that has frozen | Ice | Steam | Cloud | Dew
+Sudden shaking of the ground | Earthquake | Typhoon | Flood | Drought
+
+## e-kasalungat | elem | Filipino | Mga Kasalungat | Ano ang kasalungat?
+mataas | mababa | malaki | mahaba | malapad
+malaki | maliit | malawak | mataba | mabigat
+maputi | maitim | maganda | malinis | makinis
+masaya | malungkot | maligaya | natutuwa | masigla
+mabilis | mabagal | matulin | maliksi | malakas
+mainit | malamig | maalinsangan | maaraw | mainam
+mayaman | mahirap | masagana | marangya | maunlad
+maaga | huli | agad | bukas | ngayon
+matapang | duwag | malakas | magiting | matatag
+bago | luma | sariwa | maganda | moderno
+
+## e-singkahulugan | elem | Filipino | Mga Salitang Magkasingkahulugan | Ano ang kasingkahulugan?
+maganda | marikit | pangit | malaki | maliit
+masaya | maligaya | malungkot | galit | takot
+matalino | marunong | mangmang | tamad | masipag
+mabilis | matulin | mabagal | mahina | tahimik
+bahay | tahanan | paaralan | palengke | simbahan
+ina | nanay | tatay | lola | ate
+ama | tatay | nanay | kuya | lolo
+galit | poot | saya | pag-ibig | tuwa
+mahirap | dukha | mayaman | masipag | malakas
+sigaw | hiyaw | bulong | tawa | iyak
+
+## e-manners | elem | GMRC | Good Manners and Right Conduct | What should you say or do?
+Someone gives you a gift | Say “Thank you” | Say nothing | Walk away | Ask for more
+You want to borrow a pencil | Say “Please” | Grab it | Shout for it | Take it secretly
+You need to pass between two people | Say “Excuse me” | Push through | Run past them | Wait forever
+You accidentally bump into a classmate | Say “Sorry” | Laugh at them | Blame them | Ignore it
+Talking to your grandparents with respect | Use “po” and “opo” | Shout loudly | Use slang | Turn away
+Greeting an elder relative the Filipino way | Do the “mano” | Wave from far | Ignore them | Clap your hands
+You want to speak in class | Raise your hand | Shout your answer | Talk over others | Leave the room
+You have a candy wrapper | Throw it in the trash bin | Drop it on the floor | Hide it in a desk | Throw it outside
+A classmate is sad and alone | Ask if they are okay | Laugh at them | Tell others to avoid them | Take their things
+You found a wallet at school | Give it to the teacher | Keep it | Spend the money | Throw it away

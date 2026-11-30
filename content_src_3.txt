@@ -1,0 +1,95 @@
+## s-genetics | shs | Science | DNA and Genetics |
+DNA stands for | Deoxyribonucleic acid | Dinitrogen acid | Deoxyribose nitrate | Double nucleic acid
+In DNA, adenine pairs with | Thymine | Guanine | Cytosine | Uracil
+In DNA, guanine pairs with | Cytosine | Adenine | Thymine | Uracil
+Known as the father of genetics | Gregor Mendel | Charles Darwin | Louis Pasteur | Robert Hooke
+Different forms of the same gene | Alleles | Chromosomes | Ribosomes | Enzymes
+The physical trait you can see, like eye color | Phenotype | Genotype | Allele | Mutation
+The genetic makeup of an organism | Genotype | Phenotype | Habitat | Species
+Cell division that makes sex cells | Meiosis | Mitosis | Osmosis | Diffusion
+Cell division that makes two identical cells | Mitosis | Meiosis | Fertilization | Mutation
+The base in RNA that replaces thymine | Uracil | Adenine | Cytosine | Guanine
+
+## s-chem | shs | Science | General Chemistry |
+A solution with pH 7 | Neutral | Acidic | Basic | Salty
+A solution with pH below 7 | Acidic | Basic | Neutral | Alkaline
+Avogadro’s number is about | 6.022 × 10²³ | 3.14 × 10⁸ | 9.81 × 10² | 1.6 × 10⁻¹⁹
+Positively charged particle in the nucleus | Proton | Electron | Neutron | Photon
+Particle in the nucleus with no charge | Neutron | Proton | Electron | Ion
+Negatively charged particle around the nucleus | Electron | Proton | Neutron | Quark
+The number of protons in an atom | Atomic number | Mass number | Atomic mass | Valence
+A bond where atoms share electrons | Covalent bond | Ionic bond | Metallic bond | Hydrogen bond
+A bond formed when electrons are transferred | Ionic bond | Covalent bond | Peptide bond | Polar bond
+At constant temperature, pressure × volume stays the same | Boyle’s law | Charles’s law | Avogadro’s law | Ohm’s law
+
+## s-physics | shs | Science | Energy and Electricity |
+Energy of a moving object | Kinetic energy | Potential energy | Chemical energy | Nuclear energy
+Stored energy because of position or height | Potential energy | Kinetic energy | Sound energy | Thermal energy
+The SI unit of energy | Joule | Watt | Volt | Ampere
+The SI unit of power | Watt | Joule | Newton | Ohm
+Ohm’s law | V = IR | P = IV | F = ma | E = mc²
+The unit of electrical resistance | Ohm | Volt | Watt | Coulomb
+The unit of electric current | Ampere | Volt | Ohm | Kelvin
+Energy cannot be created or destroyed | Conservation of energy | Law of inertia | Law of gravity | Boyle’s law
+A circuit with only one path for current | Series circuit | Parallel circuit | Short circuit | Open circuit
+A circuit with several paths for current | Parallel circuit | Series circuit | Closed loop | Grounded wire
+
+## s-texts | shs | English | Reading and Writing |
+A text that tells a story | Narrative | Expository | Procedural | Persuasive
+A text that paints a picture with details | Descriptive | Procedural | Narrative | Argumentative
+A text that gives steps, like a recipe | Procedural | Narrative | Descriptive | Persuasive
+A text that tries to convince the reader | Persuasive | Descriptive | Procedural | Narrative
+A text that shows how two things are alike and different | Comparison and contrast | Cause and effect | Problem and solution | Chronological
+The sentence that states the main idea of a paragraph | Topic sentence | Supporting detail | Concluding sentence | Transition
+Restating someone’s idea in your own words | Paraphrase | Quotation | Plagiarism | Citation
+A shortened version of a text with only the key points | Summary | Thesis | Outline | Draft
+A statement that can be proven true | Fact | Opinion | Bias | Assumption
+A statement of personal belief or feeling | Opinion | Fact | Statistic | Evidence
+
+## s-ucsp | shs | Social Science | Culture, Society and Politics |
+The study of human society and social behavior | Sociology | Anthropology | Political science | Psychology
+The study of humans, their origins and cultures | Anthropology | Sociology | Economics | Geography
+The study of government and power | Political science | Anthropology | Sociology | Biology
+Judging another culture by the standards of your own | Ethnocentrism | Cultural relativism | Socialization | Globalization
+Understanding a culture on its own terms | Cultural relativism | Ethnocentrism | Xenophobia | Assimilation
+The lifelong process of learning a society’s ways | Socialization | Migration | Urbanization | Modernization
+Shared beliefs, values, customs and ways of life | Culture | Government | Economy | Climate
+Accepted rules of behavior in a society | Norms | Laws of physics | Taxes | Elections
+Cultural change from contact with another culture | Acculturation | Isolation | Extinction | Evolution
+A group sharing common ancestry, language or culture | Ethnic group | Political party | Corporation | Club
+
+## s-entrep | shs | Business | Entrepreneurship |
+A person who starts and runs a business | Entrepreneur | Employee | Customer | Supplier
+A written plan of a business’s goals and strategies | Business plan | Receipt | Resume | Invoice
+Money used to start a business | Capital | Profit | Tax | Salary
+Income left after paying all expenses | Profit | Capital | Loss | Debt
+Gathering information about customers and competitors | Market research | Advertising | Bookkeeping | Hiring
+The specific group of customers a business wants to reach | Target market | Supply chain | Workforce | Shareholders
+The 4 Ps of marketing | Product, Price, Place, Promotion | People, Plan, Profit, Power | Price, Profit, Plan, Pay | Product, People, Policy, Process
+SWOT stands for | Strengths, Weaknesses, Opportunities, Threats | Sales, Workers, Orders, Taxes | Supply, Wants, Output, Trade | Skills, Work, Ownership, Time
+The point where total sales equal total costs | Break-even point | Peak point | Profit margin | Bankruptcy
+What makes a product different from competitors | Unique selling proposition | Price list | Business permit | Trademark fee
+
+## s-research2 | shs | Research | Quantitative Research Methods |
+A set of written questions used to gather data | Questionnaire | Hypothesis | Abstract | Bibliography
+Every member of the population has an equal chance to be picked | Simple random sampling | Convenience sampling | Purposive sampling | Snowball sampling
+Dividing the population into groups, then sampling from each | Stratified sampling | Simple random sampling | Quota sampling | Convenience sampling
+A test that compares the means of two groups | t-test | Chi-square test | Pearson r | Mode
+Shows how strongly two variables are related | Correlation | Mean | Frequency | Range
+A design where the researcher manipulates a variable | Experimental design | Descriptive design | Case study | Ethnography
+A design that describes things as they are | Descriptive design | Experimental design | Quasi-experiment | Action research
+An instrument giving consistent results each time | Reliability | Validity | Bias | Sampling
+An instrument measuring what it is supposed to measure | Validity | Reliability | Frequency | Randomness
+A scale from “strongly disagree” to “strongly agree” | Likert scale | Richter scale | pH scale | Kelvin scale
+
+## s-hazards | shs | Science | Natural Hazards |
+Belt of volcanoes and earthquakes around the Pacific Ocean | Ring of Fire | Equator | Milky Way | Tropic of Cancer
+Philippine agency that monitors volcanoes and earthquakes | PHIVOLCS | PAGASA | NDRRMC | DENR
+Giant sea waves caused by an undersea earthquake | Tsunami | Storm surge | Monsoon | El Niño
+Fast-moving flow of hot gas and volcanic material | Pyroclastic flow | Lahar | Landslide | Tornado
+Mudflow of volcanic ash and water | Lahar | Pyroclastic flow | Lava dome | Geyser
+Downward movement of soil and rock on a slope | Landslide | Lahar | Liquefaction | Erosion only
+The point on the surface directly above where an earthquake starts | Epicenter | Focus | Fault line | Crater
+Volcano in Zambales that erupted in 1991 | Mount Pinatubo | Mayon Volcano | Taal Volcano | Kanlaon Volcano
+When shaking makes wet soil act like a liquid | Liquefaction | Evaporation | Condensation | Sublimation
+Abnormal rise of seawater pushed by a typhoon | Storm surge | Tsunami | High tide | Flash flood

@@ -490,6 +490,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 <div id="modal" class="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 
+<script src="content.js"></script>
 <script>
 /* ======================= SETUP =======================
    1. Firebase console > Project settings > Your apps > Web app > copy the config values here.
@@ -737,10 +738,11 @@ mk('The legislative branch of the Philippines is called','Congress','Cabinet','S
 mk('Head of the judicial branch','Chief Justice','President','Senate President','Ombudsman'),
 mk('Year the current Philippine Constitution was ratified','1987','1986','1935','1973')]}
 ];
+if(Array.isArray(window.KUMPAS_MORE))BUILTIN.push(...window.KUMPAS_MORE.filter(x=>x&&x.id&&Array.isArray(x.items)&&!BUILTIN.some(b=>b.id===x.id)));
 const LEVELS=[{k:'elem',name:'Elementary',sub:'Grades 1–6'},{k:'jhs',name:'Junior High',sub:'Grades 7–10'},{k:'shs',name:'Senior High',sub:'Grades 11–12'},{k:'college',name:'College',sub:''}];
 const levelsOf=s=>Array.isArray(s.levels)?s.levels:(s.level?[s.level]:[]);
 const levelName=k=>(LEVELS.find(l=>l.k===k)||{name:''}).name;
-const COLORS={English:'var(--red)',Computer:'var(--blue)','Araling Panlipunan':'var(--sun)',Music:'var(--plum)',Science:'var(--leaf)',Math:'var(--teal)',Research:'var(--sky)',Economics:'var(--teal)',Filipino:'var(--red)',Psychology:'var(--plum)',Statistics:'var(--teal)','Media Literacy':'var(--blue)','Political Science':'var(--sun)'};
+const COLORS={English:'var(--red)',Computer:'var(--blue)','Araling Panlipunan':'var(--sun)',Music:'var(--plum)',Science:'var(--leaf)',Math:'var(--teal)',Research:'var(--sky)',Economics:'var(--teal)',Filipino:'var(--red)',Psychology:'var(--plum)',Statistics:'var(--teal)','Media Literacy':'var(--blue)','Political Science':'var(--sun)',GMRC:'var(--leaf)',TLE:'var(--leaf)','P.E. and Health':'var(--red)',Health:'var(--red)','Social Science':'var(--sun)',Business:'var(--teal)',History:'var(--sun)',Philosophy:'var(--plum)'};
 let custom=[];
 const allSets=()=>[...BUILTIN.map(s=>({...s,builtin:true})),...custom];
 const getSet=id=>{
@@ -778,8 +780,8 @@ Math:`<rect x="8" y="8" width="22" height="22" rx="6" fill="#fff"/><rect x="34" 
 Research:`<circle cx="27" cy="27" r="16" fill="#fff"/><circle cx="27" cy="27" r="10" fill="var(--c)" opacity=".45"/><path d="M39 39l14 14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
 Economics:`<rect x="8" y="36" width="10" height="18" rx="3" fill="#fff" opacity=".75"/><rect x="23" y="26" width="10" height="28" rx="3" fill="#fff"/><rect x="38" y="16" width="10" height="38" rx="3" fill="#fff" opacity=".75"/><path d="M8 24l14-10 10 6 22-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
 _:`<path d="M10 14c0-4 3-6 7-6h30c4 0 7 2 7 6v22c0 4-3 6-7 6H30l-12 10v-10h-1c-4 0-7-2-7-6z" fill="#fff"/><text x="32" y="35" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="var(--c)">?</text>`};
-const DARK_SUBJ={'Araling Panlipunan':1,'Political Science':1};
-const ICON_ALIAS={Filipino:'English',Statistics:'Economics','Media Literacy':'Computer','Political Science':'Araling Panlipunan',Psychology:'Research'};
+const DARK_SUBJ={'Araling Panlipunan':1,'Political Science':1,'Social Science':1,History:1};
+const ICON_ALIAS={Filipino:'English',Statistics:'Economics','Media Literacy':'Computer','Political Science':'Araling Panlipunan',Psychology:'Research',GMRC:'English',TLE:'Science','P.E. and Health':'Music',Health:'Science','Social Science':'Araling Panlipunan',Business:'Economics',History:'Araling Panlipunan',Philosophy:'Research'};
 function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS[ICON_ALIAS[s.subject]]||ICONS._,lock=!s.classSet&&((s.pro&&!isPro())||(isGuest()&&!guestSet(s))),glock=isGuest()&&!guestSet(s)&&!s.pro;
     return`<article class="set${DARK_SUBJ[s.subject]?' dark':''}${lock?' locked':''}" style="--c:${COLORS[s.subject]||'var(--sky)'}">
     <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}${s.community&&s.ownerName?' · by '+esc(s.ownerName):''}${!s.builtin&&s.visibility==='private'?' · Private':''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}${levelsOf(s).length&&!isGuest()?' · '+levelsOf(s).map(levelName).join(', '):''}</span></button>
