@@ -359,7 +359,35 @@ body.playing .fsBtn{display:inline-flex!important}
 body.playing.fs .fsExit{display:inline-flex!important}
 body.playing [data-act=join],body.playing #acctBtn{display:none}
 body.playing.fs .top{display:none}
-body.playing.fs #stage{min-height:calc(100svh - 80px)}
+body.playing.fs #vPlay.show{display:flex;flex-direction:column;height:100svh;overflow:hidden}
+body.playing.fs .pbar{flex:none}
+body.playing.fs #stage{flex:1;min-height:0;width:100%;max-width:min(1800px,97vw);justify-content:safe center;padding:clamp(10px,2.2vh,30px) clamp(14px,2.5vw,40px);overflow:auto;gap:clamp(12px,2.2vh,28px)}
+body.playing.fs #stage .qwrap .q,body.playing.fs #stage .popHead .q{font-size:clamp(28px,4.6vh,64px)}
+body.playing.fs #stage .tile{min-height:clamp(120px,24vh,320px);font-size:clamp(22px,3.4vh,44px)}
+body.playing.fs #stage .tile b{width:clamp(44px,5.5vh,70px);height:clamp(44px,5.5vh,70px);font-size:clamp(22px,3vh,36px)}
+body.playing.fs #stage .tfTile .tfIco{width:clamp(70px,13vh,150px);height:clamp(70px,13vh,150px)}
+body.playing.fs #stage .mt{min-height:clamp(70px,10vh,130px);font-size:clamp(17px,2.6vh,30px)}
+body.playing.fs #stage .mem{height:clamp(90px,19vh,230px)}
+body.playing.fs #stage .mem span{font-size:clamp(15px,2.4vh,28px)}
+body.playing.fs #stage .memGrid,body.playing.fs #stage .boxGrid{max-width:min(1500px,100%)}
+body.playing.fs #stage .boxGrid{grid-template-columns:repeat(auto-fit,minmax(clamp(130px,21vh,270px),1fr));max-width:min(1500px,100%,calc(var(--bx,4)*30vh));margin:0 auto;width:100%}
+body.playing.fs #stage .gbox b{font-size:clamp(18px,3vh,34px)}
+body.playing.fs #stage .sky,body.playing.fs #stage .moleField{min-height:0}
+body.playing.fs #stage .hole{height:clamp(160px,30vh,340px)}
+body.playing.fs #stage .mole .mbody{height:clamp(80px,14vh,170px)}
+body.playing.fs #stage .balloon{width:clamp(110px,15vh,210px)}
+body.playing.fs #stage .ddQ{font-size:clamp(17px,2.7vh,30px)}
+body.playing.fs #stage .ddSlot,body.playing.fs #stage .ddChip{font-size:clamp(16px,2.5vh,28px)}
+body.playing.fs #stage .ddSlot{min-height:clamp(60px,9vh,110px)}
+body.playing.fs #stage .spSlot,body.playing.fs #stage .spFix{width:clamp(44px,7.5vh,90px);height:clamp(52px,8.8vh,104px);font-size:clamp(26px,5vh,58px)}
+body.playing.fs #stage .spTile{width:clamp(48px,8vh,96px);height:clamp(54px,8.8vh,104px);font-size:clamp(28px,5.2vh,60px)}
+body.playing.fs #stage .gKey{height:clamp(44px,7vh,80px);font-size:clamp(18px,3vh,32px)}
+body.playing.fs #stage .gKeys{grid-template-columns:repeat(auto-fill,minmax(clamp(40px,6.5vh,76px),1fr))}
+body.playing.fs #stage .gBlanks{font-size:clamp(26px,5vh,60px);max-height:none}
+body.playing.fs #stage .wsArea{grid-template-columns:minmax(0,min(72vh,820px)) minmax(240px,1fr)}
+body.playing.fs #stage .wsC{font-size:clamp(14px,3vh,34px)}
+body.playing.fs #stage .wheelBox{width:min(100%,66vh,760px)}
+body.playing.fs #stage .fb{font-size:clamp(22px,3.4vh,42px)}
 .acctLoader{display:none;align-items:center;justify-content:center;gap:12px;min-height:260px;font:800 22px/1 var(--disp);color:var(--soft)}
 #boot{display:none}
 .acctLoading #boot{display:grid;position:fixed;inset:0;z-index:300;place-items:center;align-content:center;gap:16px;background:var(--blue);color:#fff;text-align:center}
