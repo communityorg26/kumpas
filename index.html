@@ -436,7 +436,14 @@ html.acctLoading #classBand,html.acctLoading #setGrid,html.acctLoading #tabs,htm
 .gClue{margin:0 0 4px;font:800 13px var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .gArea{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:clamp(14px,3vw,34px);align-items:center;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px clamp(12px,2.5vw,28px);box-shadow:0 7px 0 var(--line)}
 .gLeft{display:grid;justify-items:center;gap:6px}.gBunch{width:100%;max-width:220px;height:auto}
-.gBunch .gB{transition:opacity .3s,transform .3s;transform-origin:110px 120px}.gBunch .gB.gone{opacity:0;transform:translateY(-40px) scale(.6)}
+.gBunch{overflow:visible;animation:gFloat 6s ease-in-out infinite}
+@keyframes gFloat{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
+.gBunch .gB{transform-box:view-box;transform-origin:110px 178px;animation:gSway 4.2s ease-in-out infinite}
+@keyframes gSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.gBunch .gB.gone{display:none}
+.gBunch .gB.flyAway{animation:gAway 1.6s ease-in forwards}
+@keyframes gAway{0%{transform:translate(0,0);opacity:1}100%{transform:translate(calc(var(--ox) * -.6),-170px) rotate(-14deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.gBunch,.gBunch .gB{animation:none}}
 .gLives{font:800 16px var(--body);color:var(--soft)}
 .gRight{display:grid;gap:18px}
 .gBlanks{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;font:800 clamp(24px,3.2vw,36px)/1 var(--disp);max-height:150px;overflow:hidden}
@@ -1647,13 +1654,13 @@ guess(){
   const next=()=>{
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],word=answerOf(it),chars=[...word],need=new Set(chars.filter(ch=>LET.test(ch)).map(norm));
-    const got=new Set(),wrong=new Set();let done=false;
+    const got=new Set(),wrong=new Set();let done=false;S.gJust=false;
     setProg('Word '+(i+1)+' of '+list.length);
     const keys=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];if([...need].some(c=>c==='Ñ'||chars.some(ch=>ch.toUpperCase()==='Ñ')))keys.splice(14,0,'Ñ');
     const digits=[...need].filter(c=>/\d/.test(c)).length?[...'0123456789']:[];
     const extra=[...need].filter(c=>!keys.includes(c)&&!digits.includes(c));
-    const bunch=()=>`<svg viewBox="0 0 220 210" class="gBunch" aria-hidden="true">${[[60,58],[110,40],[160,58],[80,104],[140,104],[110,84]].map(([x,y],k)=>`<g class="gB${k<LIVES-wrong.size?'':' gone'}"><path d="M${x} ${y+30}Q${(x+110)/2} ${y+90} 110 178" fill="none" stroke="#6b7399" stroke-width="1.6"/><ellipse cx="${x}" cy="${y}" rx="25" ry="30" fill="${BC[k]}"/><ellipse cx="${x-9}" cy="${y-11}" rx="5" ry="10" transform="rotate(25 ${x-9} ${y-11})" fill="#fff" opacity=".5"/><path d="M${x-4} ${y+29}h8l-4 6z" fill="${BC[k]}"/></g>`).join('')}
-      <rect x="86" y="172" width="48" height="34" rx="6" fill="#8a5a2b"/><rect x="86" y="172" width="48" height="9" rx="4" fill="#a87443"/><path d="M110 172v34" stroke="#ffc21a" stroke-width="6"/></svg>`;
+    const bunch=()=>{const ph=-(performance.now()%6000)/1000,lost=LIVES-wrong.size;return`<svg viewBox="0 0 220 210" class="gBunch" style="animation-delay:${ph.toFixed(2)}s" aria-hidden="true">${[[60,58],[110,40],[160,58],[80,104],[140,104],[110,84]].map(([x,y],k)=>`<g class="gB${k<lost?'':k===lost&&S.gJust?' flyAway':' gone'}" style="--ox:${110-x}px;${k===lost&&S.gJust?'':`animation-delay:${(ph-k*.7).toFixed(2)}s`}"><path d="M${x} ${y+30}Q${(x+110)/2} ${y+90} 110 178" fill="none" stroke="#6b7399" stroke-width="1.6"/><ellipse cx="${x}" cy="${y}" rx="25" ry="30" fill="${BC[k]}"/><ellipse cx="${x-9}" cy="${y-11}" rx="5" ry="10" transform="rotate(25 ${x-9} ${y-11})" fill="#fff" opacity=".5"/><path d="M${x-4} ${y+29}h8l-4 6z" fill="${BC[k]}"/></g>`).join('')}
+      <rect x="86" y="172" width="48" height="34" rx="6" fill="#8a5a2b"/><rect x="86" y="172" width="48" height="9" rx="4" fill="#a87443"/><path d="M110 172v34" stroke="#ffc21a" stroke-width="6"/></svg>`};
     const blanks=()=>{let w=[],cur='';chars.forEach(ch=>{if(ch===' '){w.push(cur);cur=''}else cur+=LET.test(ch)?`<span class="gL${got.has(norm(ch))||done?' on':''}${done&&!got.has(norm(ch))?' miss':''}">${got.has(norm(ch))||done?esc(ch.toUpperCase()):''}</span>`:`<span class="gL fix">${esc(ch)}</span>`});w.push(cur);return w.map(x=>`<span class="gWord">${x}</span>`).join('')};
     const draw=()=>{
       stage().innerHTML=`<div class="qwrap">${promptHTML()}<p class="gClue">Clue</p><h2 class="q">${esc(it.q)}</h2></div>
@@ -1665,7 +1672,7 @@ guess(){
     draw();
     const say=(cls,t)=>{const fb=stage().querySelector('.fb');fb.className='fb '+cls;fb.textContent=t};
     stage().onclick=e=>{const b=e.target.closest('.gKey');if(!b||b.disabled||done)return;const k=b.dataset.g;
-      if(need.has(k)){got.add(k);sfx.ok()}else{wrong.add(k);sfx.bad()}
+      if(need.has(k)){got.add(k);S.gJust=false;sfx.ok()}else{wrong.add(k);S.gJust=true;sfx.bad()}
       const win=[...need].every(c=>got.has(c)),lose=wrong.size>=LIVES;
       if(win||lose)done=true;
       draw();
