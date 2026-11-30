@@ -10,6 +10,7 @@ rules_version = '2';
 //   results/{id}      scores students send when they finish a game (teacher sees all, student sees own)
 // memberships/{uid}   list of class codes a student has joined
 // sessions/{code}     6-digit game codes; players/{uid} and results/{id} inside
+// proRequests/{uid}   Pro upgrade requests. Give your own users/{uid} doc a field admin = true to approve them.
 service cloud.firestore {
   match /databases/{db}/documents {
 
@@ -20,6 +21,7 @@ service cloud.firestore {
     function maxSets() { return me().plan == 'pro' ? 200 : 3; }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
+    function isAdmin() { return signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('admin', false) == true; }
     function okSet(id) {
       return request.resource.data.keys().hasOnly(['ownerId', 'ownerName', 'title', 'subject', 'prompt', 'items', 'visibility', 'updatedAt'])
         && request.resource.data.ownerId == request.auth.uid
@@ -39,11 +41,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['plan', 'role', 'email', 'name', 'createdAt'])
         && request.resource.data.plan == 'free'
         && request.resource.data.role in roles();
-      // only allowed when an older account has no role yet
-      allow update: if isOwner(uid)
-        && !('role' in resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
-        && request.resource.data.role in roles();
+      // the user may set a missing role once; an admin may switch plan between free and pro
+      allow update: if (isOwner(uid)
+          && !('role' in resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in roles())
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
+          && request.resource.data.plan in ['free', 'pro']);
       allow delete: if false;
     }
 
@@ -141,6 +146,22 @@ service cloud.firestore {
           && request.resource.data.score <= 100000;
         allow update, delete: if false;
       }
+    }
+
+    // requests to upgrade to Pro; an admin approves them in the app
+    match /proRequests/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'status', 'at'])
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'pending';
+      allow update: if (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
+          && request.resource.data.status in ['approved', 'declined'])
+        || (isOwner(uid)
+          && resource.data.status == 'declined'
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'status', 'at'])
+          && request.resource.data.status == 'pending');
     }
 
     match /memberships/{uid} {

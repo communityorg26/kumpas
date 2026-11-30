@@ -209,6 +209,7 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .settings label{color:var(--soft);font-weight:600;font-size:15px}
 .settings b{display:block;font:800 20px/1.1 var(--disp);color:var(--ink);margin-bottom:2px}
 .fsBtn,.fsExit{display:none!important}
+.adm li{align-items:center;padding:10px 10px 10px 14px}.adm .small{margin:0;font-weight:600}.st{font-size:14px;padding:4px 12px;background:var(--line)}
 body.playing .fsBtn{display:inline-flex!important}
 body.playing.fs .fsExit{display:inline-flex!important}
 body.playing [data-act=join],body.playing #acctBtn{display:none}
@@ -409,6 +410,8 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 
 <section class="view" id="vHost"></section>
 
+<section class="view" id="vAdmin"></section>
+
 <div class="cur" id="cur0"></div><div class="cur" id="cur1"></div>
 <div id="cam" data-view="outline"><div class="vbox"><video id="vid" playsinline muted></video><canvas id="camCv" width="320" height="240"></canvas></div><p id="camMsg">Starting camera…</p></div>
 <div id="modal" class="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
@@ -423,7 +426,7 @@ const FREE_SET_LIMIT=3,PRO_SET_LIMIT=200;
 const GUEST_SETS=['b-fos','b-comp','b-math'];   /* sets guests can play without logging in */
 const GUEST_MODES=['quiz','tf'];
 const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20;     /* classes a teacher can create */               /* games guests can play without logging in */
-const UPGRADE_NOTE='Online payment is coming soon. For now, message the Kumpas team to upgrade your account to Pro.';
+const UPGRADE_NOTE='Online payment is coming soon. Tap Request Pro and the Kumpas team will contact you to turn on Pro.';
 /* ===================================================== */
 {
 const $=s=>document.querySelector(s);
@@ -1015,7 +1018,8 @@ async function onUser(u){
     else await ref.update({role});
     d=(await ref.get()).data();
   }
-  U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;store.set('kumpas.signedIn',true);
+  U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;U.admin=d.admin===true;store.set('kumpas.signedIn',true);
+  U.proReq=null;U.db.collection('proRequests').doc(u.uid).get().then(r=>{U.proReq=r.exists?r.data():null}).catch(()=>{});
   custom=[];
   U.community=[];U.communityLoaded=false;
   if(canCreate()){
@@ -1076,7 +1080,7 @@ function loginModal(reason){
   <button class="gbtn" data-act="g-login"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
   <div class="or"><span>or use your email</span></div>
   <form id="lgForm" novalidate>
-    ${U.signup?`<label for="lgName">Your name<input id="lgName" autocomplete="name" placeholder="e.g. Teacher Camille"></label>`:''}
+    ${U.signup?`<label for="lgName">Your name<input id="lgName" autocomplete="name"></label>`:''}
     <label for="lgEmail">Email<input id="lgEmail" type="email" autocomplete="email" placeholder="you@email.com"></label>
     <label for="lgPass">Password<input id="lgPass" type="password" autocomplete="${U.signup?'new-password':'current-password'}" placeholder="${U.signup?'At least 6 characters':''}"></label>
     <p class="err" id="lgErr"></p>
@@ -1109,7 +1113,7 @@ function accountModal(){
   openModal(`<h2>${esc(u.displayName||'Your account')}</h2><p>${esc(u.email||'')}</p>
   <p class="roleLine">${ROLE_ICON[U.role]||''}<span><b>${esc(r.name)} account</b><br>To change your account type, contact the Kumpas team.</span></p>
   ${usage}${isTeacher()?`<p class="small">${U.classes.length} of ${classLimit()} classes used</p>`:''}
-  <div class="row" style="margin-top:16px">${isPro()?'':'<button class="btn" data-act="upgrade">See Pro</button>'}<button class="btn alt" data-act="logout">Sign out</button></div>`);
+  <div class="row" style="margin-top:16px">${isPro()?'':'<button class="btn" data-act="upgrade">Upgrade to Pro</button>'}${U.admin?'<button class="btn alt" data-act="admin">Pro requests</button>':''}<button class="btn alt" data-act="logout">Sign out</button></div>`);
 }
 function upgradeModal(reason){
   openModal(`<h2>Kumpas Pro</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
@@ -1118,7 +1122,40 @@ function upgradeModal(reason){
     <div class="planCard pro"><b>Pro</b><ul><li>Everything in Free</li>${U.role==='student'?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${U.role==='teacher'?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul></div>
   </div>
   <p class="small">${esc(UPGRADE_NOTE)}</p>
-  ${U.user?'':'<button class="btn wide" data-act="acct">Log in first</button>'}`);
+  ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>'
+    :isPro()?'<p class="why">You already have Pro.</p>'
+    :U.proReq&&U.proReq.status==='pending'?'<button class="btn wide" disabled>Request sent. Waiting for approval</button>'
+    :`${U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}<button class="btn wide" data-act="pro-req">Request Pro</button>`}`);
+}
+async function requestPro(){
+  try{
+    const d={uid:U.user.uid,name:U.user.displayName||'',email:U.user.email||'',role:U.role||'',status:'pending',at:now()};
+    await U.db.collection('proRequests').doc(U.user.uid).set(d);
+    U.proReq=d;upgradeModal('');toast('Pro request sent. The Kumpas team will contact you at '+(U.user.email||'your email')+'.',6000);
+  }catch(e){console.error(e);toast(e.code==='permission-denied'?'Could not send: the database rules in Firebase need to be published again.':'Could not send the request. Check your internet connection.',7000)}
+}
+async function openAdmin(){
+  if(!U.admin)return;show('vAdmin');S.adminReqs=null;renderAdmin();
+  try{const q=await U.db.collection('proRequests').get();S.adminReqs=q.docs.map(x=>({...x.data(),uid:x.id})).sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||tsMs(b.at)-tsMs(a.at));renderAdmin()}
+  catch(e){console.error(e);toast('Could not load requests. Check that your account has admin turned on and the rules are published.',7000)}
+}
+function renderAdmin(){
+  const r=S.adminReqs,when=t=>{const m=tsMs(t);return m?new Date(m).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''};
+  const pend=r?r.filter(x=>x.status==='pending'):[],rest=r?r.filter(x=>x.status!=='pending'):[];
+  const row=x=>`<li><span><b>${esc(x.name||'(no name)')}</b><br><span class="small">${esc(x.email)} · ${esc(x.role)} · ${esc(when(x.at))}</span></span>${x.status==='pending'?`<span class="row"><button class="btn" data-act="adm-ok" data-id="${esc(x.uid)}">Approve</button><button class="mini" data-act="adm-no" data-id="${esc(x.uid)}">Decline</button></span>`:`<i class="plan ${x.status==='approved'?'pro':''} st">${x.status==='approved'?'Approved':'Declined'}</i>`}</li>`;
+  $('#vAdmin').innerHTML=`<div class="wrap"><button class="btn alt" data-act="home">← Home</button>
+  <div class="mHead"><span class="chip">Admin</span><h1>Pro requests</h1><p>Approve a request after the user has paid. Their account switches to Pro the next time they open the app.</p></div>
+  <section class="panel"><h2>Waiting (${pend.length})</h2>${r?(pend.length?`<ul class="clist adm">${pend.map(row).join('')}</ul>`:'<p class="small">No new requests.</p>'):'<p class="small">Loading…</p>'}</section>
+  ${rest.length?`<section class="panel"><h2>Done</h2><ul class="clist adm">${rest.map(row).join('')}</ul></section>`:''}</div>`;
+}
+async function decidePro(uid,ok){
+  try{
+    const b=U.db.batch();
+    if(ok)b.update(U.db.collection('users').doc(uid),{plan:'pro'});
+    b.update(U.db.collection('proRequests').doc(uid),{status:ok?'approved':'declined',decidedAt:now()});
+    await b.commit();
+    const x=S.adminReqs.find(y=>y.uid===uid);if(x)x.status=ok?'approved':'declined';renderAdmin();toast(ok?'Approved. They now have Pro.':'Request declined.');
+  }catch(e){console.error(e);toast('Could not update. Check that the rules are published.',6000)}
 }
 function canAddSet(n=1){
   if(custom.length+n<=setLimit())return true;
@@ -1163,7 +1200,7 @@ async function loadClasses(){
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);crypto.getRandomValues(r);return[...r].map(n=>A[n%A.length]).join('')}
 function newClassModal(){
   if(U.classes.length>=classLimit())return upgradeModal(isPro()?'You have reached '+PRO_CLASS_LIMIT+' classes.':'The Free plan includes '+FREE_CLASS_LIMIT+' classes. Go Pro for up to '+PRO_CLASS_LIMIT+'.');
-  openModal(`<h2>New class</h2><p>Students join with a code. You choose which sets they can play.</p><form id="clsForm"><label for="clsName">Class name<input id="clsName" maxlength="60" placeholder="e.g. Grade 9 Perseverance"></label><p class="err" id="clsErr"></p><button class="btn wide" type="submit">Create class</button></form>`);
+  openModal(`<h2>New class</h2><p>Students join with a code. You choose which sets they can play.</p><form id="clsForm"><label for="clsName">Class name<input id="clsName" maxlength="60"></label><p class="err" id="clsErr"></p><button class="btn wide" type="submit">Create class</button></form>`);
 }
 async function createClass(name){
   name=name.trim();if(!name)return($('#clsErr').textContent='Type a class name.');
@@ -1389,6 +1426,9 @@ document.addEventListener('click',e=>{
   else if(a==='logout'){closeModal();U.auth.signOut().then(()=>toast('Signed out'))}
   else if(a==='upgrade')upgradeModal('');
   else if(a==='mclose')closeModal();
+  else if(a==='pro-req')requestPro();
+  else if(a==='admin'){closeModal();openAdmin()}
+  else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
   else if(a==='join')openJoin('');
   else if(a==='fun'){const f=$('#jName');if(f){f.value=b.dataset.n;f.focus()}}
   else if(a==='fun-new'){S.join.fun=funNames();S.join.name=$('#jName').value;renderJoin()}
