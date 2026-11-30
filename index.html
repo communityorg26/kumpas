@@ -238,6 +238,11 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .tasks li{gap:10px}.tasks .btn{min-height:40px;padding:6px 16px}.tdone{opacity:.7}
 .plan.late{background:var(--red);color:#fff}
 .stRow{align-items:center}.stRow .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.levels{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 22px}
+.levels[hidden]{display:none}
+.lvl{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-weight:800;display:grid;text-align:left;line-height:1.15}
+.lvl small{font-weight:600;color:var(--soft);font-size:12px}
+.lvl.on{background:var(--blue);border-color:var(--blue);color:#fff}.lvl.on small{color:#dbe2ff}
 .resList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .resRow{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
 .resRow:hover{border-color:var(--blue)}
@@ -422,10 +427,11 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
         <button class="tab" data-act="filter" data-f="mine">My sets</button>
       </div>
     </div>
+    <div class="levels" id="levels" role="group" aria-label="Level"></div>
     <div class="acctLoader" role="status"><span class="spin"></span>Loading your account…</div>
     <div id="classBand"></div>
     <div class="grid" id="setGrid"></div>
-    <p class="libFoot" id="libFoot">Your own sets are saved in this browser only. <button class="link" data-act="export">Export my sets</button> to keep a backup, or <button class="link" data-act="import">import sets</button> from a file.</p>
+    <p class="libFoot" id="libFoot">Your sets are saved to your account. <button class="link" data-act="export">Export my sets</button> to keep a backup file, or <button class="link" data-act="import">import sets</button> from a file.</p>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
   </div>
 </section>
@@ -483,7 +489,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 
 /* ---------- Ready-made content ---------- */
 const BUILTIN=[
-{id:'b-fos',subject:'English',title:'Figures of Speech',prompt:'Which figure of speech is used?',items:[
+{id:'b-fos',levels:['jhs','shs'],subject:'English',title:'Figures of Speech',prompt:'Which figure of speech is used?',items:[
 mk('“Her smile was as bright as the sun.”','Simile','Metaphor','Hyperbole','Irony'),
 mk('“Time is a thief.”','Metaphor','Simile','Personification','Alliteration'),
 mk('“The wind whispered through the trees.”','Personification','Onomatopoeia','Simile','Oxymoron'),
@@ -492,7 +498,7 @@ mk('“Buzz! went the bees in the garden.”','Onomatopoeia','Personification','
 mk('“Peter Piper picked a peck of pickled peppers.”','Alliteration','Onomatopoeia','Metaphor','Oxymoron'),
 mk('“The room fell into a deafening silence.”','Oxymoron','Hyperbole','Irony','Simile'),
 mk('“The fire station burned down.”','Irony','Oxymoron','Personification','Metaphor')]},
-{id:'b-comp',subject:'Computer',title:'Parts of a Computer',prompt:'Which computer part is it?',items:[
+{id:'b-comp',levels:['elem','jhs'],subject:'Computer',title:'Parts of a Computer',prompt:'Which computer part is it?',items:[
 mk('The “brain” that processes instructions','CPU (processor)','RAM','Monitor','Power supply'),
 mk('Shows text, pictures and videos on a screen','Monitor','Printer','Keyboard','Motherboard'),
 mk('Short-term memory that is cleared when the computer shuts down','RAM','Hard drive','CPU (processor)','Monitor'),
@@ -501,7 +507,7 @@ mk('Used to type letters, numbers and symbols','Keyboard','Mouse','Monitor','Spe
 mk('Puts documents and pictures on paper','Printer','Scanner','Monitor','Speaker'),
 mk('Keeps your files saved even when the computer is off','Storage drive (HDD/SSD)','RAM','CPU (processor)','Motherboard'),
 mk('Moves the pointer and clicks things on the screen','Mouse','Keyboard','Printer','Webcam')]},
-{id:'b-ph',subject:'Araling Panlipunan',title:'Philippine Heroes and History',prompt:'',items:[
+{id:'b-ph',levels:['elem','jhs'],subject:'Araling Panlipunan',title:'Philippine Heroes and History',prompt:'',items:[
 mk('National hero who wrote Noli Me Tangere','José Rizal','Andrés Bonifacio','Apolinario Mabini','Emilio Aguinaldo'),
 mk('Founded the Katipunan in 1892','Andrés Bonifacio','José Rizal','Emilio Jacinto','Gregorio del Pilar'),
 mk('First president of the Philippines','Emilio Aguinaldo','Manuel L. Quezon','José Rizal','Apolinario Mabini'),
@@ -510,7 +516,7 @@ mk('Called the “Brains of the Revolution”','Apolinario Mabini','Andrés Boni
 mk('Date Philippine independence was declared in Kawit, Cavite','June 12, 1898','July 4, 1946','August 26, 1896','December 30, 1896'),
 mk('Known as Tandang Sora, the “Mother of the Katipunan”','Melchora Aquino','Gabriela Silang','Teresa Magbanua','Gregoria de Jesús'),
 mk('Young general who died defending Tirad Pass in 1899','Gregorio del Pilar','Antonio Luna','Emilio Aguinaldo','Andrés Bonifacio')]},
-{id:'b-music',subject:'Music',title:'Elements of Music',prompt:'Which element of music is it?',items:[
+{id:'b-music',levels:['elem','jhs'],subject:'Music',title:'Elements of Music',prompt:'Which element of music is it?',items:[
 mk('How fast or slow the music is','Tempo','Dynamics','Pitch','Timbre'),
 mk('How loud or soft the music is','Dynamics','Tempo','Rhythm','Melody'),
 mk('How high or low a sound is','Pitch','Tempo','Form','Dynamics'),
@@ -519,7 +525,7 @@ mk('The tune you can hum or sing','Melody','Rhythm','Form','Dynamics'),
 mk('Two or more notes sounding at the same time','Harmony','Melody','Tempo','Pitch'),
 mk('The tone color that makes a flute sound different from a guitar','Timbre','Pitch','Harmony','Rhythm'),
 mk('The plan or structure of a song, like verse and chorus','Form','Melody','Timbre','Tempo')]},
-{id:'b-matter',subject:'Science',title:'States of Matter',prompt:'',items:[
+{id:'b-matter',levels:['elem','jhs'],subject:'Science',title:'States of Matter',prompt:'',items:[
 mk('Has a definite shape and a definite volume','Solid','Liquid','Gas','Plasma'),
 mk('Keeps its volume but takes the shape of its container','Liquid','Solid','Gas','Crystal'),
 mk('Spreads out to fill any container','Gas','Liquid','Solid','Gel'),
@@ -528,7 +534,7 @@ mk('A gas changing into a liquid','Condensation','Evaporation','Sublimation','Me
 mk('A solid changing into a liquid','Melting','Freezing','Condensation','Evaporation'),
 mk('A liquid changing into a solid','Freezing','Melting','Sublimation','Evaporation'),
 mk('A solid changing directly into a gas, like dry ice','Sublimation','Evaporation','Melting','Condensation')]},
-{id:'b-math',subject:'Math',title:'Quick Math Warm-up',prompt:'',items:[
+{id:'b-math',levels:['elem'],subject:'Math',title:'Quick Math Warm-up',prompt:'',items:[
 mk('7 × 8 = ?','56','54','58','64'),
 mk('9 × 6 = ?','54','52','56','63'),
 mk('144 ÷ 12 = ?','12','11','13','14'),
@@ -537,7 +543,7 @@ mk('25% of 80 = ?','20','16','25','40'),
 mk('Area of a 5 cm by 3 cm rectangle','15 cm²','8 cm²','16 cm²','30 cm²'),
 mk('3² + 4² = ?','25','7','14','49'),
 mk('0.5 × 0.4 = ?','0.2','0.02','2','0.9')]},
-{id:'p-pos',pro:true,subject:'English',title:'Parts of Speech',prompt:'Which part of speech is it?',items:[
+{id:'p-pos',levels:['elem','jhs'],pro:true,subject:'English',title:'Parts of Speech',prompt:'Which part of speech is it?',items:[
 mk('Names a person, place, thing or idea','Noun','Verb','Adjective','Adverb'),
 mk('Shows an action or a state of being','Verb','Noun','Pronoun','Preposition'),
 mk('Describes a noun','Adjective','Adverb','Verb','Conjunction'),
@@ -546,7 +552,7 @@ mk('Takes the place of a noun','Pronoun','Noun','Preposition','Verb'),
 mk('Shows how a noun relates to another word (in, on, under)','Preposition','Conjunction','Adverb','Pronoun'),
 mk('Joins words or groups of words (and, but, or)','Conjunction','Preposition','Interjection','Adjective'),
 mk('Shows strong feeling (Wow! Ouch!)','Interjection','Conjunction','Noun','Adverb')]},
-{id:'p-net',pro:true,subject:'Computer',title:'Internet Safety',prompt:'',items:[
+{id:'p-net',levels:['elem','jhs','shs'],pro:true,subject:'Computer',title:'Internet Safety',prompt:'',items:[
 mk('A strong password has…','Letters, numbers and symbols','Only your name','Only your birthday','123456'),
 mk('A fake message that tricks you into giving your password','Phishing','Streaming','Uploading','Browsing'),
 mk('Harmful software that can damage a computer or steal data','Malware','Firmware','Hardware','Freeware'),
@@ -555,7 +561,7 @@ mk('A stranger online asks for your home address. What do you do?','Don’t shar
 mk('The trail of posts, photos and comments you leave online','Digital footprint','Firewall','Browser','Bandwidth'),
 mk('A lock icon and “https” in the address bar mean…','The connection is encrypted','The site is free','The site has no ads','The page loads faster'),
 mk('An extra login step, like a code sent to your phone','Two-factor authentication','Pop-up blocker','Autocomplete','Screen saver')]},
-{id:'p-geo',pro:true,subject:'Araling Panlipunan',title:'Philippine Geography',prompt:'',items:[
+{id:'p-geo',levels:['elem','jhs'],pro:true,subject:'Araling Panlipunan',title:'Philippine Geography',prompt:'',items:[
 mk('Largest island in the Philippines','Luzon','Mindanao','Samar','Palawan'),
 mk('Capital of the Philippines','Manila','Quezon City','Cebu City','Davao City'),
 mk('Highest mountain in the Philippines','Mount Apo','Mount Pulag','Mayon Volcano','Mount Banahaw'),
@@ -563,9 +569,38 @@ mk('Longest river in the Philippines','Cagayan River','Pasig River','Agusan Rive
 mk('Largest lake in the Philippines','Laguna de Bay','Lake Lanao','Taal Lake','Lake Buhi'),
 mk('Volcano in Albay famous for its near-perfect cone','Mayon Volcano','Taal Volcano','Mount Pinatubo','Kanlaon Volcano'),
 mk('Province where the Chocolate Hills are found','Bohol','Cebu','Leyte','Samar'),
-mk('About how many islands make up the Philippines?','About 7,641','About 1,500','About 3,000','About 12,000')]}
+mk('About how many islands make up the Philippines?','About 7,641','About 1,500','About 3,000','About 12,000')]},
+{id:'b-plant',levels:['elem'],subject:'Science',title:'Parts of a Plant',prompt:'Which part of the plant is it?',items:[
+mk('Takes in water and nutrients from the soil','Roots','Leaves','Flower','Seed'),
+mk('Holds the plant up and carries water to the leaves','Stem','Roots','Fruit','Petals'),
+mk('Makes food for the plant using sunlight','Leaves','Roots','Stem','Seed'),
+mk('The part where seeds are made','Flower','Leaves','Roots','Stem'),
+mk('Covers and protects the seeds','Fruit','Roots','Leaves','Stem'),
+mk('Can grow into a new plant','Seed','Fruit','Leaves','Petals'),
+mk('Colorful parts of a flower that attract bees and butterflies','Petals','Roots','Seed','Stem')]},
+{id:'b-research',levels:['shs'],subject:'Research',title:'Research Basics',prompt:'',items:[
+mk('A testable prediction about the result of a study','Hypothesis','Conclusion','Title','Abstract'),
+mk('The variable the researcher changes or controls','Independent variable','Dependent variable','Constant','Sample'),
+mk('The variable that is measured to see the effect','Dependent variable','Independent variable','Population','Hypothesis'),
+mk('The whole group the researcher wants to learn about','Population','Sample','Respondent','Variable'),
+mk('A smaller group chosen from the population to study','Sample','Population','Census','Instrument'),
+mk('Research that uses numbers and statistics','Quantitative research','Qualitative research','Literature review','Case study'),
+mk('Research that explores experiences and meanings through words','Qualitative research','Quantitative research','Experiment','Survey'),
+mk('The part that summarizes what earlier studies found','Review of related literature','Methodology','Recommendations','Appendix')]},
+{id:'b-econ',levels:['college','shs'],subject:'Economics',title:'Intro to Economics',prompt:'',items:[
+mk('Resources are limited while human wants are unlimited','Scarcity','Inflation','Surplus','Profit'),
+mk('The value of the next best option you give up','Opportunity cost','Sunk cost','Fixed cost','Marginal cost'),
+mk('As price goes up, the quantity people buy goes down','Law of demand','Law of supply','Inflation','Elasticity'),
+mk('As price goes up, the quantity sellers offer goes up','Law of supply','Law of demand','Scarcity','Monopoly'),
+mk('A general rise in prices over time','Inflation','Deflation','Recession','Surplus'),
+mk('The total value of goods and services produced in a country in a year','Gross Domestic Product (GDP)','Inflation rate','National debt','Trade balance'),
+mk('A market with only one seller','Monopoly','Oligopoly','Perfect competition','Monopsony'),
+mk('When quantity supplied is greater than quantity demanded','Surplus','Shortage','Equilibrium','Scarcity')]}
 ];
-const COLORS={English:'var(--red)',Computer:'var(--blue)','Araling Panlipunan':'var(--sun)',Music:'var(--plum)',Science:'var(--leaf)',Math:'var(--teal)'};
+const LEVELS=[{k:'elem',name:'Elementary',sub:'Grades 1–6'},{k:'jhs',name:'Junior High',sub:'Grades 7–10'},{k:'shs',name:'Senior High',sub:'Grades 11–12'},{k:'college',name:'College',sub:''}];
+const levelsOf=s=>Array.isArray(s.levels)?s.levels:(s.level?[s.level]:[]);
+const levelName=k=>(LEVELS.find(l=>l.k===k)||{name:''}).name;
+const COLORS={English:'var(--red)',Computer:'var(--blue)','Araling Panlipunan':'var(--sun)',Music:'var(--plum)',Science:'var(--leaf)',Math:'var(--teal)',Research:'var(--sky)',Economics:'var(--teal)'};
 let custom=[];
 const allSets=()=>[...BUILTIN.map(s=>({...s,builtin:true})),...custom];
 const getSet=id=>{
@@ -576,7 +611,7 @@ const getSet=id=>{
 const saveCustom=(changed=[],removed=[])=>{if(U.user){const p=saveCloud(changed,removed);syncClasses();return p}if(!store.set('kumpas.sets.v1',custom)) toast('Could not save in this browser. Use Export to keep a copy.')};
 
 /* ---------- Shared state ---------- */
-const S={set:null,mode:null,scores:[0,0],filter:'all',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview','outline')};
+const S={set:null,mode:null,scores:[0,0],filter:'all',level:'all',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview','outline')};
 let tos=[],ivs=[],raf=0;
 const later=(f,ms)=>{const t=setTimeout(f,ms);tos.push(t);return t};
 const every=(f,ms)=>{const t=setInterval(f,ms);ivs.push(t);return t};
@@ -600,17 +635,23 @@ Computer:`<rect x="8" y="12" width="48" height="32" rx="5" fill="#fff"/><rect x=
 Music:`<path d="M24 46V16l26-6v30" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cx="18" cy="47" rx="8" ry="6" fill="#fff"/><ellipse cx="44" cy="41" rx="8" ry="6" fill="#fff"/><path d="M24 24l26-6" stroke="#fff" stroke-width="5"/>`,
 Science:`<path d="M25 8h14M27 8v16L12 50c-2 4 1 7 5 7h30c4 0 7-3 5-7L37 24V8" fill="#fff"/><path d="M18 42h28l5 9c1 2 0 3-2 3H15c-2 0-3-1-2-3z" fill="var(--c)" opacity=".5"/><circle cx="28" cy="47" r="2.5" fill="#fff"/><circle cx="36" cy="44" r="1.8" fill="#fff"/>`,
 Math:`<rect x="8" y="8" width="22" height="22" rx="6" fill="#fff"/><rect x="34" y="8" width="22" height="22" rx="6" fill="#fff" opacity=".75"/><rect x="8" y="34" width="22" height="22" rx="6" fill="#fff" opacity=".75"/><rect x="34" y="34" width="22" height="22" rx="6" fill="#fff"/><g stroke="var(--c)" stroke-width="3.5" stroke-linecap="round"><path d="M19 13v12M13 19h12M40 19h10M14 40l10 10M24 40l-10 10M40 43h10M40 49h10"/></g>`,
+Research:`<circle cx="27" cy="27" r="16" fill="#fff"/><circle cx="27" cy="27" r="10" fill="var(--c)" opacity=".45"/><path d="M39 39l14 14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`,
+Economics:`<rect x="8" y="36" width="10" height="18" rx="3" fill="#fff" opacity=".75"/><rect x="23" y="26" width="10" height="28" rx="3" fill="#fff"/><rect x="38" y="16" width="10" height="38" rx="3" fill="#fff" opacity=".75"/><path d="M8 24l14-10 10 6 22-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
 _:`<path d="M10 14c0-4 3-6 7-6h30c4 0 7 2 7 6v22c0 4-3 6-7 6H30l-12 10v-10h-1c-4 0-7-2-7-6z" fill="#fff"/><text x="32" y="35" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="var(--c)">?</text>`};
 const DARK_SUBJ={'Araling Panlipunan':1};
 function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS._,lock=!s.classSet&&((s.pro&&!isPro())||(isGuest()&&!guestSet(s))),glock=isGuest()&&!guestSet(s)&&!s.pro;
     return`<article class="set${DARK_SUBJ[s.subject]?' dark':''}${lock?' locked':''}" style="--c:${COLORS[s.subject]||'var(--sky)'}">
-    <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}${s.community&&s.ownerName?' · by '+esc(s.ownerName):''}${!s.builtin&&s.visibility==='private'?' · Private':''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}</span></button>
+    <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}${s.community&&s.ownerName?' · by '+esc(s.ownerName):''}${!s.builtin&&s.visibility==='private'?' · Private':''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}${levelsOf(s).length&&!isGuest()?' · '+levelsOf(s).map(levelName).join(', '):''}</span></button>
     <div class="setFoot"><button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
 function renderHome(){
   document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f===S.filter));
   if(S.filter==='community'&&!isGuest()&&!U.communityLoaded)loadCommunity();
-  const list=S.filter==='community'?(U.community||[]).map(x=>({...x,id:'p|'+x.id,builtin:true,community:true})):allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)));
   const g=isGuest();
+  S.level=store.get('kumpas.level','all');
+  $('#levels').hidden=g;
+  $('#levels').innerHTML=[{k:'all',name:'All levels',sub:''},...LEVELS].map(l=>`<button class="lvl${S.level===l.k?' on':''}" data-act="level" data-f="${l.k}">${l.name}${l.sub?`<small>${l.sub}</small>`:''}</button>`).join('');
+  const lvOk=s=>g||S.level==='all'||levelsOf(s).includes(S.level);
+  const list=(S.filter==='community'?(U.community||[]).map(x=>({...x,id:'p|'+x.id,builtin:true,community:true})):allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)))).filter(lvOk);
   $('#libFoot').hidden=g||!canCreate();
   $('#tabs').hidden=g;
   $('#classBand').innerHTML=(isTeacher()?'':joinBoxHTML())+classBandHTML();
@@ -837,8 +878,8 @@ pop(){
 let ed=null;
 const blank=()=>({q:'',c:['','','',''],a:0});
 function openEditor(src,asCopy){
-  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',visibility:asCopy?'public':(src.visibility||'public'),items:src.items.map(it=>({q:it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
-    :{id:null,title:'',subject:'',prompt:'',visibility:'public',items:[blank(),blank(),blank()]};
+  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),items:src.items.map(it=>({q:it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
+    :{id:null,title:'',subject:'',prompt:'',level:(S.level&&S.level!=='all')?S.level:'',visibility:'public',items:[blank(),blank(),blank()]};
   show('vEdit');renderEditor();
 }
 function renderEditor(){
@@ -848,6 +889,7 @@ function renderEditor(){
   <div class="panel grid3">
     <label for="edTitle">Title<input id="edTitle" data-f="title" value="${esc(ed.title)}" placeholder="e.g. Parts of a Plant"></label>
     <label for="edSubject">Subject<input id="edSubject" data-f="subject" list="subjList" value="${esc(ed.subject)}" placeholder="e.g. Science"></label>
+    <label for="edLevel">Level<select id="edLevel" data-f="level"><option value="">Any level</option>${LEVELS.map(l=>`<option value="${l.k}" ${ed.level===l.k?'selected':''}>${l.name}${l.sub?' ('+l.sub+')':''}</option>`).join('')}</select></label>
     <label for="edPrompt">Instruction above each question (optional)<input id="edPrompt" data-f="prompt" value="${esc(ed.prompt)}" placeholder="e.g. Which planet is it?"></label>
     <datalist id="subjList">${Object.keys(COLORS).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
   </div>
@@ -886,7 +928,7 @@ function saveEditor(){
   }
   if(!items.length)return err('Add at least one question.');
   if(ed.visibility==='private'&&!isPro())return err('Private sets are a Pro feature. Choose Everyone, or go Pro.');
-  const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),items,visibility:ed.visibility==='private'?'private':'public'};
+  const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',items,visibility:ed.visibility==='private'?'private':'public'};
   const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
   saveCustom([set]);toast('Saved “'+set.title+'”'+(set.visibility==='private'?' (private)':' and shared in Community'));S.filter='mine';ed=null;S.set=set;show('vModes');renderModes();
 }
@@ -1087,11 +1129,11 @@ async function onUser(u){
 }
 function localSets(){const v=store.get('kumpas.sets.v1',[]);return Array.isArray(v)?v:[]}
 function newId(){const r=new Uint32Array(2);crypto.getRandomValues(r);return'u'+Date.now().toString(36)+r[0].toString(36)}
-function fromDoc(id,d){return{id,title:d.title,subject:d.subject||'',prompt:d.prompt||'',items:Array.isArray(d.items)?d.items:[],visibility:d.visibility==='private'?'private':'public',ownerName:d.ownerName||''}}
+function fromDoc(id,d){return{id,title:d.title,subject:d.subject||'',prompt:d.prompt||'',level:d.level||'',items:Array.isArray(d.items)?d.items:[],visibility:d.visibility==='private'?'private':'public',ownerName:d.ownerName||''}}
 function saveCloud(changed=[],removed=[]){
   const db=U.db,uid=U.user.uid,b=db.batch(),ts=firebase.firestore.FieldValue.serverTimestamp();
   b.set(db.collection('libraries').doc(uid),{ids:custom.map(x=>x.id),updatedAt:ts});
-  changed.forEach(st=>b.set(db.collection('sets').doc(st.id),{ownerId:uid,ownerName:U.user.displayName||'Kumpas user',title:st.title,subject:st.subject||'',prompt:st.prompt||'',
+  changed.forEach(st=>b.set(db.collection('sets').doc(st.id),{ownerId:uid,ownerName:U.user.displayName||'Kumpas user',title:st.title,subject:st.subject||'',prompt:st.prompt||'',level:st.level||'',
     items:st.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a})),visibility:st.visibility==='private'?'private':'public',updatedAt:ts}));
   removed.forEach(id=>b.delete(db.collection('sets').doc(id)));
   return b.commit().then(()=>{U.communityLoaded=false})
@@ -1599,6 +1641,7 @@ document.addEventListener('click',e=>{
   else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
   else if(a==='join')openJoin('');
   else if(a==='results')openResults();
+  else if(a==='level'){store.set('kumpas.level',b.dataset.f);renderHome()}
   else if(a==='as-task')assignTask(false);
   else if(a==='as-live')assignTask(true);
   else if(a==='task-view')openTask(id);

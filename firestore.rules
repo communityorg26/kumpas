@@ -26,7 +26,7 @@ service cloud.firestore {
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
     function isAdmin() { return ownerEmail() || (signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('admin', false) == true); }
     function okSet(id) {
-      return request.resource.data.keys().hasOnly(['ownerId', 'ownerName', 'title', 'subject', 'prompt', 'items', 'visibility', 'updatedAt'])
+      return request.resource.data.keys().hasOnly(['ownerId', 'ownerName', 'title', 'subject', 'prompt', 'level', 'items', 'visibility', 'updatedAt'])
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.title is string
         && request.resource.data.title.size() > 0
