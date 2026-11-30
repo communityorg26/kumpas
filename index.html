@@ -227,6 +227,12 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .set.locked .setMain .ico{opacity:.5}
 .guestBar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid var(--sun);border-radius:20px;padding:14px 18px;margin:-6px 0 22px}
 .guestBar[hidden]{display:none}
+.vis{display:grid;gap:10px}
+.visOpt{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:15px;color:var(--soft);border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.visOpt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
+.visOpt b{display:block;color:var(--ink);font-size:16px}
+.visOpt:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.visOpt.proOnly{opacity:.8}
 .tab[hidden],.tabs[hidden]{display:none}
 .cband{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px 20px;margin:-6px 0 26px}
 .cbHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -319,6 +325,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
       <div class="tabs" id="tabs">
         <button class="tab on" data-act="filter" data-f="all">All</button>
         <button class="tab" data-act="filter" data-f="ready">Ready-made</button>
+        <button class="tab" data-act="filter" data-f="community">Community</button>
         <button class="tab" data-act="filter" data-f="mine">My sets</button>
       </div>
     </div>
@@ -458,8 +465,9 @@ const allSets=()=>[...BUILTIN.map(s=>({...s,builtin:true})),...custom];
 const getSet=id=>{
   if(id&&id.startsWith('c|')){const[,code,sid]=id.split('|');const c=[...U.joined,...U.classes].find(x=>x.code===code),st=c&&c.sets.find(x=>x.id===sid);
     return st?{...st,id,srcId:sid,classCode:code,className:c.name,builtin:true,classSet:true}:null}
+  if(id&&id.startsWith('p|')){const st=(U.community||[]).find(x=>'p|'+x.id===id);return st?{...st,id,srcId:st.id,builtin:true,community:true}:null}
   return allSets().find(s=>s.id===id)};
-const saveCustom=()=>{if(U.user){const p=saveCloud();syncClasses();return p}if(!store.set('kumpas.sets.v1',custom)) toast('Could not save in this browser. Use Export to keep a copy.')};
+const saveCustom=(changed=[],removed=[])=>{if(U.user){const p=saveCloud(changed,removed);syncClasses();return p}if(!store.set('kumpas.sets.v1',custom)) toast('Could not save in this browser. Use Export to keep a copy.')};
 
 /* ---------- Shared state ---------- */
 const S={set:null,mode:null,scores:[0,0],filter:'all',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview','outline')};
@@ -489,11 +497,12 @@ _:`<path d="M10 14c0-4 3-6 7-6h30c4 0 7 2 7 6v22c0 4-3 6-7 6H30l-12 10v-10h-1c-4
 const DARK_SUBJ={'Araling Panlipunan':1};
 function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS._,lock=!s.classSet&&((s.pro&&!isPro())||(isGuest()&&!guestSet(s))),glock=isGuest()&&!guestSet(s)&&!s.pro;
     return`<article class="set${DARK_SUBJ[s.subject]?' dark':''}${lock?' locked':''}" style="--c:${COLORS[s.subject]||'var(--sky)'}">
-    <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}</span></button>
+    <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}${s.community&&s.ownerName?' · by '+esc(s.ownerName):''}${!s.builtin&&s.visibility==='private'?' · Private':''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}</span></button>
     <div class="setFoot"><button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
 function renderHome(){
   document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f===S.filter));
-  const list=allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)));
+  if(S.filter==='community'&&!isGuest()&&!U.communityLoaded)loadCommunity();
+  const list=S.filter==='community'?(U.community||[]).map(x=>({...x,id:'p|'+x.id,builtin:true,community:true})):allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)));
   const g=isGuest();
   $('#libFoot').hidden=g||!canCreate();
   $('#tabs').hidden=g;
@@ -504,7 +513,7 @@ function renderHome(){
   const make=S.filter==='ready'||g||!canCreate()?'':g?`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Log in free to create and save your own sets.</span></button>`:`<button class="makeNew" data-act="new"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></i><b>Make your own set</b><span>Type your questions, or paste a whole list at once.</span></button>`;
   const mineTab=document.querySelector('#tabs [data-f=mine]');if(mineTab)mineTab.textContent=isGuest()?'My sets':'My sets ('+custom.length+'/'+setLimit()+')';
   const cards=list.map(cardHTML).join('');
-  $('#setGrid').innerHTML=make+(cards||(S.filter==='mine'?`<p class="empty">No sets of your own yet. Make one, or import a file you exported before.</p>`:''));
+  $('#setGrid').innerHTML=(S.filter==='community'?'':make)+(cards||(S.filter==='mine'?`<p class="empty">No sets of your own yet. Make one, or import a file you exported before.</p>`:S.filter==='community'?`<p class="empty">${U.communityLoaded?'No shared sets yet. Sets other users make will show up here.':'Loading shared sets…'}</p>`:''));
 }
 
 /* ---------- Mode picker ---------- */
@@ -716,8 +725,8 @@ pop(){
 let ed=null;
 const blank=()=>({q:'',c:['','','',''],a:0});
 function openEditor(src,asCopy){
-  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',items:src.items.map(it=>({q:it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
-    :{id:null,title:'',subject:'',prompt:'',items:[blank(),blank(),blank()]};
+  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',visibility:asCopy?'public':(src.visibility||'public'),items:src.items.map(it=>({q:it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
+    :{id:null,title:'',subject:'',prompt:'',visibility:'public',items:[blank(),blank(),blank()]};
   show('vEdit');renderEditor();
 }
 function renderEditor(){
@@ -729,6 +738,10 @@ function renderEditor(){
     <label for="edSubject">Subject<input id="edSubject" data-f="subject" list="subjList" value="${esc(ed.subject)}" placeholder="e.g. Science"></label>
     <label for="edPrompt">Instruction above each question (optional)<input id="edPrompt" data-f="prompt" value="${esc(ed.prompt)}" placeholder="e.g. Which planet is it?"></label>
     <datalist id="subjList">${Object.keys(COLORS).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+  </div>
+  <div class="panel vis"><b>Who can see this set?</b>
+    <label class="visOpt"><input type="radio" name="vis" data-f="visibility" value="public" ${ed.visibility!=='private'?'checked':''}><span><b>Everyone</b>Shared in Community so other teachers and students can play it.</span></label>
+    <label class="visOpt${isPro()?'':' proOnly'}"><input type="radio" name="vis" data-f="visibility" value="private" ${ed.visibility==='private'?'checked':''}><span><b>Only me${isPro()?'':' <i class="plan pro">Pro</i>'}</b>Private. Only you (and classes you add it to) can see it.</span></label>
   </div>
   <div id="edList">${ed.items.map((it,i)=>`<div class="panel">
     <div class="qtop"><b>Question ${i+1}</b><button class="mini" data-act="ed-del" data-i="${i}">Remove</button></div>
@@ -744,7 +757,7 @@ function renderEditor(){
 }
 $('#vEdit').addEventListener('input',e=>{
   const t=e.target,f=t.dataset.f;if(!f||!ed)return;const i=+t.dataset.i,k=+t.dataset.k;
-  if(f==='q')ed.items[i].q=t.value;else if(f==='c')ed.items[i].c[k]=t.value;else if(f==='a')ed.items[i].a=k;else if(f!=='quick')ed[f]=t.value;
+  if(f==='q')ed.items[i].q=t.value;else if(f==='c')ed.items[i].c[k]=t.value;else if(f==='a')ed.items[i].a=k;else if(f==='visibility'){if(t.value==='private'&&!isPro()){t.checked=false;$('[name=vis][value=public]').checked=true;ed.visibility='public';return upgradeModal('Private sets are a Pro feature. Free sets are shared with everyone in Community.')}ed.visibility=t.value}else if(f!=='quick')ed[f]=t.value;
 });
 function saveEditor(){
   const err=m=>{$('#edErr').textContent=m;window.scrollTo(0,0)};
@@ -760,9 +773,10 @@ function saveEditor(){
     items.push({q,c:cs,a});
   }
   if(!items.length)return err('Add at least one question.');
-  const set={id:ed.id||'u'+Date.now().toString(36),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),items};
+  if(ed.visibility==='private'&&!isPro())return err('Private sets are a Pro feature. Choose Everyone, or go Pro.');
+  const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),items,visibility:ed.visibility==='private'?'private':'public'};
   const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
-  saveCustom();toast('Saved “'+set.title+'”');S.filter='mine';ed=null;S.set=set;show('vModes');renderModes();
+  saveCustom([set]);toast('Saved “'+set.title+'”'+(set.visibility==='private'?' (private)':' and shared in Community'));S.filter='mine';ed=null;S.set=set;show('vModes');renderModes();
 }
 function quickAdd(){
   const lines=$('#edQuick').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=3&&p[0]&&p[1]);
@@ -781,11 +795,11 @@ function exportSets(){
 }
 $('#importFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.sets;if(!Array.isArray(arr))throw 0;let n=0;
+  try{const d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.sets;if(!Array.isArray(arr))throw 0;let n=0;const added=[];
     arr.forEach(s=>{if(!s||typeof s.title!=='string'||!Array.isArray(s.items))return;
       const items=s.items.filter(it=>it&&typeof it.q==='string'&&Array.isArray(it.c)&&it.c.length>=2).map(it=>({q:String(it.q),c:it.c.slice(0,4).map(String),a:clamp(+it.a||0,0,Math.min(3,it.c.length-1))}));
-      if(items.length&&custom.length<setLimit()){custom.push({id:'u'+Date.now().toString(36)+n,title:s.title,subject:String(s.subject||''),prompt:String(s.prompt||''),items});n++}});
-    saveCustom();S.filter='mine';renderHome();toast(n?'Imported '+n+' set'+(n===1?'':'s')+(custom.length>=setLimit()?' (plan limit reached)':''):custom.length>=setLimit()?'Your plan is full. Delete a set or go Pro to import more.':'No sets found in that file.')}
+      if(items.length&&custom.length<setLimit()){const ns={id:newId(),title:s.title,subject:String(s.subject||''),prompt:String(s.prompt||''),items,visibility:s.visibility==='private'&&isPro()?'private':'public'};custom.push(ns);added.push(ns);n++}});
+    saveCustom(added);S.filter='mine';renderHome();toast(n?'Imported '+n+' set'+(n===1?'':'s')+(custom.length>=setLimit()?' (plan limit reached)':''):custom.length>=setLimit()?'Your plan is full. Delete a set or go Pro to import more.':'No sets found in that file.')}
   catch(err){toast('That file could not be read. Choose a file exported from Kumpas.')}
 };
 
@@ -928,7 +942,7 @@ async function initFirebase(){
   renderAccount();
 }
 async function onUser(u){
-  if(!u){const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
+  if(!u){const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];U.community=[];U.communityLoaded=false;custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
   U.user=u;
   const ref=U.db.collection('users').doc(u.uid);let snap=await ref.get(),d=snap.exists?snap.data():null;
   if(!d||!ROLES[d.role]){
@@ -939,22 +953,40 @@ async function onUser(u){
   }
   U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;
   custom=[];
+  U.community=[];U.communityLoaded=false;
   if(canCreate()){
-    const lib=await U.db.collection('libraries').doc(u.uid).get();
-    let cloud=lib.exists&&Array.isArray(lib.data().sets)?lib.data().sets:[];
-    const local=localSets(),ids=new Set(cloud.map(s=>s.id)),fresh=local.filter(s=>!ids.has(s.id));
-    const room=Math.max(0,setLimit()-cloud.length),move=fresh.slice(0,room);
-    custom=cloud.concat(move);
-    if(move.length){await saveCloud();store.set('kumpas.sets.v1',fresh.slice(room));toast('Moved '+move.length+' set'+(move.length===1?'':'s')+' from this browser into your account.')}
-    if(fresh.length>room)toast((fresh.length-room)+' set'+(fresh.length-room===1?'':'s')+' stayed in this browser because the Free plan holds '+FREE_SET_LIMIT+'.',7000);
+    const lib=await U.db.collection('libraries').doc(u.uid).get(),ld=lib.exists?lib.data():{};
+    const q=await U.db.collection('sets').where('ownerId','==',u.uid).get();
+    const mine=q.docs.map(x=>fromDoc(x.id,x.data())),order=Array.isArray(ld.ids)?ld.ids:[];
+    mine.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+    custom=mine;
+    /* older saves kept sets inside the library document, and guests' sets lived in this browser */
+    const legacy=(Array.isArray(ld.sets)?ld.sets:[]).concat(localSets()).filter(x=>x&&x.id&&!custom.some(c=>c.id===x.id));
+    const room=Math.max(0,setLimit()-custom.length),move=legacy.slice(0,room).map(x=>({...x,visibility:x.visibility==='private'&&isPro()?'private':'public'}));
+    if(move.length||Array.isArray(ld.sets)){custom=custom.concat(move);await saveCloud(move,[]);store.set('kumpas.sets.v1',[]);if(move.length)toast('Moved '+move.length+' older set'+(move.length===1?'':'s')+' into your account.')}
   }
   await loadClasses().catch(e=>console.error(e));
   renderAccount();refreshViews();
 }
 function localSets(){const v=store.get('kumpas.sets.v1',[]);return Array.isArray(v)?v:[]}
-function saveCloud(){
-  return U.db.collection('libraries').doc(U.user.uid).set({sets:JSON.parse(JSON.stringify(custom)),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
-    .catch(e=>{console.error(e);toast(e.code==='permission-denied'?'Could not save: your plan limit was reached or the database rules are not set up.':'Could not save to your account. Check your internet connection.',7000)});
+function newId(){const r=new Uint32Array(2);crypto.getRandomValues(r);return'u'+Date.now().toString(36)+r[0].toString(36)}
+function fromDoc(id,d){return{id,title:d.title,subject:d.subject||'',prompt:d.prompt||'',items:Array.isArray(d.items)?d.items:[],visibility:d.visibility==='private'?'private':'public',ownerName:d.ownerName||''}}
+function saveCloud(changed=[],removed=[]){
+  const db=U.db,uid=U.user.uid,b=db.batch(),ts=firebase.firestore.FieldValue.serverTimestamp();
+  b.set(db.collection('libraries').doc(uid),{ids:custom.map(x=>x.id),updatedAt:ts});
+  changed.forEach(st=>b.set(db.collection('sets').doc(st.id),{ownerId:uid,ownerName:U.user.displayName||'Kumpas user',title:st.title,subject:st.subject||'',prompt:st.prompt||'',
+    items:st.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a})),visibility:st.visibility==='private'?'private':'public',updatedAt:ts}));
+  removed.forEach(id=>b.delete(db.collection('sets').doc(id)));
+  return b.commit().then(()=>{U.communityLoaded=false})
+    .catch(e=>{console.error(e);toast(e.code==='permission-denied'?'Could not save: your plan limit was reached, or the database rules need updating.':'Could not save to your account. Check your internet connection.',7000)});
+}
+async function loadCommunity(){
+  U.communityLoaded=true;
+  try{
+    const q=await U.db.collection('sets').where('visibility','==','public').limit(200).get();
+    U.community=q.docs.filter(x=>x.data().ownerId!==U.user.uid).map(x=>({...fromDoc(x.id,x.data()),t:(x.data().updatedAt&&x.data().updatedAt.toMillis)?x.data().updatedAt.toMillis():0})).sort((a,b)=>b.t-a.t);
+  }catch(e){console.error(e);U.community=[];toast('Could not load Community sets.')}
+  if(S.filter==='community'&&$('#vHome').classList.contains('show'))renderHome();
 }
 function refreshViews(){
   if($('#vHome').classList.contains('show'))renderHome();
@@ -1018,8 +1050,8 @@ function accountModal(){
 function upgradeModal(reason){
   openModal(`<h2>Kumpas Pro</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
   <div class="plans">
-    <div class="planCard"><b>Free</b><ul><li>All 5 games</li><li>Hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${U.role==='student'?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets</li>`}${U.role==='teacher'?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul></div>
-    <div class="planCard pro"><b>Pro</b><ul><li>Everything in Free</li>${U.role==='student'?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li>`}${U.role==='teacher'?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul></div>
+    <div class="planCard"><b>Free</b><ul><li>All 5 games</li><li>Hand control</li><li>${BUILTIN.filter(s=>!s.pro).length} ready-made sets</li>${U.role==='student'?'<li>Join your teacher’s classes</li>':`<li>Up to ${FREE_SET_LIMIT} of your own sets, shared with everyone</li>`}${U.role==='teacher'?`<li>${FREE_CLASS_LIMIT} classes</li>`:''}</ul></div>
+    <div class="planCard pro"><b>Pro</b><ul><li>Everything in Free</li>${U.role==='student'?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${U.role==='teacher'?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul></div>
   </div>
   <p class="small">${esc(UPGRADE_NOTE)}</p>
   ${U.user?'':'<button class="btn wide" data-act="acct">Log in first</button>'}`);
@@ -1095,7 +1127,7 @@ async function openClass(code){
 function renderClass(){
   const v=$('#vClass'),c=curClass();if(!c){v.innerHTML='';return}
   const mem=c._members,res=c._results;
-  const pool=[...custom.map(s=>({id:s.id,title:s.title,mine:true})),...BUILTIN.filter(s=>!s.pro||isPro()).map(s=>({id:s.id,title:s.title}))].filter(s=>!c.sets.some(x=>x.id===s.id));
+  const pool=[...custom.map(s=>({id:s.id,title:s.title,mine:true})),...BUILTIN.filter(s=>!s.pro||isPro()).map(s=>({id:s.id,title:s.title})),...(U.community||[]).map(s=>({id:'p|'+s.id,title:s.title+' (Community)'}))].filter(s=>!c.sets.some(x=>x.id===s.id));
   const gname=k=>(MODES.find(m=>m.k===k)||{name:k}).name;
   const when=r=>r.at&&r.at.toDate?r.at.toDate().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   v.innerHTML=`<div class="wrap">
@@ -1179,7 +1211,7 @@ document.addEventListener('click',e=>{
   else if(a==='cls-new')newClassModal();
   else if(a==='class')openClass(id);
   else if(a==='copy-code'){const c=curClass();if(c&&navigator.clipboard)navigator.clipboard.writeText(c.code).then(()=>toast('Copied '+c.code),()=>toast('Code: '+c.code));else if(c)toast('Code: '+c.code)}
-  else if(a==='cls-add'){const c=curClass(),st=getSet($('#clsAdd').value);if(!c||!st)return;if(c.sets.length>=50)return toast('A class can have up to 50 sets.');c.sets.push(cleanSet(st));saveClassSets(c);renderClass();toast('Added “'+st.title+'”')}
+  else if(a==='cls-add'){const c=curClass(),st=getSet($('#clsAdd').value);if(!c||!st)return;if(c.sets.length>=50)return toast('A class can have up to 50 sets.');c.sets.push({...cleanSet(st),id:st.srcId||st.id});saveClassSets(c);renderClass();toast('Added “'+st.title+'”')}
   else if(a==='cls-rm'){const c=curClass();if(!c)return;c.sets=c.sets.filter(x=>x.id!==id);saveClassSets(c);renderClass()}
   else if(a==='cls-kick'){const c=curClass();if(!c)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again';b.classList.add('warn');return}
     U.db.collection('classes').doc(c.code).collection('members').doc(id).delete().then(()=>{c._members=c._members.filter(m=>m.uid!==id);renderClass();toast('Student removed')}).catch(()=>toast('Could not remove the student.'))}
@@ -1194,7 +1226,7 @@ document.addEventListener('click',e=>{
   else if(a==='copy'){if(isGuest())return loginGate('Log in to edit and save sets.');if(!canCreate())return;if(canAddSet())openEditor(getSet(id),true)}
   else if(a==='del'){
     if(delArm!==id){delArm=id;b.textContent='Tap again to delete';b.classList.add('warn');clearTimeout(delT);delT=setTimeout(()=>{delArm=null;renderHome()},3000);return}
-    custom=custom.filter(s=>s.id!==id);delArm=null;saveCustom();renderHome();toast('Set deleted');
+    custom=custom.filter(s=>s.id!==id);delArm=null;saveCustom([],[id]);renderHome();toast('Set deleted');
   }
   else if(a==='export'){if(isGuest())return loginGate('Log in to export your sets.');exportSets()}
   else if(a==='import'){if(isGuest())return loginGate('Log in to import sets.');$('#importFile').click()}

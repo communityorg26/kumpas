@@ -3,7 +3,8 @@ rules_version = '2';
 //
 // users/{uid}         plan ("free"/"pro") and role ("teacher"/"student"/"parent"/"other").
 //                     Users pick their role once. Only you (in the Firebase console) can change plan or role.
-// libraries/{uid}     a user's own question sets. Students can't have one. Free = 3 sets, Pro = 200.
+// libraries/{uid}     ids of a user's own sets. Students can't have one. Free = 3 sets, Pro = 200.
+// sets/{id}           the sets themselves. Public by default (shown in Community); private needs Pro.
 // classes/{code}      a teacher's class. The document id IS the 6-character join code.
 //   members/{uid}     students who joined (they add themselves, the teacher can remove them)
 //   results/{id}      scores students send when they finish a game (teacher sees all, student sees own)
@@ -33,14 +34,34 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // list of the user's own set ids (used to enforce the plan limit)
     match /libraries/{uid} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid)
         && me().role != 'student'
-        && request.resource.data.keys().hasOnly(['sets', 'updatedAt'])
-        && request.resource.data.sets is list
-        && request.resource.data.sets.size() <= maxSets();
+        && request.resource.data.keys().hasOnly(['ids', 'updatedAt'])
+        && request.resource.data.ids is list
+        && request.resource.data.ids.size() <= maxSets();
       allow delete: if false;
+    }
+
+    // every user-made set. Public sets can be seen by anyone; private ones (Pro only) by the owner.
+    match /sets/{id} {
+      function okSet() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['ownerId', 'ownerName', 'title', 'subject', 'prompt', 'items', 'visibility', 'updatedAt'])
+          && d.ownerId == request.auth.uid
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+          && d.items is list && d.items.size() <= 200
+          && d.visibility in ['public', 'private']
+          && (d.visibility == 'public' || me().plan == 'pro')
+          && id in getAfter(/databases/$(db)/documents/libraries/$(request.auth.uid)).data.ids;
+      }
+      allow read: if resource.data.visibility == 'public'
+        || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if signedIn() && me().role != 'student' && okSet();
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid && okSet();
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
     match /classes/{code} {
