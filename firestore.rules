@@ -190,10 +190,11 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
 
-    // private folders a user makes to sort sets
+    // private folders a user makes to sort sets (Pro only)
     match /folders/{uid} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid)
+        && isPro()
         && request.resource.data.keys().hasOnly(['folders', 'updatedAt'])
         && request.resource.data.folders is list
         && request.resource.data.folders.size() <= 50;
