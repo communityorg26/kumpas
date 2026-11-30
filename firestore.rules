@@ -9,6 +9,7 @@ rules_version = '2';
 //   members/{uid}     students who joined (they add themselves, the teacher can remove them)
 //   results/{id}      scores students send when they finish a game (teacher sees all, student sees own)
 // memberships/{uid}   list of class codes a student has joined
+// sessions/{code}     6-digit game codes; players/{uid} and results/{id} inside
 service cloud.firestore {
   match /databases/{db}/documents {
 
@@ -99,6 +100,45 @@ service cloud.firestore {
           && exists(/databases/$(db)/documents/classes/$(code)/members/$(request.auth.uid))
           && request.resource.data.keys().hasOnly(['uid', 'name', 'setId', 'setTitle', 'mode', 'score', 'correct', 'total', 'at'])
           && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 100000;
+        allow update, delete: if false;
+      }
+    }
+
+    // game codes: a teacher shares a 6-digit code; players join with just a name (anonymous sign-in)
+    match /sessions/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.hostId == request.auth.uid;
+      allow create: if signedIn()
+        && me().role == 'teacher'
+        && request.resource.data.hostId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['hostId', 'hostName', 'set', 'mode', 'open', 'createdAt'])
+        && request.resource.data.mode in ['quiz', 'tf', 'match', 'wheel', 'pop']
+        && request.resource.data.open == true;
+      allow update: if signedIn()
+        && resource.data.hostId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open']);
+      allow delete: if signedIn() && resource.data.hostId == request.auth.uid;
+
+      match /players/{uid} {
+        allow read: if isOwner(uid) || (signedIn() && get(/databases/$(db)/documents/sessions/$(code)).data.hostId == request.auth.uid);
+        allow create, update: if isOwner(uid)
+          && get(/databases/$(db)/documents/sessions/$(code)).data.open == true
+          && request.resource.data.keys().hasOnly(['name', 'joinedAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 30;
+        allow delete: if signedIn() && get(/databases/$(db)/documents/sessions/$(code)).data.hostId == request.auth.uid;
+      }
+
+      match /results/{rid} {
+        allow read: if signedIn() && (resource.data.uid == request.auth.uid || get(/databases/$(db)/documents/sessions/$(code)).data.hostId == request.auth.uid);
+        allow create: if signedIn()
+          && request.resource.data.uid == request.auth.uid
+          && exists(/databases/$(db)/documents/sessions/$(code)/players/$(request.auth.uid))
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'score', 'correct', 'total', 'at'])
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0
+          && request.resource.data.score <= 100000;
         allow update, delete: if false;
       }
     }

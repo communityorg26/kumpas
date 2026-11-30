@@ -235,6 +235,37 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .guestBar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid var(--sun);border-radius:20px;padding:14px 18px;margin:-6px 0 22px}
 .guestBar[hidden]{display:none}
 .vis{display:grid;gap:10px}
+.codeJoin{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;background:var(--sun);color:#1b1600;border-radius:24px;padding:18px 22px;margin:-6px 0 26px;box-shadow:0 6px 0 #c99500}
+.codeJoin h2{font-size:28px}.codeJoin p{margin:4px 0 0;font-weight:600}
+.codeJoin input{background:#fff;color:#12163a;border-color:#fff;letter-spacing:.12em;font-weight:800;width:9em}
+.joinWrap{min-height:calc(100svh - 70px);display:grid;place-items:center;padding:24px 16px;background:var(--blue)}
+.joinCard{background:var(--card);border-radius:28px;padding:30px 26px;width:min(460px,100%);text-align:center;box-shadow:0 10px 0 #0f2a99}
+.joinCard h1{font-size:clamp(32px,5vw,42px);margin:8px 0 6px}.joinCard>p{color:var(--soft);margin:0 0 18px}
+.joinCard form{display:grid;gap:12px}
+.bigIn{font:800 clamp(30px,6vw,40px)/1.1 var(--disp)!important;text-align:center;letter-spacing:.12em;padding:14px!important;border-radius:16px!important}
+.nameIn{letter-spacing:0}
+.bigBtn{min-height:60px;font-size:22px;font-family:var(--disp)}
+.funNames{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}.funNames span{color:var(--soft);font-size:14px;width:100%}
+.hostPanel{margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:14px 24px;flex-wrap:wrap;background:var(--sun);color:#1b1600;border-radius:20px;padding:18px}
+.hostPanel h3{font-size:22px}.hostPanel p{margin:4px 0 0;max-width:40em}
+.hostPanel select{margin:0;background:#fff;color:#12163a}
+.hostTop{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin:16px 0}
+.hostCode{background:var(--blue);color:#fff;border-radius:24px;padding:20px;display:grid;justify-items:center;gap:6px;text-align:center}
+.hostCode p{margin:0;font-size:16px;opacity:.95}.hostCode>span{font-weight:800;opacity:.85}
+.hostCode .code{font:800 clamp(56px,9vw,104px)/1 var(--disp);letter-spacing:.06em}
+.hostCode .mini{border-color:#ffffff66;color:#fff}.closed{background:#ffffff22;border-radius:10px;padding:6px 10px}
+.qrBox{background:#fff;border-radius:24px;border:2px solid var(--line);display:grid;place-items:center;gap:6px;padding:16px;color:#12163a;font-weight:800}
+.qrBox img{width:min(220px,100%);height:auto;image-rendering:pixelated}
+.hostTitle{font-size:clamp(26px,3.4vw,36px);margin:4px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:800}.pchip.fin{background:color-mix(in srgb,var(--leaf) 20%,transparent)}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.board li{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px}
+.board .rk{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:14px}
+.board li:first-child .rk{background:var(--sun);color:#1b1600}
+.board .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.clsTile.alt2{background:var(--sky);box-shadow:0 5px 0 #136bb0}
+@media(max-width:700px){.hostTop{grid-template-columns:1fr}}
 .visOpt{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:15px;color:var(--soft);border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
 .visOpt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}
 .visOpt b{display:block;color:var(--ink);font-size:16px}
@@ -297,6 +328,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
   <div class="tools">
     <button class="tbtn" id="handBtn" data-act="hand"><svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7S5 17.5 4.5 15L3.3 11.6a1.4 1.4 0 0 1 2.5-1.2L7.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="handTxt">Hand control: Off</span></button>
     <button class="tbtn" id="soundBtn" data-act="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="soundTxt">Sound: On</span></button>
+    <button class="tbtn" data-act="join"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Join a game</span></button>
     <button class="tbtn acct" id="acctBtn" data-act="acct"><span class="av" id="acctAv"></span><span id="acctTxt">Log in</span></button>
     <button class="tbtn" data-act="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button>
   </div>
@@ -357,6 +389,10 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 <section class="view" id="vEdit"></section>
 
 <section class="view" id="vClass"></section>
+
+<section class="view" id="vJoin"></section>
+
+<section class="view" id="vHost"></section>
 
 <div class="cur" id="cur0"></div><div class="cur" id="cur1"></div>
 <div id="cam" data-view="outline"><div class="vbox"><video id="vid" playsinline muted></video><canvas id="camCv" width="320" height="240"></canvas></div><p id="camMsg">Starting camera…</p></div>
@@ -513,7 +549,7 @@ function renderHome(){
   const g=isGuest();
   $('#libFoot').hidden=g||!canCreate();
   $('#tabs').hidden=g;
-  $('#classBand').innerHTML=classBandHTML();
+  $('#classBand').innerHTML=(isTeacher()?'':joinBoxHTML())+classBandHTML()+sessionBandHTML();
   const mt=document.querySelector('#tabs [data-f=mine]');mt.hidden=!U.user||!canCreate();
   if(mt.hidden&&S.filter==='mine'){S.filter='all';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f==='all'))}
   if(g&&S.filter==='mine'){document.querySelector('#tabs [data-f=mine]').textContent='My sets';$('#setGrid').innerHTML=`<button class="makeNew" data-act="acct"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></i><b>Log in to see your sets</b><span>Your own sets live in your free account.</span></button>`;return}
@@ -542,7 +578,9 @@ function renderModes(){
   $('#vModes').innerHTML=`<div class="wrap">
   <button class="btn alt" data-act="home">← All sets</button>
   <div class="mHead"><span class="chip" style="--c:${COLORS[s.subject]||'var(--sky)'}">${esc(s.subject||'General')}</span><h1>${esc(s.title)}</h1><p>${n} question${n===1?'':'s'}. Choose a game: every game uses these same questions.</p></div>
-  <div class="modes">${MODES.filter(m=>!isGuest()||GUEST_MODES.includes(m.k)).map(m=>{const gl=isGuest()&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
+  <div class="modes">${MODES.filter(m=>!isGuest()||s.classSet||GUEST_MODES.includes(m.k)).map(m=>{const gl=isGuest()&&!s.classSet&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
+  ${isTeacher()&&!s.sessionCode?`<div class="hostPanel"><div><h3>Assign with a game code</h3><p>Students join on their own phones or computers with a code and their name. No accounts needed. You see their scores live.</p></div>
+    <div class="addRow"><select id="hostMode" aria-label="Game for students">${MODES.filter(m=>n>=m.min).map(m=>`<option value="${m.k}">${m.name}</option>`).join('')}</select><button class="btn" data-act="host">Get a game code</button></div></div>`:''}
   <div class="howto">
     <div><h3>Point</h3><p>Turn on Hand control and raise a hand toward the camera. Your index finger moves a ring on the screen.</p></div>
     <div><h3>Choose</h3><p>Hold the ring still on an answer until it fills up, or pinch thumb and index finger together.</p></div>
@@ -931,7 +969,7 @@ function moveCursor(c,p,now,dt){
 /* ---------- Accounts: login, cloud saving, Free / Pro ---------- */
 const U={user:null,plan:'free',auth:null,db:null,on:false,signup:false};
 const isPro=()=>U.plan==='pro';
-const isGuest=()=>!U.user;
+const isGuest=()=>!U.user||!!U.user.isAnonymous;
 const guestSet=s=>GUEST_SETS.includes(s.id);
 const setLimit=()=>isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
 const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load '+src));document.head.appendChild(e)});
@@ -951,6 +989,7 @@ async function initFirebase(){
 async function onUser(u){
   if(!u){const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];U.community=[];U.communityLoaded=false;custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
   U.user=u;
+  if(u.isAnonymous){U.role='player';U.plan='free';custom=[];U.classes=[];U.joined=[];U.sessions=[];U.community=[];renderAccount();if(!$('#vPlay').classList.contains('show')&&!$('#vJoin').classList.contains('show'))refreshViews();return}
   const ref=U.db.collection('users').doc(u.uid);let snap=await ref.get(),d=snap.exists?snap.data():null;
   if(!d||!ROLES[d.role]){
     const role=await pickRole();if(!role||U.user!==u)return;
@@ -972,7 +1011,7 @@ async function onUser(u){
     const room=Math.max(0,setLimit()-custom.length),move=legacy.slice(0,room).map(x=>({...x,visibility:x.visibility==='private'&&isPro()?'private':'public'}));
     if(move.length||Array.isArray(ld.sets)){custom=custom.concat(move);await saveCloud(move,[]);store.set('kumpas.sets.v1',[]);if(move.length)toast('Moved '+move.length+' older set'+(move.length===1?'':'s')+' into your account.')}
   }
-  await loadClasses().catch(e=>console.error(e));
+  await Promise.all([loadClasses().catch(e=>console.error(e)),loadSessions().catch(e=>console.error(e))]);
   renderAccount();refreshViews();
 }
 function localSets(){const v=store.get('kumpas.sets.v1',[]);return Array.isArray(v)?v:[]}
@@ -1001,7 +1040,7 @@ function refreshViews(){
 }
 function renderAccount(){
   const b=$('#acctBtn');
-  if(U.user){const n=(U.user.displayName||U.user.email||'Me').trim();$('#acctAv').textContent=n[0].toUpperCase();$('#acctTxt').innerHTML=`${esc(n.split(/[ @]/)[0])} <i class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</i>`;b.classList.add('in')}
+  if(U.user&&!U.user.isAnonymous){const n=(U.user.displayName||U.user.email||'Me').trim();$('#acctAv').textContent=n[0].toUpperCase();$('#acctTxt').innerHTML=`${esc(n.split(/[ @]/)[0])} <i class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</i>`;b.classList.add('in')}
   else{$('#acctAv').textContent='';$('#acctTxt').textContent='Log in';b.classList.remove('in')}
 }
 /* modal */
@@ -1027,7 +1066,7 @@ function loginModal(reason){
   </form>
   <p class="small"><button class="link" data-act="lg-toggle">${U.signup?'Already have an account? Log in':'New here? Create an account'}</button>${U.signup?'':` · <button class="link" data-act="lg-reset">Forgot password?</button>`}</p>`);
 }
-const AUTH_ERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email. Create one first.','auth/email-already-in-use':'That email already has an account. Log in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/invalid-email':'That email address does not look right.','auth/missing-password':'Type your password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed before signing in.','auth/popup-blocked':'The browser blocked the Google window. Allow pop-ups and try again.','auth/unauthorized-domain':'This website address is not allowed yet. Add it in Firebase: Authentication, Settings, Authorized domains.','auth/operation-not-supported-in-this-environment':'Login only works from the app’s website link, not from a file on your computer.','auth/operation-not-allowed':'This sign-in method is off. Turn it on in Firebase: Authentication, Sign-in method.','auth/network-request-failed':'No internet connection.'};
+const AUTH_ERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email. Create one first.','auth/email-already-in-use':'That email already has an account. Log in instead.','auth/weak-password':'Use at least 6 characters for the password.','auth/invalid-email':'That email address does not look right.','auth/missing-password':'Type your password.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.','auth/popup-closed-by-user':'The Google window was closed before signing in.','auth/popup-blocked':'The browser blocked the Google window. Allow pop-ups and try again.','auth/unauthorized-domain':'This website address is not allowed yet. Add it in Firebase: Authentication, Settings, Authorized domains.','auth/operation-not-supported-in-this-environment':'Login only works from the app’s website link, not from a file on your computer.','auth/operation-not-allowed':'This sign-in method is off. Turn it on in Firebase: Authentication, Sign-in method.','auth/network-request-failed':'No internet connection.','auth/admin-restricted-operation':'This sign-in method is off. Turn it on in Firebase: Authentication, Sign-in method.'};
 const authMsg=e=>AUTH_ERR[e.code]||('Something went wrong: '+(e.message||e.code));
 function lgErr(m){const el=$('#lgErr');if(el)el.textContent=m;else toast(m,6000)}
 async function googleLogin(){try{await U.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());closeLogin();toast('Signed in')}catch(e){lgErr(authMsg(e))}}
@@ -1068,7 +1107,7 @@ function canAddSet(n=1){
   upgradeModal(isPro()?'You have reached '+PRO_SET_LIMIT+' sets. Delete some to make room.':'The Free plan holds '+FREE_SET_LIMIT+' of your own sets. Delete one, or go Pro for more.');
   return false;
 }
-document.addEventListener('submit',e=>{const id=e.target.id;if(id==='lgForm'){e.preventDefault();emailLogin()}else if(id==='joinForm'){e.preventDefault();joinClass($('#joinCode').value)}else if(id==='clsForm'){e.preventDefault();createClass($('#clsName').value)}});
+document.addEventListener('submit',e=>{const id=e.target.id;if(id==='jCodeForm'){e.preventDefault();joinCode()}else if(id==='jNameForm'){e.preventDefault();joinStart()}else if(id==='homeCode'){e.preventDefault();openJoin($('#homeCodeIn').value);if(S.join.code.length===6)joinCode()}else if(id==='lgForm'){e.preventDefault();emailLogin()}else if(id==='joinForm'){e.preventDefault();joinClass($('#joinCode').value)}else if(id==='clsForm'){e.preventDefault();createClass($('#clsName').value)}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!U.modalLock)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!U.modalLock)closeModal()});
 
@@ -1080,12 +1119,12 @@ student:`<svg viewBox="0 0 48 48"><rect x="10" y="14" width="28" height="28" rx=
 parent:`<svg viewBox="0 0 48 48"><circle cx="18" cy="14" r="6" fill="#1f8fe8"/><path d="M6 40c0-8 5-14 12-14s12 6 12 14z" fill="#1f8fe8"/><circle cx="34" cy="22" r="5" fill="#ffc21a"/><path d="M26 42c0-6 3.5-10 8-10s8 4 8 10z" fill="#ffc21a"/></svg>`,
 other:`<svg viewBox="0 0 48 48"><path d="M24 5l5.6 11.6 12.8 1.8-9.3 9 2.3 12.6L24 34l-11.4 6 2.3-12.6-9.3-9 12.8-1.8z" fill="#7c3aed"/></svg>`};
 U.role=null;U.classes=[];U.joined=[];
-const canCreate=()=>!!U.user&&U.role!=='student';
+const canCreate=()=>!!U.user&&['teacher','parent','other'].includes(U.role);
 const isTeacher=()=>!!U.user&&U.role==='teacher';
 const classLimit=()=>isPro()?PRO_CLASS_LIMIT:FREE_CLASS_LIMIT;
 const now=()=>firebase.firestore.FieldValue.serverTimestamp();
 const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',items:s.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a}))});
-const userName=()=>(U.user.displayName||U.user.email||'Student').trim();
+const userName=()=>U.user.isAnonymous?(S.playerName||'Player'):(U.user.displayName||U.user.email||'Student').trim();
 let roleResolve=null;
 function pickRole(){return new Promise(res=>{roleResolve=res;openModal(`<h2>Welcome to Kumpas!</h2><p>Who will use this account? This sets up the right tools for you.</p>
   <div class="roles">${Object.entries(ROLES).map(([k,r])=>`<button class="roleBtn" data-act="role" data-r="${k}">${ROLE_ICON[k]}<b>${r.name}</b><span>${r.desc}</span></button>`).join('')}</div>
@@ -1180,12 +1219,15 @@ async function leaveClass(code){
   }catch(e){console.error(e);toast('Could not leave the class.')}
 }
 function recordResult(correct,total){
+  if(U.user&&S.set&&S.set.sessionCode&&!two()){
+    U.db.collection('sessions').doc(S.set.sessionCode).collection('results').add({uid:U.user.uid,name:userName(),score:S.scores[0],correct,total,at:now()})
+      .then(()=>toast('Your score was sent to your teacher.')).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});return}
   if(!U.user||!S.set||!S.set.classCode||two()||U.role!=='student')return;
   U.db.collection('classes').doc(S.set.classCode).collection('results').add({uid:U.user.uid,name:userName(),setId:S.set.srcId,setTitle:S.set.title,mode:S.mode,score:S.scores[0],correct,total,at:now()})
     .then(()=>toast('Your score was sent to your teacher.')).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});
 }
 function classBandHTML(){
-  if(!U.user)return'';
+  if(!U.user||U.user.isAnonymous)return'';
   if(isTeacher())return`<div class="cband"><div class="cbHead"><h2>My classes</h2><button class="btn" data-act="cls-new">+ New class</button></div>
     ${U.classes.length?`<div class="clsTiles">${U.classes.map(c=>`<button class="clsTile" data-act="class" data-id="${esc(c.code)}"><b>${esc(c.name)}</b><span>Code <strong>${esc(c.code)}</strong> · ${c.sets.length} set${c.sets.length===1?'':'s'}</span></button>`).join('')}</div>`
     :'<p class="small">Make a class, add sets to it, and share the join code with your students. Their scores show up in the class.</p>'}</div>`;
@@ -1195,6 +1237,122 @@ function classBandHTML(){
     :'<p class="small">Ask your teacher for the 6-letter class code and type it here.</p>'}</div>`;
   return'';
 }
+
+/* ---------- Game codes (Wayground-style: code + name, no account) ---------- */
+U.sessions=[];U.qr={};
+const FUN_A=['Brave','Swift','Clever','Happy','Mighty','Lucky','Sunny','Cosmic','Jolly','Speedy','Bright','Bouncy'];
+const FUN_B=['Mango','Tarsier','Carabao','Agila','Kalamansi','Pandesal','Jeepney','Sampaguita','Pawikan','Bibingka','Halo-Halo','Tamaraw'];
+const funNames=()=>{const out=new Set();while(out.size<3)out.add(FUN_A[Math.random()*FUN_A.length|0]+' '+FUN_B[Math.random()*FUN_B.length|0]);return[...out]};
+const fmtCode=c=>String(c).replace(/^(\d{3})(\d{3})$/,'$1 $2');
+const joinUrl=c=>location.origin+location.pathname+'#'+c;
+const tsMs=t=>t&&t.toMillis?t.toMillis():(t&&t.t)||0;
+function openJoin(code){S.join={code:String(code||'').replace(/\D/g,'').slice(0,6),name:'',ok:false,fun:funNames()};show('vJoin');renderJoin()}
+function renderJoin(){
+  const j=S.join;
+  $('#vJoin').innerHTML=`<div class="joinWrap"><div class="joinCard">
+  ${!j.ok?`<h1>Join a game</h1><p>Type the code your teacher shows on the screen.</p>
+    <form id="jCodeForm" novalidate><input id="jCode" class="bigIn" inputmode="numeric" maxlength="7" value="${esc(fmtCode(j.code))}" placeholder="123 456" aria-label="Game code" autocomplete="off"><p class="err" id="jErr"></p><button class="btn wide bigBtn" type="submit">Join</button></form>`
+  :`<span class="chip">${esc(j.title)} · ${esc(j.modeName)}</span><h1>What’s your name?</h1><p>Your teacher will see it next to your score.</p>
+    <form id="jNameForm" novalidate><input id="jName" class="bigIn nameIn" maxlength="30" value="${esc(j.name)}" placeholder="Your name" aria-label="Your name" autocomplete="off">
+    <div class="funNames"><span>Or pick a fun name:</span>${j.fun.map(n=>`<button type="button" class="mini" data-act="fun" data-n="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="mini" data-act="fun-new" aria-label="Show other names">↻</button></div>
+    <p class="err" id="jErr"></p><button class="btn wide bigBtn" type="submit">Start</button></form>`}
+  </div></div>`;
+  const f=$(j.ok?'#jName':'#jCode');if(f)f.focus();
+}
+const jErr=m=>{const e=$('#jErr');if(e)e.textContent=m};
+async function ensureSignedIn(){
+  if(U.user)return U.user;
+  if(!U.on)throw{code:'nosetup'};
+  const r=await U.auth.signInAnonymously();return r.user||U.auth.currentUser;
+}
+async function joinCode(){
+  const j=S.join;j.code=$('#jCode').value.replace(/\D/g,'');
+  if(j.code.length!==6)return jErr('Game codes have 6 numbers.');
+  jErr('Checking…');
+  try{
+    await ensureSignedIn();
+    const snap=await U.db.collection('sessions').doc(j.code).get();
+    if(!snap.exists)return jErr('No game found with code '+fmtCode(j.code)+'. Check the code and try again.');
+    const d=snap.data();if(!d.open)return jErr('This game has ended. Ask your teacher for a new code.');
+    Object.assign(j,{ok:true,session:d,title:d.set.title,modeName:(MODES.find(m=>m.k===d.mode)||{name:d.mode}).name,name:U.user&&!U.user.isAnonymous?(U.user.displayName||''):''});
+    renderJoin();
+  }catch(e){console.error(e);jErr(e.code==='nosetup'?'Joining needs the app to be online.':e.code==='auth/admin-restricted-operation'||e.code==='auth/operation-not-allowed'?'Joining with a code is not turned on yet (Firebase: turn on Anonymous sign-in).':'Could not join. Check your internet connection.')}
+}
+async function joinStart(){
+  const j=S.join,name=$('#jName').value.trim();
+  if(!name)return jErr('Type your name, or pick a fun one.');
+  try{
+    const uid=(U.user||U.auth.currentUser).uid;
+    await U.db.collection('sessions').doc(j.code).collection('players').doc(uid).set({name,joinedAt:now()});
+    S.playerName=name;S.players=1;
+    S.set={...j.session.set,id:'s|'+j.code,srcId:j.session.set.id,sessionCode:j.code,builtin:true,classSet:true,className:'Game '+fmtCode(j.code)};
+    startMode(j.session.mode);
+  }catch(e){console.error(e);jErr(e.code==='permission-denied'?'This game is closed. Ask your teacher for a new code.':'Could not join. Check your internet connection.')}
+}
+async function hostSession(mode){
+  if(!isTeacher())return;
+  const st=S.set;
+  try{
+    let code=null;
+    for(let t=0;t<8&&!code;t++){const c=String(100000+(crypto.getRandomValues(new Uint32Array(1))[0]%900000));const ex=await U.db.collection('sessions').doc(c).get();if(!ex.exists)code=c}
+    if(!code)throw new Error('no code');
+    const d={hostId:U.user.uid,hostName:U.user.displayName||'Teacher',set:{...cleanSet(st),id:st.srcId||st.id},mode,open:true,createdAt:now()};
+    await U.db.collection('sessions').doc(code).set(d);
+    U.sessions.unshift({...d,code,createdAt:{t:Date.now()}});openHost(code);
+  }catch(e){console.error(e);toast('Could not create a game code. Check your internet connection.')}
+}
+const curSession=()=>U.sessions.find(x=>x.code===S.host);
+function openHost(code){S.host=code;show('vHost');renderHost();refreshHost();every(refreshHost,4000);loadQR(code)}
+async function refreshHost(){
+  const code=S.host,h=curSession();if(!h)return;
+  try{
+    const ref=U.db.collection('sessions').doc(code);
+    const[p,r]=await Promise.all([ref.collection('players').get(),ref.collection('results').get()]);
+    h._players=p.docs.map(x=>({uid:x.id,...x.data()}));h._results=r.docs.map(x=>x.data()).sort((a,b)=>b.score-a.score);
+    if(S.host===code&&$('#vHost').classList.contains('show'))renderHost();
+  }catch(e){console.error(e)}
+}
+async function loadQR(code){
+  if(U.qr[code])return;
+  try{
+    if(!window.qrcode)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js');
+    const q=qrcode(0,'M');q.addData(joinUrl(code));q.make();U.qr[code]=q.createDataURL(8,2);
+    if(S.host===code)renderHost();
+  }catch(e){console.error(e)}
+}
+function renderHost(){
+  const h=curSession(),v=$('#vHost');if(!h){v.innerHTML='';return}
+  const pl=h._players,res=h._results,mname=(MODES.find(m=>m.k===h.mode)||{name:h.mode}).name;
+  const done=new Set((res||[]).map(r=>r.uid));
+  v.innerHTML=`<div class="wrap">
+  <button class="btn alt" data-act="home">← Home</button>
+  <div class="hostTop">
+    <div class="hostCode"><p>Go to <b>${esc(location.host+location.pathname)}</b> and tap <b>Join a game</b></p><span>Game code</span><b class="code">${esc(fmtCode(h.code))}</b>
+      <div class="row" style="justify-content:center"><button class="mini" data-act="copy-link">Copy join link</button>${h.open?'<button class="mini" data-act="host-end">End game</button>':'<button class="mini" data-act="host-open">Reopen</button>'}</div>
+      ${h.open?'':'<p class="closed">This game is closed. New players can’t join.</p>'}</div>
+    <div class="qrBox">${U.qr[h.code]?`<img src="${U.qr[h.code]}" alt="QR code to join game ${esc(h.code)}">`:'<span>QR code loading…</span>'}<span>Scan to join</span></div>
+  </div>
+  <h1 class="hostTitle">${esc(h.set.title)} · ${esc(mname)}</h1>
+  <div class="clsGrid">
+    <section class="panel"><h2>Players ${pl?'('+pl.length+')':''}</h2>
+      ${pl?(pl.length?`<div class="chips">${pl.map(p=>`<span class="pchip${done.has(p.uid)?' fin':''}">${esc(p.name)}${done.has(p.uid)?' ✓':''}</span>`).join('')}</div>`:'<p class="small">Waiting for players… Names appear here as students join.</p>'):'<p class="small">Loading…</p>'}
+    </section>
+    <section class="panel"><h2>Leaderboard</h2>
+      ${res?(res.length?`<ol class="board">${res.map((r,i)=>`<li><b class="rk">${i+1}</b><span>${esc(r.name)}</span><span class="num">${esc(r.correct)}/${esc(r.total)}</span><b class="num">${esc(r.score)}</b></li>`).join('')}</ol>`:'<p class="small">Scores appear when players finish the game.</p>'):'<p class="small">Loading…</p>'}
+    </section>
+  </div></div>`;
+}
+function sessionBandHTML(){
+  if(!isTeacher()||!U.sessions.length)return'';
+  return`<div class="cband"><div class="cbHead"><h2>Recent game codes</h2></div><div class="clsTiles">${U.sessions.slice(0,6).map(h=>`<button class="clsTile alt2" data-act="host-view" data-id="${esc(h.code)}"><b>${esc(fmtCode(h.code))}</b><span>${esc(h.set.title)} · ${esc((MODES.find(m=>m.k===h.mode)||{name:h.mode}).name)}${h.open?'':' · closed'}</span></button>`).join('')}</div></div>`;
+}
+async function loadSessions(){
+  U.sessions=[];if(!isTeacher())return;
+  const q=await U.db.collection('sessions').where('hostId','==',U.user.uid).get();
+  U.sessions=q.docs.map(x=>({...x.data(),code:x.id})).sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt)).slice(0,30);
+}
+const joinBoxHTML=()=>`<div class="codeJoin"><div><h2>Got a game code?</h2><p>Type the code from your teacher’s screen to play. No account needed.</p></div>
+  <form id="homeCode" class="joinForm"><input id="homeCodeIn" inputmode="numeric" maxlength="7" placeholder="123 456" aria-label="Game code" autocomplete="off"><button class="btn" type="submit">Join</button></form></div>`;
 
 /* ---------- Global actions ---------- */
 let delArm=null,delT=0;
@@ -1206,13 +1364,20 @@ document.addEventListener('click',e=>{
   else if(a==='full'){document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here.'))}
   else if(a==='filter'){S.filter=b.dataset.f;renderHome()}
   else if(a==='open'){const st=getSet(id);if(st&&isGuest()&&!guestSet(st))return loginGate('Log in free to play “'+st.title+'”.');if(st&&st.pro&&!isPro())return upgradeModal('“'+st.title+'” is a Pro set.');S.set=st;if(S.set){show('vModes');renderModes()}}
-  else if(a==='acct'){U.user?accountModal():loginModal()}
+  else if(a==='acct'){U.user&&!U.user.isAnonymous?accountModal():loginModal()}
   else if(a==='g-login')googleLogin();
   else if(a==='lg-toggle'){U.signup=!U.signup;loginModal()}
   else if(a==='lg-reset')resetPw();
   else if(a==='logout'){closeModal();U.auth.signOut().then(()=>toast('Signed out'))}
   else if(a==='upgrade')upgradeModal('');
   else if(a==='mclose')closeModal();
+  else if(a==='join')openJoin('');
+  else if(a==='fun'){const f=$('#jName');if(f){f.value=b.dataset.n;f.focus()}}
+  else if(a==='fun-new'){S.join.fun=funNames();S.join.name=$('#jName').value;renderJoin()}
+  else if(a==='host')hostSession($('#hostMode').value);
+  else if(a==='host-view')openHost(id);
+  else if(a==='host-end'||a==='host-open'){const h=curSession();if(!h)return;const open=a==='host-open';U.db.collection('sessions').doc(h.code).update({open}).then(()=>{h.open=open;renderHost();toast(open?'Game reopened':'Game ended. New players can’t join.')}).catch(()=>toast('Could not update the game.'))}
+  else if(a==='copy-link'){const h=curSession();if(!h)return;const u=joinUrl(h.code);navigator.clipboard?navigator.clipboard.writeText(u).then(()=>toast('Join link copied'),()=>toast(u)):toast(u)}
   else if(a==='role'){const r=b.dataset.r;closeModal();if(roleResolve){roleResolve(r);roleResolve=null}}
   else if(a==='role-out'){closeModal();if(roleResolve){roleResolve(null);roleResolve=null}U.auth.signOut()}
   else if(a==='cls-new')newClassModal();
@@ -1225,8 +1390,8 @@ document.addEventListener('click',e=>{
   else if(a==='cls-del'){const c=curClass();if(!c)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete “'+c.name+'” for good';return}
     U.db.collection('classes').doc(c.code).delete().then(()=>{U.classes=U.classes.filter(x=>x.code!==c.code);show('vHome');renderHome();toast('Class deleted')}).catch(()=>toast('Could not delete the class.'))}
   else if(a==='cls-leave'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to leave';b.classList.add('warn');return}leaveClass(id)}
-  else if(a==='mode'){if(isGuest()&&!GUEST_MODES.includes(b.dataset.k))return loginGate('Log in free to play '+MODES.find(m=>m.k===b.dataset.k).name+'.');startMode(b.dataset.k)}
-  else if(a==='again'){if(isGuest()&&!GUEST_MODES.includes(S.mode))return loginGate('Log in free to keep playing.');startMode(S.mode)}
+  else if(a==='mode'){if(isGuest()&&!(S.set&&S.set.classSet)&&!GUEST_MODES.includes(b.dataset.k))return loginGate('Log in free to play '+MODES.find(m=>m.k===b.dataset.k).name+'.');startMode(b.dataset.k)}
+  else if(a==='again'){if(isGuest()&&!(S.set&&S.set.classSet)&&!GUEST_MODES.includes(S.mode))return loginGate('Log in free to keep playing.');startMode(S.mode)}
   else if(a==='modes'){if(S.set){show('vModes');renderModes()}}
   else if(a==='new'){if(isGuest())return loginGate('Log in to make your own sets.');if(!canCreate())return toast('Student accounts play the sets from their teacher’s class.');if(canAddSet())openEditor(null)}
   else if(a==='edit')openEditor(getSet(id),false);
@@ -1250,6 +1415,8 @@ document.addEventListener('keydown',e=>{
 });
 if(S.players===2)S.players=1;
 soundUI();handUI();camView();renderHome();initFirebase();
+const hashJoin=()=>{const m=location.hash.match(/^#(\d{6})$/);if(m){openJoin(m[1]);history.replaceState(null,'',location.pathname);let n=0;const t=setInterval(()=>{if(U.on||!FIREBASE_CONFIG.apiKey||++n>40){clearInterval(t);if(U.on)joinCode()}},300)}};
+hashJoin();window.addEventListener('hashchange',hashJoin);
 }
 </script>
 </body>
