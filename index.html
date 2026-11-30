@@ -212,6 +212,11 @@ body.playing.fs .fsExit{display:inline-flex!important}
 body.playing [data-act=join],body.playing #acctBtn{display:none}
 body.playing.fs .top{display:none}
 body.playing.fs #stage{min-height:calc(100svh - 80px)}
+.acctLoader{display:none;align-items:center;justify-content:center;gap:12px;min-height:260px;font:800 22px/1 var(--disp);color:var(--soft)}
+body.acctLoading .acctLoader{display:flex}
+body.acctLoading #classBand,body.acctLoading #setGrid,body.acctLoading #tabs,body.acctLoading #libFoot,body.acctLoading #acctBtn{display:none!important}
+.spin{width:28px;height:28px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .acct .av{display:none;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--blue);font:800 16px/28px var(--disp);text-align:center}
 .acct.in .av{display:inline-block}
 .plan{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:#ffffff2e;margin-left:4px}
@@ -374,6 +379,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
         <button class="tab" data-act="filter" data-f="mine">My sets</button>
       </div>
     </div>
+    <div class="acctLoader" role="status"><span class="spin"></span>Loading your account…</div>
     <div id="classBand"></div>
     <div class="grid" id="setGrid"></div>
     <p class="libFoot" id="libFoot">Your own sets are saved in this browser only. <button class="link" data-act="export">Export my sets</button> to keep a backup, or <button class="link" data-act="import">import sets</button> from a file.</p>
@@ -982,20 +988,22 @@ const guestSet=s=>GUEST_SETS.includes(s.id);
 const setLimit=()=>isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
 const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load '+src));document.head.appendChild(e)});
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+function acctLoading(on){document.body.classList.toggle('acctLoading',!!on)}
 async function initFirebase(){
   renderAccount();
   if(!FIREBASE_CONFIG.apiKey)return;
+  if(store.get('kumpas.signedIn',false)){acctLoading(true);setTimeout(()=>acctLoading(false),10000)}
   try{
     await loadScript(FB+'firebase-app-compat.js');
     await Promise.all([loadScript(FB+'firebase-auth-compat.js'),loadScript(FB+'firebase-firestore-compat.js')]);
     firebase.initializeApp(FIREBASE_CONFIG);
     U.auth=firebase.auth();U.db=firebase.firestore();U.on=true;
-    U.auth.onAuthStateChanged(u=>onUser(u).catch(e=>{console.error(e);toast('Signed in, but your sets could not load. Check the setup steps (Firestore rules).',7000)}));
+    U.auth.onAuthStateChanged(u=>onUser(u).catch(e=>{console.error(e);toast(e.code==='permission-denied'?'Your account could not load: the database rules in Firebase need to be published again.':'Your account could not load. Check your internet connection and refresh.',8000)}).finally(()=>acctLoading(false)));
   }catch(e){console.error(e);toast('Login could not load. Check your internet connection.',6000)}
   renderAccount();
 }
 async function onUser(u){
-  if(!u){const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];U.community=[];U.communityLoaded=false;custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
+  if(!u){store.set('kumpas.signedIn',false);const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];U.community=[];U.communityLoaded=false;custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
   U.user=u;
   if(u.isAnonymous){U.role='player';U.plan='free';custom=[];U.classes=[];U.joined=[];U.sessions=[];U.community=[];renderAccount();if(!$('#vPlay').classList.contains('show')&&!$('#vJoin').classList.contains('show'))refreshViews();return}
   const ref=U.db.collection('users').doc(u.uid);let snap=await ref.get(),d=snap.exists?snap.data():null;
@@ -1005,7 +1013,7 @@ async function onUser(u){
     else await ref.update({role});
     d=(await ref.get()).data();
   }
-  U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;
+  U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;store.set('kumpas.signedIn',true);
   custom=[];
   U.community=[];U.communityLoaded=false;
   if(canCreate()){
