@@ -210,6 +210,20 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .settings b{display:block;font:800 20px/1.1 var(--disp);color:var(--ink);margin-bottom:2px}
 .fsBtn,.fsExit{display:none!important}
 .resBtn{display:none}body.isTeacher .resBtn{display:inline-flex}body.playing .resBtn{display:none}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.dots i{width:10px;height:10px;border-radius:3px;background:var(--leaf)}.dots i.w{background:var(--red)}
+.qcheck{margin-top:14px}
+.qcHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 20px;flex-wrap:wrap;margin-bottom:12px}.qcHead .small{margin:2px 0 0}
+.reteach{margin:0;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:600}
+.allgood{margin:0;background:color-mix(in srgb,var(--leaf) 16%,transparent);border-radius:12px;padding:8px 12px;font-weight:700}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.qlist li{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(80px,180px) 52px auto;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 12px}
+.qn{font:800 18px/1 var(--disp);color:var(--soft)}
+.qt{font-weight:700;line-height:1.3}.qt small{display:block;color:var(--soft);font-weight:600;font-size:13px;margin-top:2px}
+.qbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.qbar i{display:block;height:100%;border-radius:99px}
+.hi .qbar i{background:var(--leaf)}.mid .qbar i{background:var(--sun)}.lo .qbar i{background:var(--red)}
+.qp{font-variant-numeric:tabular-nums;text-align:right}
+.qlist .plan.rt{background:var(--red);color:#fff;font-size:12px}
+@media(max-width:600px){.qlist li{grid-template-columns:36px minmax(0,1fr) 46px}.qbar{grid-column:2/4;grid-row:2}.rt{grid-column:2;justify-self:start}}
 .resList{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .resRow{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:16px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
 .resRow:hover{border-color:var(--blue)}
@@ -638,6 +652,8 @@ let ACT=null; /* which player made the current click (set by hand control) */
 function addPts(p,n){S.scores[p]+=n;renderScore()}
 function renderScore(){$('#pScore').innerHTML=two()?`<span class="sc r">Red <b>${S.scores[0]}</b></span><span class="sc bl">Blue <b>${S.scores[1]}</b></span>`:`Score <b>${S.scores[0]}</b>`}
 function setProg(t){$('#pProg').textContent=t}
+/* remember first-try right (1) or wrong (0) for each question, for the teacher's Question Check */
+function mark(it,ok){if(two()||!S.answers)return;const i=S.set.items.indexOf(it);if(i>=0&&S.answers[i]===null)S.answers[i]=ok?1:0}
 const answerOf=it=>it.c[it.a];
 function optsOf(it){return shuffle(it.c.map((t,k)=>({t,ok:k===it.a})))}
 function promptHTML(){return S.set.prompt?`<p class="prompt">${esc(S.set.prompt)}</p>`:''}
@@ -654,7 +670,7 @@ function endGame(correct,total){
 }
 function startMode(k){
   if(two()&&!isPro())setPlayers(1);
-  S.mode=k;show('vPlay');S.scores=[0,0];renderScore();
+  S.mode=k;show('vPlay');S.scores=[0,0];renderScore();S.answers=S.set.items.map(()=>null);
   $('#pTitle').textContent=S.set.title+' · '+MODES.find(m=>m.k===k).name+(two()?' · Red vs Blue':'');
   GAMES[k]();
 }
@@ -696,7 +712,7 @@ const GAMES={
 quiz(){
   const list=shuffle(S.set.items);let i=0,correct=0;
   const next=()=>{if(i>=list.length)return endGame(correct,list.length);const it=list[i];setProg('Question '+(i+1)+' of '+list.length);
-    board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2>`,opts:optsOf(it),timed:true,explain:'The answer is '+answerOf(it)+'.',onDone(ok){if(ok)correct++;i++;next()}})};
+    board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2>`,opts:optsOf(it),timed:true,explain:'The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}})};
   next();
 },
 tf(){
@@ -706,7 +722,7 @@ tf(){
     const it=list[i],wrong=it.c.filter((_,k)=>k!==it.a),truth=!wrong.length||Math.random()<.5,shown=truth?answerOf(it):wrong[Math.random()*wrong.length|0];
     setProg('Question '+(i+1)+' of '+list.length);
     board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2><p class="claim">Answer: <b>${esc(shown)}</b></p>`,opts:[{t:'True',ok:truth},{t:'False',ok:!truth}],cls:['t3','t0'],timed:true,
-      explain:truth?'It was true.':'It was false. The answer is '+answerOf(it)+'.',onDone(ok){if(ok)correct++;i++;next()}});
+      explain:truth?'It was true.':'It was false. The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}});
   };
   next();
 },
@@ -728,10 +744,11 @@ match(){
       if(!s||s.dataset.s===b.dataset.s){if(s)s.classList.remove(cl);sel[p]=s===b?null:b;if(sel[p])sel[p].classList.add(cl);return}
       sel[p]=null;s.classList.remove(cl);
       const who=two()?PN[p]+': ':'';
-      if(s.dataset.i===b.dataset.i){[s,b].forEach(x=>{x.classList.remove('sel','selB');x.classList.add('done');x.disabled=true});sel=sel.map(x=>x&&x.disabled?null:x);
+      const Lt=s.dataset.s==='L'?s:b;
+      if(s.dataset.i===b.dataset.i){mark(pg[+Lt.dataset.i],true);[s,b].forEach(x=>{x.classList.remove('sel','selB');x.classList.add('done');x.disabled=true});sel=sel.map(x=>x&&x.disabled?null:x);
         matched++;addPts(p,100);sfx.ok();fb.className='fb good';fb.textContent=who+'Match! +100';
         if(--left===0){pi++;later(next,900)}}
-      else{miss++;[s,b].forEach(x=>{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')});sfx.bad();fb.className='fb no';fb.textContent=who+'Not a match. Try again.'}
+      else{miss++;mark(pg[+Lt.dataset.i],false);[s,b].forEach(x=>{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')});sfx.bad();fb.className='fb no';fb.textContent=who+'Not a match. Try again.'}
     };
   };
   next();
@@ -762,7 +779,7 @@ wheel(){
   function land(k){
     spinning=false;const r=rest[k],qp=$('#qp');qp.hidden=false;
     board(qp,{head:`<p class="prompt">Question ${r.n}</p><h2 class="q">${esc(r.it.q)}</h2>`,opts:optsOf(r.it),timed:false,explain:'The answer is '+answerOf(r.it)+'.',
-      onDone(ok){if(ok)correct++;rest.splice(k,1);if(!rest.length)return endGame(correct,total);draw()}});
+      onDone(ok){mark(r.it,ok);if(ok)correct++;rest.splice(k,1);if(!rest.length)return endGame(correct,total);draw()}});
   }
   draw();
 },
@@ -783,8 +800,8 @@ pop(){
       if(done||b.gone)return;
       const p=ACT??0,who=two()?PN[p]+' ':'';
       b.gone=true;b.el.style.setProperty('--tf',b.el.style.transform);b.el.classList.add('popped');sfx.pop();
-      if(b.o.ok){done=true;if(!missed)correct++;const pts=missed&&!two()?50:100;addPts(p,pts);fb.className='fb good';fb.textContent=(two()?who+'pops it! +':'Pop! Correct +')+pts;later(()=>sfx.ok(),120);i++;later(next,1400)}
-      else{missed=true;fb.className='fb no';fb.textContent=two()?who+'popped a wrong one!':'That one is wrong. Keep looking!';later(()=>sfx.bad(),100);
+      if(b.o.ok){done=true;mark(it,!missed);if(!missed)correct++;const pts=missed&&!two()?50:100;addPts(p,pts);fb.className='fb good';fb.textContent=(two()?who+'pops it! +':'Pop! Correct +')+pts;later(()=>sfx.ok(),120);i++;later(next,1400)}
+      else{missed=true;mark(it,false);fb.className='fb no';fb.textContent=two()?who+'popped a wrong one!':'That one is wrong. Keep looking!';later(()=>sfx.bad(),100);
         later(()=>{b.gone=false;b.el.classList.remove('popped');b.y=H+60},1500)}
     });
     last=performance.now();
@@ -1289,10 +1306,10 @@ async function leaveClass(code){
 }
 function recordResult(correct,total){
   if(U.user&&S.set&&S.set.sessionCode&&!two()){
-    U.db.collection('sessions').doc(S.set.sessionCode).collection('results').add({uid:U.user.uid,name:S.set.playerName||S.playerName||userName(),score:S.scores[0],correct,total,at:now()})
+    U.db.collection('sessions').doc(S.set.sessionCode).collection('results').add({uid:U.user.uid,name:S.set.playerName||S.playerName||userName(),score:S.scores[0],correct,total,answers:(S.answers||[]).map(v=>v===1?1:0),at:now()})
       .then(()=>toast('Your score was sent to your teacher.')).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});return}
   if(!U.user||!S.set||!S.set.classCode||two()||U.role!=='student')return;
-  U.db.collection('classes').doc(S.set.classCode).collection('results').add({uid:U.user.uid,name:userName(),setId:S.set.srcId,setTitle:S.set.title,mode:S.mode,score:S.scores[0],correct,total,at:now()})
+  U.db.collection('classes').doc(S.set.classCode).collection('results').add({uid:U.user.uid,name:userName(),setId:S.set.srcId,setTitle:S.set.title,mode:S.mode,score:S.scores[0],correct,total,answers:(S.answers||[]).map(v=>v===1?1:0),at:now()})
     .then(()=>toast('Your score was sent to your teacher.')).catch(e=>{console.error(e);toast('Your score could not be sent. Check your internet.')});
 }
 function classBandHTML(){
@@ -1409,9 +1426,21 @@ function renderHost(){
       ${pl?(pl.length?`<div class="chips">${pl.map(p=>`<span class="pchip${done.has(p.uid)?' fin':''}">${esc(p.name)}${done.has(p.uid)?' ✓':''}</span>`).join('')}</div>`:'<p class="small">Waiting for players… Names appear here as students join.</p>'):'<p class="small">Loading…</p>'}
     </section>
     <section class="panel"><h2>Leaderboard</h2>
-      ${res?(res.length?`<ol class="board">${res.map((r,i)=>`<li><b class="rk">${i+1}</b><span>${esc(r.name)}</span><span class="num">${esc(r.correct)}/${esc(r.total)}</span><b class="num">${esc(r.score)}</b></li>`).join('')}</ol>`:'<p class="small">Scores appear when players finish the game.</p>'):'<p class="small">Loading…</p>'}
+      ${res?(res.length?`<ol class="board">${res.map((r,i)=>`<li><b class="rk">${i+1}</b><span>${esc(r.name)}${dotsHTML(r.answers)}</span><span class="num">${esc(r.correct)}/${esc(r.total)}</span><b class="num">${esc(r.score)}</b></li>`).join('')}</ol>`:'<p class="small">Scores appear when players finish the game.</p>'):'<p class="small">Loading…</p>'}
     </section>
-  </div></div>`;
+  </div>
+  ${qcheckHTML(h)}</div>`;
+}
+function dotsHTML(a){if(!Array.isArray(a)||!a.length)return'';return`<span class="dots" aria-label="${a.filter(x=>x===1).length} right first try">${a.map((v,i)=>`<i class="${v===1?'r':'w'}" title="Q${i+1}: ${v===1?'right':'wrong'}"></i>`).join('')}</span>`}
+function qcheckHTML(h){
+  const res=(h._results||[]).filter(r=>Array.isArray(r.answers)&&r.answers.length);
+  if(!res.length)return'';
+  const qs=h.set.items.map((it,i)=>{const n=res.filter(r=>r.answers[i]!==undefined).length,ok=res.filter(r=>r.answers[i]===1).length;return{i,q:it.q,a:it.c[it.a],n,pct:n?Math.round(ok/n*100):0}});
+  const hard=qs.filter(x=>x.n&&x.pct<50).sort((a,b)=>a.pct-b.pct);
+  return`<section class="panel qcheck"><div class="qcHead"><div><h2>Question Check</h2><p class="small">How many students got each question right on the first try.</p></div>
+    ${hard.length?`<p class="reteach"><b>${hard.length} to reteach:</b> ${hard.slice(0,3).map(x=>'Q'+(x.i+1)).join(', ')}${hard.length>3?'…':''}</p>`:'<p class="allgood">No question under 50%. Nice work!</p>'}</div>
+    <ol class="qlist">${qs.map(x=>`<li class="${x.pct<50?'lo':x.pct<75?'mid':'hi'}"><b class="qn">Q${x.i+1}</b><span class="qt">${esc(x.q)}<small>Answer: ${esc(x.a)}</small></span>
+      <span class="qbar"><i style="width:${x.pct}%"></i></span><b class="qp">${x.n?x.pct+'%':'–'}</b>${x.pct<50&&x.n?'<i class="plan st rt">Reteach</i>':''}</li>`).join('')}</ol></section>`;
 }
 async function openResults(){
   if(!isTeacher())return;show('vResults');renderResults(true);
@@ -1429,7 +1458,8 @@ function renderResults(loading){
 function downloadReport(){
   const h=curSession();if(!h||!h._results)return;
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Name','Score','Correct','Total','Percent','Finished']].concat(h._results.map(r=>[r.name,r.score,r.correct,r.total,r.total?Math.round(r.correct/r.total*100)+'%':'',tsMs(r.at)?new Date(tsMs(r.at)).toLocaleString():'']));
+  const qn=h.set.items.map((_,i)=>'Q'+(i+1));
+  const rows=[['Name','Score','Correct','Total','Percent','Finished',...qn]].concat(h._results.map(r=>[r.name,r.score,r.correct,r.total,r.total?Math.round(r.correct/r.total*100)+'%':'',tsMs(r.at)?new Date(tsMs(r.at)).toLocaleString():'',...qn.map((_,i)=>Array.isArray(r.answers)?(r.answers[i]===1?'right':'wrong'):'')]));
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=('Kumpas '+h.set.title+' '+h.code).replace(/[\\/:*?"<>|]/g,'')+'.csv';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);

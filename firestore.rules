@@ -103,7 +103,8 @@ service cloud.firestore {
         allow create: if signedIn()
           && request.resource.data.uid == request.auth.uid
           && exists(/databases/$(db)/documents/classes/$(code)/members/$(request.auth.uid))
-          && request.resource.data.keys().hasOnly(['uid', 'name', 'setId', 'setTitle', 'mode', 'score', 'correct', 'total', 'at'])
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'setId', 'setTitle', 'mode', 'score', 'correct', 'total', 'answers', 'at'])
+          && (!('answers' in request.resource.data) || (request.resource.data.answers is list && request.resource.data.answers.size() <= 200))
           && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 100000;
         allow update, delete: if false;
       }
@@ -140,7 +141,8 @@ service cloud.firestore {
         allow create: if signedIn()
           && request.resource.data.uid == request.auth.uid
           && exists(/databases/$(db)/documents/sessions/$(code)/players/$(request.auth.uid))
-          && request.resource.data.keys().hasOnly(['uid', 'name', 'score', 'correct', 'total', 'at'])
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'score', 'correct', 'total', 'answers', 'at'])
+          && (!('answers' in request.resource.data) || (request.resource.data.answers is list && request.resource.data.answers.size() <= 200))
           && request.resource.data.score is int
           && request.resource.data.score >= 0
           && request.resource.data.score <= 100000;
