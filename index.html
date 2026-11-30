@@ -109,7 +109,9 @@ h1,h2,h3{font-family:var(--disp);line-height:1.05;letter-spacing:-.01em;margin:0
 .basket.yay{animation:yay .4s}
 @keyframes yay{50%{filter:brightness(1.3)}}
 .drop{position:absolute;left:0;top:0;max-width:44%;padding:12px 18px;border-radius:999px;color:#fff;font:800 clamp(15px,1.7vw,19px)/1.15 var(--disp);text-align:center;box-shadow:0 5px 0 #0002;will-change:transform;z-index:1}
-.drop.b2{color:#1b1600}
+.drop{background:var(--bc);box-shadow:0 5px 0 var(--bd),inset 0 3px 0 #ffffff40!important;border:3px solid #ffffff55}
+.drop.b2{color:#2b1d00}
+@keyframes pop{to{transform:var(--tf) scale(1.6);opacity:0}}
 .moleField{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;min-height:48vh;border-radius:26px;padding:16px 22px 10px;border:6px solid #3f7d33;box-shadow:0 8px 0 #2f5f26,inset 0 0 0 4px #ffffff22;
   background:radial-gradient(circle at 8% 16%,#fff 0 3px,transparent 4px),radial-gradient(circle at 9.5% 17%,#ffd84d 0 1.5px,transparent 2px),radial-gradient(circle at 92% 22%,#fff 0 3px,transparent 4px),radial-gradient(circle at 50% 52%,#ffd84d 0 3px,transparent 4px),radial-gradient(circle at 30% 90%,#fff 0 3px,transparent 4px),radial-gradient(circle at 72% 88%,#ff9fb2 0 3px,transparent 4px),repeating-linear-gradient(100deg,#ffffff10 0 22px,transparent 22px 44px),linear-gradient(#9ad67a,#5fae4b)}
 .hole{position:relative;height:clamp(180px,26vh,240px)}
@@ -119,7 +121,7 @@ h1,h2,h3{font-family:var(--disp);line-height:1.05;letter-spacing:-.01em;margin:0
 .holeFront::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;border-radius:50%;background:#b57a40}
 .mole{position:absolute;left:50%;bottom:-4px;width:max-content;max-width:96%;border:0;padding:0;background:none;display:grid;justify-items:center;transform:translate(-50%,108%);transition:transform .22s cubic-bezier(.3,1.5,.55,1)}
 .mole .mbody{width:auto;height:clamp(78px,12vh,122px);max-width:100%;display:block;filter:drop-shadow(0 -2px 0 #6b4320)}
-.sign{position:relative;margin-bottom:-4px;max-width:100%;overflow-wrap:anywhere;text-align:center;background:#f8e2b4;color:#3b2412;border:3px solid #b9813f;border-radius:9px;padding:6px 12px;font:800 clamp(14px,1.5vw,18px)/1.1 var(--disp);box-shadow:0 4px 0 #8a5a2b;z-index:1}
+.sign{position:relative;max-height:4.2em;overflow:hidden;margin-bottom:-4px;max-width:100%;overflow-wrap:anywhere;text-align:center;background:#f8e2b4;color:#3b2412;border:3px solid #b9813f;border-radius:9px;padding:6px 12px;font:800 clamp(14px,1.5vw,18px)/1.1 var(--disp);box-shadow:0 4px 0 #8a5a2b;z-index:1}
 .sign:empty{display:none}
 .mole.up{transform:translate(-50%,-8%)}
 .mole.hit .sign{background:var(--leaf);border-color:#0c7a49;color:#fff}
@@ -130,10 +132,11 @@ h1,h2,h3{font-family:var(--disp);line-height:1.05;letter-spacing:-.01em;margin:0
 .mole.bonk .stars{opacity:1;animation:spin 1s linear infinite}
 @media(max-width:600px){.moleField{gap:4px 8px;padding:10px}.hole{height:150px}}
 .memGrid{display:grid;gap:12px;flex:none;align-content:start;width:100%;max-width:960px;margin:0 auto}.memGrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.memGrid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.memGrid.c4,.memGrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.memGrid{gap:8px}.mem{height:112px!important}.mem span{inset:5px!important}}
 .mem{position:relative;height:clamp(84px,15vh,132px);min-height:0;display:grid;place-items:center;text-align:center;overflow:hidden;border:0;border-radius:16px;background:var(--card);box-shadow:0 5px 0 var(--line);padding:10px;font-weight:800;font-size:clamp(14px,1.5vw,17px);perspective:600px}
 .mem .back{position:absolute;inset:0;border-radius:16px;background:var(--teal) repeating-linear-gradient(45deg,#ffffff1c 0 10px,transparent 10px 20px);border:4px solid #ffffff40;transition:opacity .2s}
 .mem .back::after{content:"?";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;color:var(--teal);font:900 28px/46px var(--disp);box-shadow:0 3px 0 #0002}
-.mem span{opacity:0;transition:opacity .2s}.mem span.a{color:var(--blue)}
+.mem span{opacity:0;transition:opacity .2s;position:absolute;inset:8px;display:grid;place-items:center;overflow:hidden;font:800 clamp(14px,1.6vw,19px)/1.2 var(--body);overflow-wrap:break-word}.mem span.a{color:var(--blue)}
 .mem.open .back{opacity:0}.mem.open span{opacity:1}
 .mem.done{background:color-mix(in srgb,var(--leaf) 22%,var(--card));box-shadow:none}
 .flashWrap{display:grid;gap:18px;justify-items:center;flex:1;align-content:center}
@@ -214,7 +217,7 @@ select{min-height:44px;border-radius:10px;border:2px solid var(--line);backgroun
   background:radial-gradient(ellipse 38% 70% at 18% 100%,light-dark(#6cc05f,#1b5a3c) 98%,#0000),radial-gradient(ellipse 45% 80% at 80% 100%,light-dark(#5fb352,#174d33) 98%,#0000),radial-gradient(ellipse 70% 55% at 50% 100%,light-dark(#8fd18a,#1f6644) 98%,#0000)}
 .balloon{position:absolute;left:0;top:0;width:clamp(104px,12.5vw,148px);aspect-ratio:100/165;border:0;padding:0;background:none;color:#fff;font:800 clamp(15px,1.5vw,19px)/1.12 var(--disp);will-change:transform;z-index:1;filter:drop-shadow(0 8px 6px #0b1a5a26)}
 .balloon .bsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.balloon .blab{position:absolute;left:7%;right:7%;top:8%;height:58%;display:grid;place-items:center;text-align:center;overflow-wrap:break-word;hyphens:auto;text-shadow:0 2px 0 #0003}
+.balloon .blab{position:absolute;left:9%;right:9%;top:9%;height:56%;display:flex;align-items:safe center;justify-content:center;text-align:center;overflow:hidden;overflow-wrap:break-word;line-height:1.08;text-shadow:0 2px 0 #0003}
 .b0{--bc:#ff5a3d;--bd:#c8321b}.b1{--bc:#3aa4ff;--bd:#1468c4}.b2{--bc:#ffd23a;--bd:#d99a00;color:#2b1d00}.b2 .blab{text-shadow:0 1px 0 #fff8}.b3{--bc:#25c27a;--bd:#0d8a52}
 .balloon.popped{pointer-events:none}.balloon.popped .bsvg,.balloon.popped .blab{animation:bpop .2s ease-in forwards}
 @keyframes bpop{to{transform:scale(1.35);opacity:0}}
@@ -947,6 +950,11 @@ function renderHome(){
 }
 
 /* ---------- Mode picker ---------- */
+/* shrink text until it fits its box */
+function fitText(root){(root||document).querySelectorAll('[data-fit]').forEach(el=>{
+  el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),min=+el.dataset.fit||11,n=0;
+  const over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1;
+  while(over()&&fs>min&&n++<30){fs=Math.max(min,fs*0.92);el.style.fontSize=fs+'px'}})}
 function burst(sky,b,ok){
   const el=document.createElement('div'),w=b.el.offsetWidth;el.className='burst '+[...b.el.classList].find(c=>/^b\d$/.test(c));
   el.style.transform=`translate(${(b.x+Math.sin(b.ph)*10+w/2).toFixed(0)}px,${(b.y+w*.56).toFixed(0)}px)`;
@@ -1031,6 +1039,8 @@ function renderModes(){
 
 /* ---------- Game helpers ---------- */
 const stage=()=>$('#stage');
+{let fr=0;const fitSoon=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(()=>fitText($('#stage')))};
+  new MutationObserver(fitSoon).observe($('#stage'),{childList:true,subtree:true,characterData:true});addEventListener('resize',fitSoon)}
 const PN=['Red','Blue'];
 const two=()=>S.players===2;
 let ACT=null; /* which player made the current click (set by hand control) */
@@ -1181,7 +1191,7 @@ pop(){
     const sky=$('#sky'),fb=stage().querySelector('.fb');
     W=sky.clientWidth;H=sky.clientHeight;
     const lane=W/opts.length;
-    bl=opts.map((o,k)=>{const el=document.createElement('button');el.className='balloon b'+(k%4);el.dataset.fast='1';{const lw=Math.max(...String(o.t).split(/\s+/).map(w=>w.length));if(lw>9)el.style.fontSize=`calc(${(10.5/lw).toFixed(2)} * clamp(15px,1.5vw,19px))`}el.innerHTML=`<svg class="bsvg" viewBox="0 0 100 165" aria-hidden="true"><defs><radialGradient id="bg${k}" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color:#fff" stop-opacity=".55"/><stop offset=".35" style="stop-color:var(--bc)"/><stop offset="1" style="stop-color:var(--bd)"/></radialGradient></defs><path d="M50 3C79 3 97 27 97 56c0 33-25 57-43 62h-8C28 113 3 89 3 56 3 27 21 3 50 3z" fill="url(#bg${k})"/><ellipse cx="29" cy="32" rx="8" ry="16" transform="rotate(28 29 32)" fill="#fff" opacity=".55"/><circle cx="40" cy="16" r="3.5" fill="#fff" opacity=".6"/><path d="M44 117h12l-3 8h-6z" fill="var(--bd)"/><path d="M50 125c-7 7 7 12 0 19s7 12 0 19" fill="none" stroke="light-dark(#5b6694,#c9d2ff)" stroke-width="1.8" stroke-linecap="round"/></svg><span class="blab">${esc(o.t)}</span>`;sky.appendChild(el);
+    bl=opts.map((o,k)=>{const el=document.createElement('button');el.className='balloon b'+(k%4);el.dataset.fast='1';el.innerHTML=`<svg class="bsvg" viewBox="0 0 100 165" aria-hidden="true"><defs><radialGradient id="bg${k}" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color:#fff" stop-opacity=".55"/><stop offset=".35" style="stop-color:var(--bc)"/><stop offset="1" style="stop-color:var(--bd)"/></radialGradient></defs><path d="M50 3C79 3 97 27 97 56c0 33-25 57-43 62h-8C28 113 3 89 3 56 3 27 21 3 50 3z" fill="url(#bg${k})"/><ellipse cx="29" cy="32" rx="8" ry="16" transform="rotate(28 29 32)" fill="#fff" opacity=".55"/><circle cx="40" cy="16" r="3.5" fill="#fff" opacity=".6"/><path d="M44 117h12l-3 8h-6z" fill="var(--bd)"/><path d="M50 125c-7 7 7 12 0 19s7 12 0 19" fill="none" stroke="light-dark(#5b6694,#c9d2ff)" stroke-width="1.8" stroke-linecap="round"/></svg><span class="blab" data-fit="10">${esc(o.t)}</span>`;sky.appendChild(el);
       const bw=el.offsetWidth;return{el,o,bw,x:clamp(lane*k+(lane-bw)/2+(Math.random()-.5)*lane*.3,4,Math.max(4,W-bw-4)),y:H*.45+k*55+Math.random()*50,v:H/10+Math.random()*H/30,ph:Math.random()*6,gone:false}});
     bl.forEach(b=>b.el.onclick=()=>{
       if(done||b.gone)return;
@@ -1220,7 +1230,7 @@ catch(){
     const aim=cx=>{const r=sky.getBoundingClientRect();tx=clamp(cx-r.left-bw/2,0,W-bw)};
     sky.onpointermove=e=>aim(e.clientX);sky.onpointerdown=e=>aim(e.clientX);
     S.catchNudge=d=>{tx=clamp(tx+d*W*.12,0,W-bw)};
-    const reset=d=>{d.y=-d.dh-20-Math.random()*80;d.x=clamp(Math.random()*(W-d.dw),4,Math.max(4,W-d.dw-4));d.gone=false;d.el.classList.remove('popped','bad')};
+    const reset=d=>{d.dw=d.el.offsetWidth;d.dh=d.el.offsetHeight;d.y=-d.dh-20-Math.random()*80;d.x=clamp(Math.random()*(W-d.dw),4,Math.max(4,W-d.dw-4));d.gone=false;d.el.classList.remove('popped','bad')};
     let last=performance.now();
     const step=now=>{
       const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -1230,7 +1240,7 @@ catch(){
       const top=H-bh-6;
       drops.forEach(d=>{
         if(d.gone)return;
-        d.y+=d.v*dt;
+        d.y+=d.v*dt;if(d.x>W-d.dw-4)d.x=Math.max(4,W-d.dw-4);
         const cx=d.x+d.dw/2;
         if(!done&&d.y+d.dh>=top&&d.y+d.dh<=top+bh*.8&&cx>=bx-6&&cx<=bx+bw+6){
           d.gone=true;
@@ -1251,7 +1261,7 @@ mole(){
     const it=list[i],opts=optsOf(it);let done=false,missed=false,cyc=0;
     setProg('Question '+(i+1)+' of '+list.length);
     stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div>
-      <div class="moleField">${[0,1,2,3,4,5].map(h=>`<div class="hole"><div class="holeBack"></div><div class="moleWin"><button class="mole" data-fast="1" data-h="${h}" tabindex="-1"><span class="sign"></span><svg class="mbody" viewBox="0 0 120 104" aria-hidden="true"><path d="M10 104V58C10 27 33 6 60 6s50 21 50 52v46z" fill="#8a5a2b"/><path d="M22 30c6-12 18-20 30-22" fill="none" stroke="#a87443" stroke-width="5" stroke-linecap="round"/><path d="M32 104V72c0-15 12-26 28-26s28 11 28 26v32z" fill="#d9a46a"/><ellipse cx="43" cy="42" rx="10" ry="11" fill="#fff"/><ellipse cx="77" cy="42" rx="10" ry="11" fill="#fff"/><circle class="eye" cx="45" cy="44" r="5.5" fill="#12163a"/><circle class="eye" cx="79" cy="44" r="5.5" fill="#12163a"/><circle cx="46.8" cy="41.8" r="1.8" fill="#fff"/><circle cx="80.8" cy="41.8" r="1.8" fill="#fff"/><ellipse cx="60" cy="58" rx="9" ry="7" fill="#ff8fa3"/><ellipse cx="57" cy="56" rx="3" ry="2" fill="#ffc2cd"/><path d="M38 60l-18-4M38 65l-18 1M82 60l18-4M82 65l18 1" stroke="#3b2412" stroke-width="2.2" stroke-linecap="round"/><path d="M53 68q7 6 14 0" fill="none" stroke="#3b2412" stroke-width="3" stroke-linecap="round"/><rect x="56" y="69" width="8" height="7" rx="2" fill="#fff"/><ellipse cx="30" cy="80" rx="9" ry="7" fill="#8a5a2b"/><ellipse cx="90" cy="80" rx="9" ry="7" fill="#8a5a2b"/></svg><i class="stars" aria-hidden="true"></i></button></div><div class="holeFront"></div></div>`).join('')}</div><p class="fb tip">Hit the mole holding the right answer!</p>`;
+      <div class="moleField">${[0,1,2,3,4,5].map(h=>`<div class="hole"><div class="holeBack"></div><div class="moleWin"><button class="mole" data-fast="1" data-h="${h}" tabindex="-1"><span class="sign" data-fit="11"></span><svg class="mbody" viewBox="0 0 120 104" aria-hidden="true"><path d="M10 104V58C10 27 33 6 60 6s50 21 50 52v46z" fill="#8a5a2b"/><path d="M22 30c6-12 18-20 30-22" fill="none" stroke="#a87443" stroke-width="5" stroke-linecap="round"/><path d="M32 104V72c0-15 12-26 28-26s28 11 28 26v32z" fill="#d9a46a"/><ellipse cx="43" cy="42" rx="10" ry="11" fill="#fff"/><ellipse cx="77" cy="42" rx="10" ry="11" fill="#fff"/><circle class="eye" cx="45" cy="44" r="5.5" fill="#12163a"/><circle class="eye" cx="79" cy="44" r="5.5" fill="#12163a"/><circle cx="46.8" cy="41.8" r="1.8" fill="#fff"/><circle cx="80.8" cy="41.8" r="1.8" fill="#fff"/><ellipse cx="60" cy="58" rx="9" ry="7" fill="#ff8fa3"/><ellipse cx="57" cy="56" rx="3" ry="2" fill="#ffc2cd"/><path d="M38 60l-18-4M38 65l-18 1M82 60l18-4M82 65l18 1" stroke="#3b2412" stroke-width="2.2" stroke-linecap="round"/><path d="M53 68q7 6 14 0" fill="none" stroke="#3b2412" stroke-width="3" stroke-linecap="round"/><rect x="56" y="69" width="8" height="7" rx="2" fill="#fff"/><ellipse cx="30" cy="80" rx="9" ry="7" fill="#8a5a2b"/><ellipse cx="90" cy="80" rx="9" ry="7" fill="#8a5a2b"/></svg><i class="stars" aria-hidden="true"></i></button></div><div class="holeFront"></div></div>`).join('')}</div><p class="fb tip">Hit the mole holding the right answer!</p>`;
     const moles=[...stage().querySelectorAll('.mole')],fb=stage().querySelector('.fb');
     const pop=()=>{
       if(done)return;cyc++;
@@ -1279,7 +1289,7 @@ memory(){
     if(pi>=pages.length)return endGame(found,Math.max(found,tries));
     const pg=pages[pi],cards=shuffle(pg.flatMap((it,n)=>[{n,t:it.q,side:'q'},{n,t:answerOf(it),side:'a'}]));let open=[],left=pg.length,busy=false;
     setProg('Board '+(pi+1)+' of '+pages.length);
-    stage().innerHTML=`<p class="hint">Flip two cards to find a question and its answer.</p><div class="memGrid c${cards.length>8?4:3}">${cards.map((c,k)=>`<button class="mem" data-k="${k}"><i class="back"></i><span class="${c.side}">${esc(c.t)}</span></button>`).join('')}</div><p class="fb"></p>`;
+    stage().innerHTML=`<p class="hint">Flip two cards to find a question and its answer.</p><div class="memGrid c${cards.length>8?4:3}">${cards.map((c,k)=>`<button class="mem" data-k="${k}"><i class="back"></i><span class="${c.side}" data-fit="11">${esc(c.t)}</span></button>`).join('')}</div><p class="fb"></p>`;
     const els=[...stage().querySelectorAll('.mem')],fb=stage().querySelector('.fb');
     els.forEach((el,k)=>el.onclick=()=>{
       if(busy||el.classList.contains('open'))return;
