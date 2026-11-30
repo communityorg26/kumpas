@@ -96,12 +96,13 @@ service cloud.firestore {
         && me().role == 'teacher'
         && request.resource.data.teacherId == request.auth.uid
         && request.resource.data.code == code
-        && request.resource.data.keys().hasOnly(['name', 'teacherId', 'teacherName', 'code', 'sets', 'tasks', 'invites', 'locked', 'live', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'teacherId', 'teacherName', 'code', 'sets', 'tasks', 'invites', 'locked', 'live', 'roster', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 60
         && request.resource.data.sets is list && request.resource.data.sets.size() <= 50;
       allow update: if signedIn()
         && resource.data.teacherId == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'sets', 'tasks', 'invites', 'locked', 'live'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'sets', 'tasks', 'invites', 'locked', 'live', 'roster'])
+        && request.resource.data.get('roster', []).size() <= 200
         && request.resource.data.sets is list && request.resource.data.sets.size() <= 50
         && request.resource.data.get('tasks', []).size() <= 100
         && request.resource.data.get('invites', []).size() <= 300;
@@ -118,6 +119,13 @@ service cloud.firestore {
 
       match /results/{rid} {
         allow read: if signedIn() && (resource.data.uid == request.auth.uid || isClassTeacher(code));
+        // shared device mode: the class teacher saves a score for each student who plays on the one device
+        allow create: if isClassTeacher(code)
+          && request.resource.data.get('device', false) == true
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'setId', 'setTitle', 'mode', 'score', 'correct', 'total', 'answers', 'taskId', 'at', 'device'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60
+          && (!('answers' in request.resource.data) || (request.resource.data.answers is list && request.resource.data.answers.size() <= 200))
+          && request.resource.data.score is int && request.resource.data.score >= 0 && request.resource.data.score <= 100000;
         allow create: if signedIn()
           && request.resource.data.uid == request.auth.uid
           && exists(/databases/$(db)/documents/classes/$(code)/members/$(request.auth.uid))

@@ -625,6 +625,21 @@ body.playing .top,#vPlay{zoom:1}
 .pod{display:grid;justify-items:center;gap:2px;min-width:110px;padding:12px 14px 0;border-radius:18px 18px 0 0;background:var(--tc);color:#fff;box-shadow:0 6px 0 #0003}
 .pod b{font:800 20px var(--disp)}.pod span{font:800 30px/1 var(--disp)}.pod i{font-style:normal;font:800 40px/1.4 var(--disp);opacity:.5}
 .pod.p0{order:2;min-height:170px}.pod.p1{order:1;min-height:135px}.pod.p2{order:3;min-height:110px}
+body.kiosk .mainNav,body.kiosk #acctBtn,body.kiosk [data-act=join],body.kiosk #acctMenu{display:none!important}
+body.kiosk .logo{pointer-events:none}
+.kPanel{display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:center;border-color:color-mix(in srgb,var(--plum) 40%,var(--line))}
+.kPanel h2{margin:0}.kRoster{grid-column:1/-1}.kRoster summary{font-weight:800;cursor:pointer}.kRoster form{display:grid;gap:8px;margin-top:8px}
+.kWrap{max-width:1400px}
+.kHead{text-align:center;margin:10px 0 22px}.kHead h1{font-size:clamp(32px,5vw,56px);margin:8px 0 4px}.kHead p{color:var(--soft);font-weight:700;font-size:18px;margin:0}
+.kNames{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,16vw,220px),1fr));gap:14px}
+.kName{display:grid;justify-items:center;gap:6px;padding:16px 10px 14px;border:3px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 6px 0 var(--line);transition:transform .12s}
+.kName:hover{transform:translateY(-3px)}
+.kName i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--plum));color:#fff;font:800 28px var(--disp);font-style:normal}
+.kName b{font:800 clamp(17px,1.8vw,22px)/1.15 var(--disp);text-align:center}
+.kName span{font-size:13px;font-weight:800;color:#fff;background:var(--leaf);border-radius:999px;padding:2px 10px}
+.kName.done{border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 10%,var(--card))}.kName.done i{background:var(--leaf)}
+.kFoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;color:var(--soft);font-weight:700}
+@media(max-width:600px){.kPanel{grid-template-columns:1fr}}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -856,6 +871,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 <section class="view" id="vEdit"></section>
 
 <section class="view" id="vClass"></section>
+<section class="view" id="vKiosk"></section>
 
 <section class="view" id="vJoin"></section>
 
@@ -1422,7 +1438,7 @@ function endGame(correct,total){
   const star=(x,on)=>`<path transform="translate(${x} 0)" d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29L8 37l29-4z" fill="${on?'#ffc21a':'#ffffff00'}" stroke="${on?'#e0a400':'currentColor'}" stroke-opacity="${on?1:.3}" stroke-width="4" stroke-linejoin="round"/>`;
   stage().innerHTML=`<div class="end">${S.tm?`<div class="tmPodium">${S.tmEnd.slice(0,3).map((x,r)=>`<div class="pod p${r}" style="--tc:${TEAM_COLS[x.k]}"><b>${esc(x.n)}</b><span>${x.s}</span><i>${r+1}</i></div>`).join('')}</div>`:two()?'':`<div class="stars"><svg viewBox="0 0 300 96">${star(0,st>0)}${star(100,st>1)}${star(200,st>2)}</svg></div>`}
   <h2>${head}</h2><p>${sub}</p>
-  <div class="row" style="justify-content:center;margin-top:8px"><button class="big" data-act="again">Play again</button><button class="big alt" data-act="modes">Another game</button><button class="big alt" data-act="home">All sets</button></div></div>`;
+  <div class="row" style="justify-content:center;margin-top:8px">${S.kiosk?`<button class="big" data-act="k-next">Done · next student</button>`:`<button class="big" data-act="again">Play again</button><button class="big alt" data-act="modes">Another game</button><button class="big alt" data-act="home">All sets</button>`}</div></div>`;
   setProg('Finished');sfx.win();recordResult(correct,total);
   const pr=recordPractice(correct,total);
   if(pr&&pr.isNewDay){stage().querySelector('.end p').insertAdjacentHTML('afterend',`<p class="streakMsg">${pr.streak>1?pr.streak+'-day streak! Keep it going tomorrow.':'Day 1 of your practice streak!'}</p>`)}
@@ -2265,6 +2281,7 @@ async function onUser(u){
   }
   await Promise.all([loadClasses().catch(e=>console.error(e)),loadSessions().catch(e=>console.error(e))]);
   renderAccount();
+  {const k=store.get('kumpas.kiosk',null);if(k&&k.code&&isTeacher()&&U.classes.some(c=>c.code===k.code)){S.kiosk=k;document.body.classList.add('kiosk');renderKiosk();return}}
   {const h=location.hash.slice(1);if(PAGES.includes(h)&&h!==S.page){go(h,true);return}}
   refreshViews();
 }
@@ -2348,6 +2365,56 @@ const getZoom=()=>{const z=+store.get('kumpas.zoom',1);return ZOOMS.includes(z)?
 function setZoom(z){z=ZOOMS.includes(z)?z:1;store.set('kumpas.zoom',z);document.documentElement.style.setProperty('--uiz',z);const l=$('#amZoomL');if(l)l.textContent=Math.round(z*100)+'%';
   const m=$('#amZm'),p=$('#amZp');if(m)m.disabled=z===ZOOMS[0];if(p)p.disabled=z===ZOOMS[ZOOMS.length-1];const sel=$('#acZoom');if(sel)sel.value=String(z)}
 function stepZoom(d){const i=ZOOMS.indexOf(getZoom());setZoom(ZOOMS[Math.max(0,Math.min(ZOOMS.length-1,i+d))])}
+/* ---------- Shared device mode: one device, many students ---------- */
+function rosterOf(c){const fromMem=(c._members||[]).map(m=>({name:(m.name||m.email||'').trim(),uid:m.uid})).filter(x=>x.name);
+  const typed=(c.roster||[]).map(n=>String(n).trim()).filter(Boolean).filter(n=>!fromMem.some(m=>m.name.toLowerCase()===n.toLowerCase())).map(n=>({name:n,uid:null}));
+  return fromMem.concat(typed).sort((a,b)=>a.name.localeCompare(b.name))}
+const slug=n=>String(n).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'student';
+function kioskStartModal(){
+  const c=curClass();if(!c)return;const st=getSet($('#asSet').value),mode=$('#asMode').value;
+  if(!st)return toast('Choose a set first.');
+  const names=rosterOf(c);
+  openModal(`<h2>Shared device mode</h2><p>Use this one device for the whole class. Each student taps their name, plays <b>${esc(st.title)}</b> in <b>${esc(gname(mode))}</b>, and the score is saved under their name in this class.</p>
+    ${names.length?`<p class="small">${names.length} student${names.length===1?'':'s'} on the list. Add or fix names in “Student names for shared device”.</p>`:'<p class="why">Add your students’ names first, in “Student names for shared device” on this page.</p>'}
+    <form id="kioskForm"><label for="kPin">Teacher PIN to leave the mode (4 numbers)<input id="kPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="e.g. 2580" autocomplete="off" class="bigIn" style="text-align:center"></label>
+    <p class="err" id="kErr"></p><button class="btn wide" type="submit" ${names.length?'':'disabled'}>Start</button></form>`);
+  $('#kioskForm').onsubmit=e=>{e.preventDefault();const pin=$('#kPin').value.trim();if(!/^\d{4}$/.test(pin))return $('#kErr').textContent='Type 4 numbers.';
+    closeModal();startKiosk({code:c.code,cls:c.name,setRef:$('#asSet').value,set:{...cleanSet(st),id:st.srcId||st.id},mode,pin,done:{}})};
+}
+function startKiosk(k){S.kiosk=k;store.set('kumpas.kiosk',k);setPlayers(1);document.body.classList.add('kiosk');closeAcctMenu();renderKiosk()}
+function renderKiosk(){
+  const k=S.kiosk;if(!k)return;const c=U.classes.find(x=>x.code===k.code)||{code:k.code,name:k.cls,roster:[]};
+  const names=rosterOf(c).length?rosterOf(c):(k.names||[]);k.names=names;store.set('kumpas.kiosk',k);
+  show('vKiosk');
+  $('#vKiosk').innerHTML=`<div class="wrap kWrap">
+    <div class="kHead"><span class="chip">${esc(k.cls)}</span><h1>${esc(k.set.title)}</h1><p>${esc(gname(k.mode))} · Tap your name to start</p></div>
+    <div class="kNames">${names.map(n=>{const d=k.done[slug(n.name)];return`<button class="kName${d?' done':''}" data-act="k-pick" data-n="${esc(n.name)}"><i>${esc(n.name[0].toUpperCase())}</i><b>${esc(n.name)}</b>${d?`<span>✓ ${d.correct}/${d.total}</span>`:''}</button>`}).join('')}</div>
+    <div class="kFoot"><span>${Object.keys(k.done).length} of ${names.length} played</span><button class="mini" data-act="k-exit">Teacher: leave shared mode</button></div></div>`;
+}
+function kioskPick(name){
+  const k=S.kiosk;if(!k)return;const n=(k.names||[]).find(x=>x.name===name)||{name,uid:null};
+  const d=k.done[slug(name)];
+  openModal(`<h2>Hi, ${esc(name)}!</h2><p>${d?`You already played (${d.correct}/${d.total}). Play again? Your teacher sees both tries.`:`Ready to play <b>${esc(k.set.title)}</b>?`}</p>
+    <div class="row"><button class="btn" data-act="k-go" data-n="${esc(name)}">Start</button><button class="btn alt" data-act="mclose">That’s not me</button></div>`);
+}
+function kioskGo(name){
+  const k=S.kiosk;if(!k)return;closeModal();const n=(k.names||[]).find(x=>x.name===name)||{name,uid:null};
+  S.kplayer={name:n.name,uid:n.uid||('dev:'+slug(n.name))};
+  S.set={...k.set,srcId:k.set.id,classCode:k.code,kiosk:true};startMode(k.mode);
+}
+function kioskSave(correct,total){
+  const k=S.kiosk,p=S.kplayer;if(!k||!p)return;
+  const r={uid:p.uid,name:p.name,setId:k.set.id,setTitle:k.set.title,mode:S.mode,score:S.scores[0],correct,total,answers:(S.answers||[]).map(v=>v===1?1:0),at:now(),device:true};
+  k.done[slug(p.name)]={correct,total};store.set('kumpas.kiosk',k);
+  U.db.collection('classes').doc(k.code).collection('results').add(r)
+    .then(()=>{const c=U.classes.find(x=>x.code===k.code);if(c&&c._results)c._results.unshift({...r,at:{toDate:()=>new Date()}});toast('Saved for '+p.name+'.')})
+    .catch(e=>{console.error(e);toast(e.code==='permission-denied'?'Not saved: the database rules need publishing again.':'Not saved. Check the internet.',6000)});
+}
+function kioskExitModal(){
+  openModal(`<h2>Leave shared device mode</h2><p>Teacher only. Type your PIN.</p><form id="kExitForm"><input id="kExitPin" inputmode="numeric" maxlength="4" class="bigIn" style="text-align:center" autocomplete="off" aria-label="PIN"><p class="err" id="kxErr"></p><button class="btn wide" type="submit">Leave</button></form>`);
+  $('#kExitForm').onsubmit=e=>{e.preventDefault();if($('#kExitPin').value.trim()!==S.kiosk.pin){$('#kxErr').textContent='Wrong PIN.';return}
+    const code=S.kiosk.code;S.kiosk=null;S.kplayer=null;store.set('kumpas.kiosk',null);document.body.classList.remove('kiosk');closeModal();openClass(code)};
+}
 /* ---------- Account menu (floating) ---------- */
 function toggleAcctMenu(){const m=$('#acctMenu');if(!m.hidden)return closeAcctMenu();
   const u=U.user,r=ROLES[U.role]||{name:'Account'},nm=(u.displayName||'').trim(),ini=(nm||u.email||'?')[0].toUpperCase();
@@ -2606,6 +2673,12 @@ function renderClass(){
     <div class="row"><button class="btn" data-act="as-task">Assign as task</button><button class="btn alt" data-act="as-live">Start live game</button></div>
     <p class="small">A <b>task</b> stays in your students’ class until they finish it. A <b>live game</b> starts now: your students tap Join and you watch the scores come in.</p>
   </section>
+  <section class="panel kPanel"><div><h2>Shared device mode</h2><p class="small">Only one device for the class? Pick a set and game above, then start. Each student taps their name, plays, and their score is saved here under their name.</p></div>
+    <button class="btn" data-act="k-start">Start shared device mode</button>
+    <details class="kRoster"${(c.roster||[]).length?'':' open'}><summary>Student names for shared device (${rosterOf(c).length})</summary>
+      <p class="small">Students who joined with an account are on the list already. Type the rest, one name per line.</p>
+      <form id="rosterForm"><textarea id="rosterIn" rows="6" placeholder="Juan Dela Cruz&#10;Maria Santos">${esc((c.roster||[]).join('\n'))}</textarea><button class="btn alt" type="submit">Save names</button></form></details>
+  </section>
   <div class="clsGrid">
     <section class="panel"><h2>Classwork</h2>
       ${tasks.length?`<ul class="clist">${tasks.slice().reverse().map(t=>`<li><button class="taskRow" data-act="task-view" data-id="${esc(t.id)}"><b>${esc(t.set.title)}</b><span>${esc(gname(t.mode))}${t.due?' · due '+esc(fmtDay(t.due)):''}</span></button><span class="tDone">${mem?doneCount(t)+'/'+mem.length+' done':''}</span><button class="mini" data-act="task-rm" data-id="${esc(t.id)}">Remove</button></li>`).join('')}</ul>`:'<p class="small">No classwork yet. Assign a set above.</p>'}
@@ -2626,9 +2699,10 @@ function renderClass(){
     ${res?(res.length?`<div class="scroll"><table class="scores"><thead><tr><th>Student</th><th>Set</th><th>Game</th><th class="num">Score</th><th class="num">Correct</th><th>When</th></tr></thead><tbody>${res.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.setTitle)}${r.taskId?' <i class="plan st">Task</i>':''}</td><td>${esc(gname(r.mode))}</td><td class="num">${esc(r.score)}</td><td class="num">${esc(r.correct)}/${esc(r.total)}</td><td class="nw">${esc(when(r))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">Scores show up here when students finish a task or practice set.</p>'):'<p class="small">Loading…</p>'}
   </section>
   <p><button class="link danger" data-act="cls-del">Delete this class</button></p></div>`;
+  {const rf=$('#rosterForm');if(rf)rf.onsubmit=async ev=>{ev.preventDefault();const list=[...new Set($('#rosterIn').value.split('\n').map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,200);if(await saveClass(c,{roster:list})){c.roster=list;renderClass();toast('Saved '+list.length+' name'+(list.length===1?'':'s'))}}}
   const lk=$('#lockIn');if(lk)lk.onchange=async()=>{if(await saveClass(c,{locked:lk.checked})){c.locked=lk.checked;renderClass();toast(lk.checked?'Only students you add can join.':'Anyone with the class code can join.')}};
 }
-function asModeOpts(st){if(!st)return MODES.map(m=>`<option value="${m.k}">${m.name}</option>`).join('');
+function asModeOpts(st){if(st&&!st.items&&st.id)st=getSet(st.id);if(!st||!st.items)return MODES.map(m=>`<option value="${m.k}">${m.name}</option>`).join('');
   return MODES.filter(m=>st.items.length>=m.min&&modeFits(m,st)).map(m=>`<option value="${m.k}" ${m.k===st.game?'selected':''}>${m.name}${m.k===st.game?' (made for this set)':''}</option>`).join('')}
 document.addEventListener('change',e=>{if(e.target.id==='asSet'){const st=getSet(e.target.value),m=$('#asMode');if(st&&m)m.innerHTML=asModeOpts(st)}});
 function newTaskId(){return't'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
@@ -2673,6 +2747,7 @@ function startTask(code,tid){
   startMode(t.mode);
 }
 function recordResult(correct,total){
+  if(S.kiosk&&S.set&&S.set.kiosk)return kioskSave(correct,total);
   const ans=(S.answers||[]).map(v=>v===1?1:0);
   if(U.user&&S.set&&S.set.sessionCode&&!two()){
     U.db.collection('sessions').doc(S.set.sessionCode).collection('results').add({uid:U.user.uid,name:S.set.playerName||S.playerName||userName(),score:S.scores[0],correct,total,answers:ans,at:now()})
@@ -2883,7 +2958,7 @@ async function loadPractice(){
   }
 }
 function saveStopped(){
-  if(S.ended||!S.set||!S.answers||two()||S.tm)return;const done=S.answers.filter(x=>x!==null);if(!done.length)return;
+  if(S.ended||!S.set||!S.answers||two()||S.tm||S.kiosk)return;const done=S.answers.filter(x=>x!==null);if(!done.length)return;
   S.ended=true;try{recordPractice(done.filter(x=>x===1).length,done.length,true)}catch(e){console.error(e)}}
 /* save practice to the account; keep a copy on this device so nothing is lost */
 function putPractice(p){
@@ -2899,7 +2974,7 @@ function liveStreak(p){
   return p.lastDay===dayKey()||p.lastDay===dayKey(y)?(p.streak||0):0;
 }
 function recordPractice(correct,total,quit){
-  if(!canPractice()||two()||S.tm||!S.set||!total)return null;S.ended=true;
+  if(!canPractice()||two()||S.tm||S.kiosk||!S.set||!total)return null;S.ended=true;
   const p=JSON.parse(JSON.stringify(U.practice||{streak:0,best:0,lastDay:'',days:[],answered:0,right:0,games:0,recent:[],missed:[]}));
   const today=dayKey(),y=new Date();y.setDate(y.getDate()-1);
   if(p.lastDay!==today){p.streak=p.lastDay===dayKey(y)?(p.streak||0)+1:1;p.lastDay=today;p.days=(p.days||[]).concat(today).slice(-60)}
@@ -3015,6 +3090,7 @@ function navUI(){
   n.querySelectorAll('[data-p]').forEach(b=>{b.classList.toggle('on',b.dataset.p===S.page);if(b.dataset.p==='folders')b.hidden=!isPro()});
 }
 function go(page,keepHash){
+  if(S.kiosk){renderKiosk();return}
   if(!PAGES.includes(page))page='home';
   if(page!=='home'&&(!U.user||U.user.isAnonymous))page='home';
   if(page==='folders'&&!isPro())page='home';
@@ -3072,6 +3148,12 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(PAGE
 let delArm=null,delT=0;
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(S.kiosk){
+    if(a==='k-pick')return kioskPick(b.dataset.n);
+    if(a==='k-go')return kioskGo(b.dataset.n);
+    if(a==='k-exit')return kioskExitModal();
+    if(a==='modes'||a==='home'||a==='k-next'||a==='nav'||a==='acct'||a==='join'||a==='again'){e.preventDefault();if($('#vPlay').classList.contains('show')||a==='k-next')renderKiosk();return}
+  }
   if(a==='home')go('home');
   else if(a==='nav')go(b.dataset.p);
   else if(a==='save-to'){if(!isPro())return upgradeModal('Folders are a Pro feature. Save sets into private folders to keep them sorted.');saveToModal(id)}
@@ -3119,6 +3201,7 @@ document.addEventListener('click',e=>{
   else if(a==='level'){store.set('kumpas.level',b.dataset.f);renderHome()}
   else if(a==='as-task')assignTask(false);
   else if(a==='as-live')assignTask(true);
+  else if(a==='k-start')kioskStartModal();
   else if(a==='task-view')openTask(id);
   else if(a==='dl-task')downloadTask();
   else if(a==='task-start'){const[code,tid]=id.split('|');startTask(code,tid)}
