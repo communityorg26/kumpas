@@ -322,7 +322,6 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
         <button class="tab" data-act="filter" data-f="mine">My sets</button>
       </div>
     </div>
-    <div class="guestBar" id="guestBar" hidden><p><b>You’re playing as a guest.</b> Try 3 sample sets with Quiz and True or False. Log in free to unlock all 5 games and make your own sets.</p><button class="btn" data-act="acct">Log in free</button></div>
     <div id="classBand"></div>
     <div class="grid" id="setGrid"></div>
     <p class="libFoot" id="libFoot">Your own sets are saved in this browser only. <button class="link" data-act="export">Export my sets</button> to keep a backup, or <button class="link" data-act="import">import sets</button> from a file.</p>
@@ -496,7 +495,7 @@ function renderHome(){
   document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f===S.filter));
   const list=allSets().filter(s=>S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin));
   const g=isGuest();
-  $('#guestBar').hidden=!g;$('#libFoot').hidden=g||!canCreate();
+  $('#libFoot').hidden=g||!canCreate();
   $('#classBand').innerHTML=classBandHTML();
   const mt=document.querySelector('#tabs [data-f=mine]');mt.hidden=!!U.user&&!canCreate();
   if(mt.hidden&&S.filter==='mine'){S.filter='all';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f==='all'))}
