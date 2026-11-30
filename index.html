@@ -844,7 +844,6 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <button data-act="nav" data-p="community"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M14 19c0-2.5 1.5-4 3-4s3 1.5 3 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Community</button>
     <button data-act="nav" data-p="classes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Classes</button>
     <button data-act="nav" data-p="folders"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Folders</button>
-    <button data-act="nav" data-p="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>History</button>
     <button data-act="nav" data-p="results"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Results</button>
   </nav>
   <div class="tools">
@@ -2602,6 +2601,7 @@ function toggleAcctMenu(){const m=$('#acctMenu');if(!m.hidden)return closeAcctMe
     <div class="amList">
     ${it('acProfile','Profile',I('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'))}
     ${it('acPlan','Plan',I('M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z'),isPro()?'':'<i class="amTag">Upgrade</i>')}
+    <button class="amItem" role="menuitem" data-act="am-hist"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>History</span></button>
     ${it('acGame','Game settings',I('M4 7h10M18 7h2M4 17h4M12 17h8M14 4v6M8 14v6'))}
     ${it('acSec','Sign-in',I('M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z'))}
     ${U.admin?it('acAdmin','Pro requests',I('M4 6h16v12H4zM4 7l8 6 8-6'),U.proPending?`<i class="amTag red">${U.proPending}</i>`:''):''}
@@ -2625,7 +2625,7 @@ function renderAccountPage(){
     <aside class="acSide panel">
       <div class="acAv">${esc(ini)}</div><b class="acName">${esc(nm||'No name yet')}</b><span class="small">${esc(u.email||'')}</span>
       <div class="acChips"><span class="chip" style="--c:var(--leaf)">${esc(r.name)}</span><span class="plan${planCls()}">${planName()}</span></div>
-      <nav class="acNav">${[['acProfile','Profile'],['acPlan','Plan'],['acGame','Game settings'],['acSec','Sign-in'],...(U.admin?[['acAdmin','Admin']]:[])].map(([id,t])=>`<a href="#account" data-go="${id}">${t}</a>`).join('')}</nav>
+      <nav class="acNav">${[['acProfile','Profile'],['acPlan','Plan'],['acHist','History'],['acGame','Game settings'],['acSec','Sign-in'],...(U.admin?[['acAdmin','Admin']]:[])].map(([id,t])=>`<a href="#account" data-go="${id}">${t}</a>`).join('')}</nav>
       <button class="btn alt wide" data-act="logout">Sign out</button>
     </aside>
     <div class="acMain">
@@ -2641,6 +2641,9 @@ function renderAccountPage(){
         ${canCreate()?meter('Your sets',n,lim):''}${isTeacher()?meter('Classes',U.classes.length,classLimit()):''}
         ${U.role==='student'?`<div class="acKV"><span>Classes joined</span><b>${U.joined.length}</b></div>`:''}
         ${isPro()?`<div class="acKV"><span>Folders</span><b>${U.folders.length}</b></div>`:''}
+      </section>
+      <section class="panel acSec" id="acHist"><h2>History</h2>
+        <div class="acPlanTop"><span>${(()=>{const n=histList().length;return n?`${n} game${n===1?'':'s'} played. Only you can see your history.`:'Games you play show up here. Only you can see your history.'})()}</span><button class="btn" data-act="nav" data-p="history">Open history</button></div>
       </section>
       <section class="panel acSec" id="acGame"><h2>Game settings</h2><p class="small">Saved on this device.</p>
         <div class="acSet"><span><b>Text size</b><small>Make words bigger or smaller everywhere in the app</small></span>${sel('acZoom',[[0.85,'Smallest (85%)'],[0.92,'Small (92%)'],[1,'Normal (100%)'],[1.1,'Large (110%)'],[1.2,'Larger (120%)'],[1.35,'Largest (135%)']],getZoom())}</div>
@@ -3305,7 +3308,7 @@ function renderHistory(){
   const groups=[];list.forEach(r=>{const d=new Date(r.at),k=dayKey(d);let g=groups.find(x=>x.k===k);if(!g)groups.push(g={k,d,rows:[]});g.rows.push(r)});
   const lab=g=>{const y=new Date();y.setDate(y.getDate()-1);return g.k===dayKey()?'Today':g.k===dayKey(y)?'Yesterday':g.d.toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'})};
   const mName=k=>(MODES.find(m=>m.k===k)||{name:k}).name;
-  $('#vHistory').innerHTML=`<div class="wrap"><div class="mHead"><h1>History</h1><p>Every game you tried, newest first. Only you can see this.</p></div>${S.histLocal?'<p class="gpNote">History is being kept on this device for now. Ask the app owner to publish the latest database rules so it also saves to your account.</p>':''}
+  $('#vHistory').innerHTML=`<div class="wrap"><button class="btn alt" data-act="nav" data-p="account">← Settings</button><div class="mHead"><h1>History</h1><p>Every game you tried, newest first. Only you can see this.</p></div>${S.histLocal?'<p class="gpNote">History is being kept on this device for now. Ask the app owner to publish the latest database rules so it also saves to your account.</p>':''}
   ${all.length?`<div class="hBar"><input id="hSearch" placeholder="Search your history" aria-label="Search your history" value="${esc(S.hq||'')}" autocomplete="off"><button class="mini" data-act="hist-clear" title="Also resets your streak, scores and mistakes list">Clear all history</button></div>`:''}
   ${!all.length?`<div class="empty">Nothing here yet. Play any set and it shows up here.</div>`:!list.length?`<div class="empty">No games match “${esc(S.hq)}”.</div>`:
   groups.map(g=>`<h2 class="hDay">${esc(lab(g))}</h2><ul class="hList">${g.rows.map(r=>{const pct=r.total?Math.round(r.correct/r.total*100):0,st=getSet(r.id);
@@ -3359,6 +3362,7 @@ document.addEventListener('click',e=>{
   else if(a==='zoom')stepZoom(+b.dataset.d);
   else if(a==='teams')teamModal();
   else if(a==='tm-n'){const k=+b.dataset.n;if(k>2&&!isPro()){closeModal();return upgradeModal('Up to 6 teams is a Pro feature. Free plans can play with 2 teams.')}const cur=[...document.querySelectorAll('[data-tm]')].map(x=>x.value.trim());const c=teamCfg();store.set('kumpas.teams',{n:c.n,names:cur.length?cur:c.names});teamModal(k)}
+  else if(a==='am-hist'){closeAcctMenu();go('history')}
   else if(a==='am-go'){closeAcctMenu();const sec=b.dataset.sec;go('account');if(sec)setTimeout(()=>{const el=$('#'+sec);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
   else if(a==='ac-name')saveDisplayName();
   else if(a==='ac-reset')sendReset();
