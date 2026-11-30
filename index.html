@@ -609,6 +609,22 @@ body.playing .top,#vPlay{zoom:1}
 .joinPop .joinCard h1{font-size:30px}
 .jpX{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:0;background:color-mix(in srgb,var(--blue) 10%,var(--card));color:var(--ink);font:700 24px/1 var(--body)}
 @media(max-width:600px){.joinPop{right:10px;left:10px;width:auto;top:60px}}
+#turnPop{position:fixed;left:50%;top:34%;z-index:60;pointer-events:none;display:grid;justify-items:center;padding:18px 38px;border-radius:26px;background:var(--tc);color:#fff;box-shadow:0 10px 0 #0003,0 20px 40px #0004;opacity:0;transform:translate(-50%,-50%) scale(.6)}
+#turnPop b{font:800 clamp(34px,6vw,64px)/1 var(--disp)}#turnPop span{font:800 clamp(16px,2.2vw,24px) var(--body);opacity:.9}
+#turnPop.go{animation:turnGo 1.5s ease forwards}
+@keyframes turnGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(.95)}}
+.tmBoard{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tmChip{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border-radius:999px;border:3px solid var(--tc);background:color-mix(in srgb,var(--tc) 10%,var(--card));font-size:14px;transition:transform .2s}
+.tmChip i{font-style:normal;font-weight:800;color:var(--ink)}.tmChip b{min-width:34px;text-align:center;font:800 20px/1.4 var(--disp);background:var(--tc);color:#fff;border-radius:999px;padding:0 8px;margin:0!important}
+.tmChip.on{transform:translateY(-2px) scale(1.06);box-shadow:0 0 0 4px color-mix(in srgb,var(--tc) 30%,transparent)}
+.tmChip.on i::before{content:"▶ ";color:var(--tc)}
+.tmLine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.tmLine i{font-style:normal;font-size:13px;font-weight:800;color:#fff;background:var(--tc);border-radius:999px;padding:2px 10px}
+.tmQ{display:block;margin:12px 0 6px}.tmCount{display:flex;gap:6px;flex-wrap:wrap}.tmCount .mini.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tmNames{display:grid;gap:8px;margin-top:14px}.tmNames label{display:flex;align-items:center;gap:10px}.tmNames label i{width:22px;height:22px;border-radius:50%;background:var(--tc);flex:none}
+.tmPodium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-bottom:6px}
+.pod{display:grid;justify-items:center;gap:2px;min-width:110px;padding:12px 14px 0;border-radius:18px 18px 0 0;background:var(--tc);color:#fff;box-shadow:0 6px 0 #0003}
+.pod b{font:800 20px var(--disp)}.pod span{font:800 30px/1 var(--disp)}.pod i{font-style:normal;font:800 40px/1.4 var(--disp);opacity:.5}
+.pod.p0{order:2;min-height:170px}.pod.p1{order:1;min-height:135px}.pod.p2{order:3;min-height:110px}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -1126,7 +1142,7 @@ const getSet=id=>{
 const saveCustom=(changed=[],removed=[])=>{if(U.user){const p=saveCloud(changed,removed);syncClasses();return p}if(!store.set('kumpas.sets.v1',custom)) toast('Could not save in this browser. Use Export to keep a copy.')};
 
 /* ---------- Shared state ---------- */
-const S={set:null,mode:null,scores:[0,0],filter:'all',level:'all',q:'',page:'home',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview2','hidden')};
+const S={set:null,mode:null,scores:[0,0],filter:'all',level:'all',q:'',page:'home',players:(v=>v===2||v===3?v:1)(store.get('kumpas.players',1)),camView:store.get('kumpas.camview2','hidden')};
 let tos=[],ivs=[],raf=0;
 const later=(f,ms)=>{const t=setTimeout(f,ms);tos.push(t);return t};
 const every=(f,ms)=>{const t=setInterval(f,ms);ivs.push(t);return t};
@@ -1139,7 +1155,7 @@ function qNav(len,get,set,render,label){
   const nav={
     pick(i){const n=len();while(i<n&&seen.has(i)&&!skipped.has(i))i++;
       if(i>=n){const s=[...skipped].sort((a,b)=>a-b)[0];if(s===undefined){cur=-1;S.qnav=null;qnavUI();return -1}if(s!==cur)toast('Now the '+label+' you skipped.');i=s}
-      skipped.delete(i);seen.add(i);cur=i;S.qFinish=null;S.qnav=ctl;setTimeout(qnavUI,0);return i},
+      skipped.delete(i);seen.add(i);cur=i;S.qFinish=null;S.qnav=ctl;teamTurn();setTimeout(qnavUI,0);return i},
   };
   const ctl={
     canPrev:()=>[...skipped].some(k=>k<cur),
@@ -1156,7 +1172,7 @@ function qNav(len,get,set,render,label){
 function qnavUI(){const q=$('#qNav');if(!q)return;const c=S.qnav&&$('#vPlay').classList.contains('show')?S.qnav:null;q.hidden=!c;if(!c)return;
   $('#qPrev').disabled=!c.canPrev();}
 function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null;st._dd=null}
-function show(id){if(id!=='vPlay'&&$('#vPlay').classList.contains('show'))saveStopped();cleanup();closeJoinPop();S.qnav=null;S.lastAuto=null;try{AUDP.pause()}catch(e){}setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
+function show(id){{const tp=$('#turnPop');if(tp)tp.remove()}if(id!=='vPlay'&&$('#vPlay').classList.contains('show'))saveStopped();cleanup();closeJoinPop();S.qnav=null;S.lastAuto=null;try{AUDP.pause()}catch(e){}setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
 document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
 let toastT=0;
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
@@ -1346,13 +1362,13 @@ function renderModes(){
     <div><h3>Two players</h3><p>Red stands on the left side of the camera, Blue on the right. Each gets their own ring and score.</p></div>
   </div>
   <div class="settings">
-    <label for="plSel"><b>Players</b>Who is playing<select id="plSel"><option value="1" ${S.players===1?'selected':''}>1 player (or the whole class)</option><option value="2" ${S.players===2?'selected':''}>2 players: Red vs Blue${isPro()?'':' (Pro)'}</option></select></label>
+    <label for="plSel"><b>Players</b>Who is playing<select id="plSel"><option value="1" ${S.players===1?'selected':''}>1 player (or the whole class)</option><option value="3" ${S.players===3?'selected':''}>Teams: take turns</option><option value="2" ${S.players===2?'selected':''}>2 players: Red vs Blue${isPro()?'':' (Pro)'}</option></select>${S.players===3?`<span class="tmLine">${teamCfg().names.map((n,k)=>`<i style="--tc:${TEAM_COLS[k]}">${esc(n)}</i>`).join('')}<button type="button" class="link" data-act="teams">Edit teams</button></span>`:''}</label>
     <label for="cvSel"><b>Camera preview</b>What shows in the corner<select id="cvSel">${[['hidden','Hidden (recommended)'],['outline','Hand outline only (no face)'],['video','Camera video']].map(([v,t])=>`<option value="${v}" ${S.camView===v?'selected':''}>${t}</option>`).join('')}</select></label>
     ${TTS.ok&&MODES.some(m=>m.k==='spell'&&modeFits(m,s))?`<label for="vcSel"><b>Read-aloud voice</b>Used by Hear the word in Spell It<span class="vcRow"><select id="vcSel">${voiceOpts()}</select><button class="mini" type="button" id="vcTest">Test</button></span><select id="vrSel" aria-label="Speaking speed">${[[0.75,'Slow'],[0.9,'Normal'],[1.05,'Fast']].map(([v,t])=>`<option value="${v}" ${(+store.get('kumpas.vrate',0.9))===v?'selected':''}>${t} speed</option>`).join('')}</select></label>`:''}
     <label for="holdSel"><b>Choose by holding still</b>Also pick an answer by keeping the ring on it<select id="holdSel">${[[0,'Off: close your hand to choose'],[1200,'On: hold 1.2 s'],[1700,'On: hold 1.7 s (young kids)']].map(([v,t])=>`<option value="${v}" ${v==hold?'selected':''}>${t}</option>`).join('')}</select></label>
   </div></div>`;
   if($('#vcSel')){$('#vcSel').onchange=e=>{store.set('kumpas.voice',e.target.value);speak('Necessary. N, E, C, E, S, S, A, R, Y.')};$('#vrSel').onchange=e=>{store.set('kumpas.vrate',+e.target.value);speak('Necessary.')};$('#vcTest').onclick=()=>speak('Hello! Spell the word: necessary.',/filipino/i.test(s.subject||''))}
-  $('#plSel').onchange=e=>{const v=+e.target.value;if(v===2&&!isPro()){e.target.value='1';setPlayers(1);return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(v)};
+  $('#plSel').onchange=e=>{const v=+e.target.value;if(v===3){setPlayers(3);renderModes();return teamModal()}if(v===2&&!isPro()){e.target.value='1';setPlayers(1);return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(v)};
   $('#cvSel').onchange=e=>{S.camView=e.target.value;store.set('kumpas.camview2',S.camView);camView()};
   $('#holdSel').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold2',hold)};
 }
@@ -1364,8 +1380,25 @@ const stage=()=>$('#stage');
 const PN=['Red','Blue'];
 const two=()=>S.players===2;
 let ACT=null; /* which player made the current click (set by hand control) */
-function addPts(p,n){S.scores[p]+=n;renderScore()}
-function renderScore(){$('#pScore').innerHTML=two()?`<span class="sc r">Red <b>${S.scores[0]}</b></span><span class="sc bl">Blue <b>${S.scores[1]}</b></span>`:`Score <b>${S.scores[0]}</b>`}
+function addPts(p,n){if(S.tm){S.tm.score[S.tm.turn]+=n;renderScore();return}S.scores[p]+=n;renderScore()}
+/* ---------- Team games: teams take turns ---------- */
+const TEAM_COLS=['#ef4a2f','#1f8fe8','#11a464','#7c3aed','#e8590c','#0b9aab'];
+const TEAM_NAMES=['Eagles','Tigers','Sharks','Falcons','Lions','Dolphins'];
+const teamsOn=()=>S.players===3&&!(S.set&&S.set.sessionCode);
+function teamCfg(){const c=store.get('kumpas.teams',null);let n=c&&+c.n||2;if(!isPro())n=2;n=Math.max(2,Math.min(6,n));const names=[...Array(n)].map((_,k)=>((c&&c.names&&c.names[k])||TEAM_NAMES[k]).slice(0,20));return{n,names}}
+function teamTurn(){if(!S.tm)return;if(S.tm.started){S.tm.turn=(S.tm.turn+1)%S.tm.n;showTurn()}else{S.tm.started=true;showTurn()}renderScore()}
+function teamModal(n){
+  const c=teamCfg();n=n||c.n;const names=[...Array(n)].map((_,k)=>c.names[k]||TEAM_NAMES[k]);
+  openModal(`<h2>Teams</h2><p>Teams take turns. Each question goes to the next team, and points go to the team whose turn it is.</p>
+  <b class="tmQ">How many teams?</b><div class="tmCount">${[2,3,4,5,6].map(k=>`<button class="mini${k===n?' on':''}" data-act="tm-n" data-n="${k}">${k}${k>2&&!isPro()?' <i class="plan pro">Pro</i>':''}</button>`).join('')}</div>
+  <form id="tmForm" class="tmNames">${names.map((nm,k)=>`<label style="--tc:${TEAM_COLS[k]}"><i></i><input data-tm="${k}" maxlength="20" value="${esc(nm)}" aria-label="Team ${k+1} name"></label>`).join('')}
+  <button class="btn wide" type="submit">Save teams</button></form>`);
+  $('#tmForm').onsubmit=e=>{e.preventDefault();const nm=[...document.querySelectorAll('[data-tm]')].map((x,k)=>x.value.trim().slice(0,20)||TEAM_NAMES[k]);store.set('kumpas.teams',{n:nm.length,names:nm});closeModal();if($('#vModes').classList.contains('show'))renderModes();toast(nm.length+' teams ready: '+nm.join(', '))};
+}
+function showTurn(){const t=S.tm;if(!t)return;let el=$('#turnPop');if(!el){el=document.createElement('div');el.id='turnPop';$('#vPlay').appendChild(el)}
+  el.style.setProperty('--tc',TEAM_COLS[t.turn]);el.innerHTML=`<b>${esc(t.names[t.turn])}</b><span>your turn!</span>`;el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
+function renderScore(){if(S.tm){const t=S.tm;$('#pScore').innerHTML=`<span class="tmBoard">${t.names.map((n,k)=>`<span class="tmChip${k===t.turn?' on':''}" style="--tc:${TEAM_COLS[k]}"><i>${esc(n)}</i><b>${t.score[k]}</b></span>`).join('')}</span>`;return}
+  $('#pScore').innerHTML=two()?`<span class="sc r">Red <b>${S.scores[0]}</b></span><span class="sc bl">Blue <b>${S.scores[1]}</b></span>`:`Score <b>${S.scores[0]}</b>`}
 function setProg(t){$('#pProg').textContent=t}
 /* remember first-try right (1) or wrong (0) for each question, for the teacher's Question Check */
 function mark(it,ok){if(two()||!S.answers)return;const i=S.set.items.indexOf(it);if(i>=0&&S.answers[i]===null)S.answers[i]=ok?1:0}
@@ -1380,12 +1413,14 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
 function optsOf(it){return shuffle(it.c.map((t,k)=>({t,ok:k===it.a})))}
 function promptHTML(){return S.set.prompt?`<p class="prompt">${esc(S.set.prompt)}</p>`:''}
 function endGame(correct,total){
-  cleanup();S.qnav=null;qnavUI();S.ended=true;
+  cleanup();S.qnav=null;qnavUI();S.ended=true;{const tp=$('#turnPop');if(tp)tp.remove()}
   let head,sub,st=0;
-  if(two()){const[a,b]=S.scores;head=a===b?'It’s a tie!':(a>b?'Red':'Blue')+' wins!';sub=`Red ${a} points · Blue ${b} points`}
+  if(S.tm){const t=S.tm,ord=t.names.map((n,k)=>({n,k,s:t.score[k]})).sort((a,b)=>b.s-a.s),top=ord.filter(x=>x.s===ord[0].s);
+    head=top.length>1?'It’s a tie!':ord[0].n+' win!';sub=ord.map((x,r)=>`${r+1}. ${x.n} · ${x.s}`).join('   ');S.tmEnd=ord}
+  else if(two()){const[a,b]=S.scores;head=a===b?'It’s a tie!':(a>b?'Red':'Blue')+' wins!';sub=`Red ${a} points · Blue ${b} points`}
   else{const r=total?correct/total:0;st=r>=1?3:r>=.7?2:r>=.4?1:0;head=S.scores[0]+' points';sub=correct+' of '+total+' correct'}
   const star=(x,on)=>`<path transform="translate(${x} 0)" d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29L8 37l29-4z" fill="${on?'#ffc21a':'#ffffff00'}" stroke="${on?'#e0a400':'currentColor'}" stroke-opacity="${on?1:.3}" stroke-width="4" stroke-linejoin="round"/>`;
-  stage().innerHTML=`<div class="end">${two()?'':`<div class="stars"><svg viewBox="0 0 300 96">${star(0,st>0)}${star(100,st>1)}${star(200,st>2)}</svg></div>`}
+  stage().innerHTML=`<div class="end">${S.tm?`<div class="tmPodium">${S.tmEnd.slice(0,3).map((x,r)=>`<div class="pod p${r}" style="--tc:${TEAM_COLS[x.k]}"><b>${esc(x.n)}</b><span>${x.s}</span><i>${r+1}</i></div>`).join('')}</div>`:two()?'':`<div class="stars"><svg viewBox="0 0 300 96">${star(0,st>0)}${star(100,st>1)}${star(200,st>2)}</svg></div>`}
   <h2>${head}</h2><p>${sub}</p>
   <div class="row" style="justify-content:center;margin-top:8px"><button class="big" data-act="again">Play again</button><button class="big alt" data-act="modes">Another game</button><button class="big alt" data-act="home">All sets</button></div></div>`;
   setProg('Finished');sfx.win();recordResult(correct,total);
@@ -1394,7 +1429,7 @@ function endGame(correct,total){
 }
 function startMode(k){
   if(two()&&!isPro())setPlayers(1);
-  S.mode=k;show('vPlay');S.ended=false;S.scores=[0,0];renderScore();S.answers=S.set.items.map(()=>null);
+  S.mode=k;show('vPlay');S.ended=false;S.scores=[0,0];S.tm=null;if(teamsOn()){const c=teamCfg();S.tm={n:c.n,names:c.names,score:Array(c.n).fill(0),turn:0,started:false}}renderScore();S.answers=S.set.items.map(()=>null);
   $('#pTitle').textContent=S.set.title+' · '+MODES.find(m=>m.k===k).name+(two()?' · Red vs Blue':'');
   GAMES[k]();
 }
@@ -1505,6 +1540,7 @@ wheel(){
     later(()=>land(k),reduce?300:4350);
   }
   function land(k){
+    teamTurn();
     spinning=false;const r=rest[k],qp=$('#qp');qp.hidden=false;
     board(qp,{head:`<p class="prompt">Question ${r.n}</p>${qPic(r.it)}<h2 class="q">${esc(r.it.q)}</h2>`,opts:optsOf(r.it),timed:false,explain:'The answer is '+answerOf(r.it)+'.',
       onDone(ok){mark(r.it,ok);if(ok)correct++;rest.splice(k,1);if(!rest.length)return endGame(correct,total);draw()}});
@@ -1634,7 +1670,7 @@ memory(){
       if(cards[a].n===cards[b].n&&cards[a].side!==cards[b].side){
         [a,b].forEach(x=>{els[x].classList.add('done');els[x].disabled=true});found++;mark(pg[cards[a].n],true);addPts(ACT??0,100);sfx.ok();fb.className='fb good';fb.textContent='A pair! +100';
         if(--left===0){pi++;later(next,1000)}
-      }else{busy=true;fb.className='fb no';fb.textContent='Not a pair. Remember where they are!';later(()=>{els[a].classList.remove('open');els[b].classList.remove('open');busy=false},1000)}
+      }else{busy=true;fb.className='fb no';fb.textContent=S.tm?'Not a pair. Next team!':'Not a pair. Remember where they are!';if(S.tm)later(teamTurn,900);later(()=>{els[a].classList.remove('open');els[b].classList.remove('open');busy=false},1000)}
     });
   };
   next();
@@ -1801,7 +1837,7 @@ box(){
     stage().innerHTML=`<p class="hint">Pick any box to see the question inside.</p>
     <div class="boxGrid">${items.map((it,k)=>`<button class="gbox${state[k]===null?'':state[k]?' won':' lost'}" data-b="${k}" ${state[k]===null?'':'disabled'}>${gift(k)}<b>${state[k]===null?k+1:state[k]?'✓':'✗'}</b></button>`).join('')}</div>
     <div class="qpanel" id="qp" hidden></div>`;
-    stage().querySelectorAll('.gbox:not(:disabled)').forEach(b=>b.onclick=()=>{const k=+b.dataset.b;b.classList.add('opening');sfx.pop&&sfx.pop();
+    stage().querySelectorAll('.gbox:not(:disabled)').forEach(b=>b.onclick=()=>{const k=+b.dataset.b;teamTurn();b.classList.add('opening');sfx.pop&&sfx.pop();
       later(()=>{const qp=$('#qp');qp.hidden=false;board(qp,{head:`<p class="prompt">Box ${k+1}</p>${qPic(items[k])}<h2 class="q">${esc(items[k].q)}</h2>`,opts:optsOf(items[k]),timed:false,explain:'The answer is '+answerOf(items[k])+'.',
         onDone(ok){mark(items[k],ok);state[k]=ok;if(ok)correct++;if(state.every(x=>x!==null))return endGame(correct,items.length);draw()}})},450)});
   };
@@ -1826,7 +1862,7 @@ search(){
   stage().innerHTML=`<div class="wsArea"><div class="wsGrid" style="--n:${N}">${grid.map((row,r)=>row.map((ch,c)=>`<button class="wsC" data-drag="1" data-drop="1" data-r="${r}" data-c="${c}" tabindex="-1">${ch}</button>`).join('')).join('')}</div>
     <div class="wsSide"><h2>Find the answers</h2><ol class="wsClues">${placed.map((x,k)=>`<li data-w="${k}">${qPic(x.it,'wsImg')}<span>${esc(x.it.q)}</span><b>${x.w.split('').map(()=>'_').join(' ')}</b></li>`).join('')}</ol></div></div>
     <p class="fb tip">${Hd.on?'Close your hand on the first letter, move to the last letter, then open your hand.':'Drag from the first letter to the last letter, or tap the first letter and then the last.'}</p>`;
-  const fb=stage().querySelector('.fb');setProg('Found 0 of '+placed.length);
+  const fb=stage().querySelector('.fb');setProg('Found 0 of '+placed.length);teamTurn();
   const line=(a,b)=>{const dr=Math.sign(b.r-a.r),dc=Math.sign(b.c-a.c),len=Math.max(Math.abs(b.r-a.r),Math.abs(b.c-a.c))+1;
     if(!(a.r===b.r||a.c===b.c||Math.abs(b.r-a.r)===Math.abs(b.c-a.c)))return null;return[...Array(len)].map((_,i)=>({r:a.r+dr*i,c:a.c+dc*i}))};
   const at=el=>({r:+el.dataset.r,c:+el.dataset.c});
@@ -1834,7 +1870,7 @@ search(){
   const tryLine=(a,b)=>{clearSel();start=null;const L=line(a,b);if(!L)return;
     const txt=L.map(p=>grid[p.r][p.c]).join(''),rev=[...txt].reverse().join('');
     const k=placed.findIndex(x=>!x.found&&(x.w===txt||x.w===rev));
-    if(k<0){if(L.length>1){misses++;sfx.bad();fb.className='fb no';fb.textContent='That is not one of the answers.';L.forEach(p=>{const e=cell(p.r,p.c);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')})}return}
+    if(k<0){if(L.length>1){misses++;sfx.bad();if(S.tm)teamTurn();fb.className='fb no';fb.textContent='That is not one of the answers.';L.forEach(p=>{const e=cell(p.r,p.c);e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')})}return}
     const x=placed[k];x.found=true;found++;mark(x.it,true);addPts(ACT??0,100);sfx.ok();const hue=['#ffc21a','#7ee0a8','#8fc9ff','#ffb3a6','#d6b8ff','#7fe3ea','#ffd59e','#b6f0a0'][k%8];
     L.forEach(p=>{const e=cell(p.r,p.c);e.classList.add('got');e.style.setProperty('--h',hue)});
     const li=stage().querySelector(`.wsClues li[data-w="${k}"]`);li.classList.add('done');li.style.setProperty('--h',hue);li.querySelector('b').textContent=answerOf(x.it);
@@ -1852,7 +1888,7 @@ rapid(){
   const list=shuffle(S.set.items),T=60000,t0=performance.now();let i=0,correct=0,answered=0,over=false;
   const finish=()=>{if(over)return;over=true;endGame(correct,Math.max(answered,1))};
   const next=()=>{
-    if(over)return;if(i>=list.length)return finish();
+    if(over)return;if(i>=list.length)return finish();teamTurn();
     const it=list[i],opts=optsOf(it);let done=false;
     setProg('Question '+(i+1)+' · beat the clock');
     stage().innerHTML=`<div class="qwrap"><div class="timer"><i></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>
@@ -2081,7 +2117,7 @@ function handOff(){
 }
 function setPlayers(n){
   S.players=n;store.set('kumpas.players',n);
-  if(Hd.lm)Hd.lm.setOptions({numHands:n}).catch(()=>{});
+  if(Hd.lm)Hd.lm.setOptions({numHands:n===2?2:1}).catch(()=>{});
   if(Hd.on)camHelp();
 }
 function setTarget(c,t,p){if(c.target&&c.target!==t)c.target.classList.remove('hh','hhB');c.target=t;if(t)t.classList.add(p&&two()?'hhB':'hh');c.dwell=0}
@@ -2367,7 +2403,7 @@ function renderAccountPage(){
         <div class="acSet"><span><b>Sound effects</b><small>Sounds for right and wrong answers</small></span><button class="switch${soundOn?' on':''}" data-act="ac-sound" role="switch" aria-checked="${soundOn}"><i></i></button></div>
         <div class="acSet"><span><b>Camera preview</b><small>What shows in the corner during hand control</small></span>${sel('acCam',[['hidden','Hidden (recommended)'],['outline','Hand outline only'],['video','Camera video']],S.camView)}</div>
         <div class="acSet"><span><b>Choose by holding still</b><small>Also pick an answer by keeping the ring on it</small></span>${sel('acHold',[[0,'Off'],[1200,'On: 1.2 s'],[1700,'On: 1.7 s (young kids)']],hold)}</div>
-        <div class="acSet"><span><b>Players</b><small>Whole class, or Red vs Blue${isPro()?'':' (Pro)'}</small></span>${sel('acPl',[[1,'1 player / whole class'],[2,'2 players']],S.players)}</div>
+        <div class="acSet"><span><b>Players</b><small>Whole class, or Red vs Blue${isPro()?'':' (Pro)'}</small></span>${sel('acPl',[[1,'1 player / whole class'],[3,'Teams: take turns'],[2,'2 players (Red vs Blue)']],S.players)}</div>
         ${TTS.ok?`<div class="acSet"><span><b>Read-aloud voice</b><small>For Hear the word in Spell It</small></span><span class="acRow"><select id="acVoice">${voiceOpts()}</select><button class="mini" data-act="ac-vtest">Test</button></span></div>
         <div class="acSet"><span><b>Speaking speed</b><small>How fast words are read</small></span>${sel('acRate',[[0.75,'Slow'],[0.9,'Normal'],[1.05,'Fast']],+store.get('kumpas.vrate',0.9))}</div>`:''}
       </section>
@@ -2386,7 +2422,7 @@ function renderAccountPage(){
   $('#acZoom').onchange=e=>setZoom(+e.target.value);
   $('#acCam').onchange=e=>{S.camView=e.target.value;store.set('kumpas.camview2',S.camView);camView();toast('Saved')};
   $('#acHold').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold2',hold);toast('Saved')};
-  $('#acPl').onchange=e=>{const n=+e.target.value;if(n===2&&!isPro()){e.target.value='1';return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(n);toast('Saved')};
+  $('#acPl').onchange=e=>{const n=+e.target.value;if(n===3){setPlayers(3);toast('Saved');return teamModal()}if(n===2&&!isPro()){e.target.value='1';return upgradeModal('2-player Red vs Blue is a Pro feature.')}setPlayers(n);toast('Saved')};
   if($('#acVoice')){$('#acVoice').onchange=e=>{store.set('kumpas.voice',e.target.value);speak('Necessary.')};$('#acRate').onchange=e=>{store.set('kumpas.vrate',+e.target.value);speak('Necessary.')}}
 }
 async function saveDisplayName(){
@@ -2847,7 +2883,7 @@ async function loadPractice(){
   }
 }
 function saveStopped(){
-  if(S.ended||!S.set||!S.answers||two())return;const done=S.answers.filter(x=>x!==null);if(!done.length)return;
+  if(S.ended||!S.set||!S.answers||two()||S.tm)return;const done=S.answers.filter(x=>x!==null);if(!done.length)return;
   S.ended=true;try{recordPractice(done.filter(x=>x===1).length,done.length,true)}catch(e){console.error(e)}}
 /* save practice to the account; keep a copy on this device so nothing is lost */
 function putPractice(p){
@@ -2863,7 +2899,7 @@ function liveStreak(p){
   return p.lastDay===dayKey()||p.lastDay===dayKey(y)?(p.streak||0):0;
 }
 function recordPractice(correct,total,quit){
-  if(!canPractice()||two()||!S.set||!total)return null;S.ended=true;
+  if(!canPractice()||two()||S.tm||!S.set||!total)return null;S.ended=true;
   const p=JSON.parse(JSON.stringify(U.practice||{streak:0,best:0,lastDay:'',days:[],answered:0,right:0,games:0,recent:[],missed:[]}));
   const today=dayKey(),y=new Date();y.setDate(y.getDate()-1);
   if(p.lastDay!==today){p.streak=p.lastDay===dayKey(y)?(p.streak||0)+1:1;p.lastDay=today;p.days=(p.days||[]).concat(today).slice(-60)}
@@ -3057,6 +3093,8 @@ document.addEventListener('click',e=>{
   else if(a==='open'){const st=getSet(id);if(st&&isGuest()&&!guestSet(st))return loginGate('Log in free to play “'+st.title+'”.');if(st&&st.pro&&!isPro())return upgradeModal('“'+st.title+'” is a Pro set.');S.set=st;if(S.set){show('vModes');renderModes()}}
   else if(a==='acct'){U.user&&!U.user.isAnonymous?toggleAcctMenu():loginModal()}
   else if(a==='zoom')stepZoom(+b.dataset.d);
+  else if(a==='teams')teamModal();
+  else if(a==='tm-n'){const k=+b.dataset.n;if(k>2&&!isPro()){closeModal();return upgradeModal('Up to 6 teams is a Pro feature. Free plans can play with 2 teams.')}const cur=[...document.querySelectorAll('[data-tm]')].map(x=>x.value.trim());const c=teamCfg();store.set('kumpas.teams',{n:c.n,names:cur.length?cur:c.names});teamModal(k)}
   else if(a==='am-go'){closeAcctMenu();const sec=b.dataset.sec;go('account');if(sec)setTimeout(()=>{const el=$('#'+sec);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60)}
   else if(a==='ac-name')saveDisplayName();
   else if(a==='ac-reset')sendReset();
