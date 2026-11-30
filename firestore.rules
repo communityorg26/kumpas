@@ -131,7 +131,7 @@ service cloud.firestore {
         && me().role == 'teacher'
         && request.resource.data.hostId == request.auth.uid
         && request.resource.data.keys().hasOnly(['hostId', 'hostName', 'set', 'mode', 'open', 'classCode', 'createdAt'])
-        && request.resource.data.mode in ['quiz', 'tf', 'match', 'wheel', 'pop', 'catch', 'mole', 'memory', 'flash', 'rapid']
+        && request.resource.data.mode in ['quiz', 'tf', 'match', 'wheel', 'pop', 'catch', 'mole', 'memory', 'flash', 'rapid', 'spell', 'guess', 'drag', 'box', 'search']
         && request.resource.data.open == true;
       allow update: if signedIn()
         && resource.data.hostId == request.auth.uid
