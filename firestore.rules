@@ -10,6 +10,7 @@ rules_version = '2';
 //   results/{id}      scores students send when they finish a game (teacher sees all, student sees own)
 // memberships/{uid}   list of class codes a student has joined
 // sessions/{code}     6-digit game codes; players/{uid} and results/{id} inside
+// folders/{uid}      a user's private folders of saved sets
 // practice/{uid}     a user's streak, stats and missed questions
 // proRequests/{uid}   Pro upgrade requests. Give your own users/{uid} doc a field admin = true to approve them.
 service cloud.firestore {
@@ -186,6 +187,16 @@ service cloud.firestore {
         && request.resource.data.get('days', []).size() <= 60
         && request.resource.data.get('recent', []).size() <= 12
         && request.resource.data.get('missed', []).size() <= 60;
+      allow delete: if isOwner(uid);
+    }
+
+    // private folders a user makes to sort sets
+    match /folders/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['folders', 'updatedAt'])
+        && request.resource.data.folders is list
+        && request.resource.data.folders.size() <= 50;
       allow delete: if isOwner(uid);
     }
 

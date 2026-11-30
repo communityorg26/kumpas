@@ -322,6 +322,20 @@ body.acctLoading .acctLoader{display:flex}
 body.acctLoading #classBand,body.acctLoading #setGrid,body.acctLoading #tabs,body.acctLoading #libFoot,body.acctLoading #acctBtn{display:none!important}
 .spin{width:28px;height:28px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.fsave{width:34px;padding:0!important;display:inline-grid!important;place-items:center}.fsave svg{width:17px;height:17px}
+.fLayout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+.fList{display:grid;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px;position:sticky;top:140px}
+.fItem{display:flex;align-items:center;gap:10px;min-height:44px;border:0;border-radius:12px;background:transparent;padding:8px 10px;font-weight:800;text-align:left}
+.fItem svg{width:20px;height:20px;flex:none;color:var(--sun)}.fItem span{flex:1;overflow-wrap:anywhere}.fItem i{font-style:normal;font-size:13px;color:var(--soft)}
+.fItem:hover{background:var(--bg)}.fItem.on{background:var(--blue);color:#fff}.fItem.on i{color:#dfe5ff}.fItem.on svg{color:#fff}
+.nfForm{display:flex;gap:6px;margin-top:6px}.nfForm input{flex:1}.nfForm .btn{min-height:44px;padding:8px 14px}
+.fHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.fHead h2{font-size:28px}
+.fChecks{display:grid;gap:6px;margin:6px 0 12px}
+.fChk{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px;cursor:pointer}
+.fChk input{width:20px;height:20px;accent-color:var(--blue);margin:0}.fChk svg{width:20px;height:20px;color:var(--sun)}.fChk span{flex:1}.fChk i{font-style:normal;color:var(--soft);font-size:13px}
+.fChk:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.set.gone{color:var(--soft);border:2px dashed var(--line);box-shadow:none;background:var(--card)}
+@media(max-width:760px){.fLayout{grid-template-columns:1fr}.fList{position:static}}
 .mainNav{display:flex;gap:4px;flex-wrap:wrap;margin-right:auto;margin-left:18px}
 .tools{margin-left:auto}
 .mainNav[hidden]{display:none}
@@ -458,6 +472,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <button data-act="nav" data-p="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Home</button>
     <button data-act="nav" data-p="community"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M14 19c0-2.5 1.5-4 3-4s3 1.5 3 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Community</button>
     <button data-act="nav" data-p="classes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Classes</button>
+    <button data-act="nav" data-p="folders"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Folders</button>
     <button data-act="nav" data-p="results"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Results</button>
   </nav>
   <div class="tools">
@@ -539,6 +554,8 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 <section class="view" id="vTask"></section>
 
 <section class="view" id="vClasses"></section>
+
+<section class="view" id="vFolders"></section>
 
 <div class="cur" id="cur0"></div><div class="cur" id="cur1"></div>
 <div id="cam" data-view="outline"><div class="vbox"><video id="vid" playsinline muted></video><canvas id="camCv" width="320" height="240"></canvas></div><p id="camMsg">Starting camera…</p></div>
@@ -840,7 +857,7 @@ const ICON_ALIAS={Filipino:'English',Statistics:'Economics','Media Literacy':'Co
 function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS[ICON_ALIAS[s.subject]]||ICONS._,lock=!s.classSet&&((s.pro&&!isPro())||(isGuest()&&!guestSet(s))),glock=isGuest()&&!guestSet(s)&&!s.pro;
     return`<article class="set${DARK_SUBJ[s.subject]?' dark':''}${lock?' locked':''}" style="--c:${COLORS[s.subject]||'var(--sky)'}">
     <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}${s.community&&s.ownerName?' · by '+esc(s.ownerName):''}${!s.builtin&&s.visibility==='private'?' · Private':''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}${levelsOf(s).length&&!isGuest()?' · '+levelsOf(s).map(levelName).join(', '):''}</span></button>
-    <div class="setFoot"><button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
+    <div class="setFoot">${!isGuest()&&!s.classSet&&!lock?`<button class="mini fsave" data-act="save-to" data-id="${esc(s.id)}" aria-label="Save to folder" title="Save to folder">${FOLDER_SVG}</button>`:''}<button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
 function renderHome(){
   document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f===S.filter));
   if(S.filter==='community'&&!isGuest()&&!U.communityLoaded)loadCommunity();
@@ -1483,7 +1500,7 @@ async function initFirebase(){
   renderAccount();
 }
 async function onUser(u){
-  if(!u){store.set('kumpas.signedIn',false);const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];U.community=[];U.communityLoaded=false;custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
+  if(!u){store.set('kumpas.signedIn',false);const was=!!U.user;U.user=null;U.plan='free';U.role=null;U.classes=[];U.joined=[];U.folders=[];U.community=[];U.communityLoaded=false;custom=[];renderAccount();if(was){show('vHome');renderHome()}else refreshViews();return}
   U.user=u;
   if(u.isAnonymous){U.role='player';U.plan='free';custom=[];U.classes=[];U.joined=[];U.sessions=[];U.community=[];renderAccount();if(!$('#vPlay').classList.contains('show')&&!$('#vJoin').classList.contains('show'))refreshViews();return}
   const ref=U.db.collection('users').doc(u.uid);let snap=await ref.get(),d=snap.exists?snap.data():null;
@@ -1495,6 +1512,7 @@ async function onUser(u){
   }
   U.plan=d.plan==='pro'?'pro':'free';U.role=d.role;U.admin=d.admin===true||isOwnerAcct();store.set('kumpas.signedIn',true);
   loadPractice().then(()=>{if($('#vHome').classList.contains('show'))renderHome()});
+  loadFolders().then(()=>{if($('#vFolders').classList.contains('show'))renderFoldersPage()});
   U.proReq=null;U.db.collection('proRequests').doc(u.uid).get().then(r=>{U.proReq=r.exists?r.data():null}).catch(()=>{});
   custom=[];
   U.community=[];U.communityLoaded=false;
@@ -1643,7 +1661,10 @@ function canAddSet(n=1){
   upgradeModal(isPro()?'You have reached '+PRO_SET_LIMIT+' sets. Delete some to make room.':'The Free plan holds '+FREE_SET_LIMIT+' of your own sets. Delete one, or go Pro for more.');
   return false;
 }
-document.addEventListener('submit',e=>{const id=e.target.id;if(id==='jCodeForm'){e.preventDefault();joinCode()}else if(id==='jNameForm'){e.preventDefault();joinStart()}else if(id==='homeCode'){e.preventDefault();openJoin($('#homeCodeIn').value);if(S.join.code.length===6)joinCode()}else if(id==='lgForm'){e.preventDefault();emailLogin()}else if(id==='joinForm'){e.preventDefault();joinClass($('#joinCode').value)}else if(id==='clsForm'){e.preventDefault();createClass($('#clsName').value)}else if(id==='invForm'){e.preventDefault();addInvites()}});
+document.addEventListener('submit',e=>{const id=e.target.id;
+  if(id==='newFolderForm'){e.preventDefault();const f=addFolder($('#nfName').value);if(f){S.folder=f.id;renderFoldersPage();toast('Folder created')}return}
+  if(id==='quickFolder'){e.preventDefault();const f=addFolder($('#qfName').value,S.saveRef);if(f){toast('Saved to '+f.name);saveToModal(S.saveRef);if($('#vFolders').classList.contains('show'))renderFoldersPage()}return}
+  if(id==='renFolder'){e.preventDefault();const f=U.folders.find(x=>x.id===S.folder),n=$('#rfName').value.trim().slice(0,40);if(f&&n){f.name=n;saveFolders();closeModal();renderFoldersPage()}return}if(id==='jCodeForm'){e.preventDefault();joinCode()}else if(id==='jNameForm'){e.preventDefault();joinStart()}else if(id==='homeCode'){e.preventDefault();openJoin($('#homeCodeIn').value);if(S.join.code.length===6)joinCode()}else if(id==='lgForm'){e.preventDefault();emailLogin()}else if(id==='joinForm'){e.preventDefault();joinClass($('#joinCode').value)}else if(id==='clsForm'){e.preventDefault();createClass($('#clsName').value)}else if(id==='invForm'){e.preventDefault();addInvites()}});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!U.modalLock)closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden&&!U.modalLock)closeModal()});
 
@@ -2061,8 +2082,59 @@ function startReview(){
   S.players=1;startMode('quiz');
 }
 
+/* ---------- Folders: private, per user, to sort any set ---------- */
+const FOLDER_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+U.folders=[];
+const canFolders=()=>!!U.user&&!U.user.isAnonymous&&!!U.db;
+async function loadFolders(){
+  U.folders=[];if(!canFolders())return;
+  try{const d=await U.db.collection('folders').doc(U.user.uid).get();U.folders=d.exists&&Array.isArray(d.data().folders)?d.data().folders:[]}catch(e){console.error(e)}
+}
+function saveFolders(){
+  if(!canFolders())return;
+  U.db.collection('folders').doc(U.user.uid).set({folders:JSON.parse(JSON.stringify(U.folders)),updatedAt:now()})
+    .catch(e=>{console.error(e);toast(e.code==='permission-denied'?'Could not save folders: the database rules need publishing again.':'Could not save your folders.',6000)});
+}
+const newFolderId=()=>'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function addFolder(name,firstRef){
+  name=String(name||'').trim().slice(0,40);if(!name)return toast('Type a folder name.'),null;
+  if(U.folders.length>=50){toast('You can have up to 50 folders.');return null}
+  const f={id:newFolderId(),name,items:firstRef?[firstRef]:[]};U.folders.push(f);saveFolders();return f;
+}
+function renderFoldersPage(){
+  const f=U.folders,cur=f.find(x=>x.id===S.folder)||f[0];if(cur)S.folder=cur.id;
+  if(cur&&cur.items.some(r=>r.startsWith('p|'))&&!U.communityLoaded)loadCommunity().then(()=>{if($('#vFolders').classList.contains('show'))renderFoldersPage()});
+  const items=cur?cur.items.map(r=>({r,s:getSet(r)})):[];
+  $('#vFolders').innerHTML=`<div class="wrap"><div class="mHead"><h1>My Folders</h1><p>Private folders to sort your sets. Only you can see them.</p></div>
+  <div class="fLayout">
+    <aside class="fList">
+      ${f.map(x=>`<button class="fItem${cur&&x.id===cur.id?' on':''}" data-act="folder" data-id="${esc(x.id)}">${FOLDER_SVG}<span>${esc(x.name)}</span><i>${x.items.length}</i></button>`).join('')}
+      <form id="newFolderForm" class="nfForm"><input id="nfName" maxlength="40" placeholder="New folder name" aria-label="New folder name" autocomplete="off"><button class="btn" type="submit">Add</button></form>
+    </aside>
+    <section class="fMain">
+      ${cur?`<div class="fHead"><h2>${esc(cur.name)}</h2><div class="row"><button class="mini" data-act="folder-ren">Rename</button><button class="mini" data-act="folder-del">Delete folder</button></div></div>
+        ${items.length?`<div class="grid">${items.map(({r,s})=>s?cardHTML(s).replace(/<\/div><\/article>$/,`<button class="mini" data-act="folder-rm" data-id="${esc(r)}">Remove</button></div></article>`)
+          :`<article class="set gone" style="--c:var(--line)"><div class="setMain"><h3>Set not available</h3><span class="meta">It was deleted or made private.</span></div><div class="setFoot"><button class="mini" data-act="folder-rm" data-id="${esc(r)}">Remove</button></div></article>`).join('')}</div>`
+        :`<div class="empty">This folder is empty. On any set, tap the folder button to save it here.</div>`}`
+      :`<div class="empty">Make your first folder on the left, for example “Quarter 2 review” or “Grade 9 English”. Then tap the folder button on any set to save it.</div>`}
+    </section>
+  </div></div>`;
+}
+function saveToModal(ref){
+  S.saveRef=ref;const st=getSet(ref);
+  openModal(`<h2>Save to folder</h2><p>${esc(st?st.title:'')}</p>
+  ${U.folders.length?`<div class="fChecks">${U.folders.map(f=>`<label class="fChk"><input type="checkbox" data-fid="${esc(f.id)}" ${f.items.includes(ref)?'checked':''}>${FOLDER_SVG}<span>${esc(f.name)}</span><i>${f.items.length}</i></label>`).join('')}</div>`:'<p class="small">You have no folders yet. Make one below.</p>'}
+  <form id="quickFolder" class="nfForm"><input id="qfName" maxlength="40" placeholder="New folder name" aria-label="New folder name" autocomplete="off"><button class="btn alt" type="submit">Create and save</button></form>
+  <button class="btn wide" data-act="mclose">Done</button>`);
+  $('#mbox').querySelectorAll('[data-fid]').forEach(cb=>cb.onchange=()=>{
+    const f=U.folders.find(x=>x.id===cb.dataset.fid);if(!f)return;
+    if(cb.checked){if(!f.items.includes(ref)){if(f.items.length>=300){cb.checked=false;return toast('A folder can hold up to 300 sets.')}f.items.push(ref)}}else f.items=f.items.filter(x=>x!==ref);
+    saveFolders();toast(cb.checked?'Saved to '+f.name:'Removed from '+f.name);if($('#vFolders').classList.contains('show'))renderFoldersPage();
+  });
+}
+
 /* ---------- Pages: Home, Community, Classes, Results ---------- */
-const PAGES=['home','community','classes','results'];
+const PAGES=['home','community','classes','folders','results'];
 function navUI(){
   const n=$('#mainNav');if(!n)return;
   const show=!!U.user&&!U.user.isAnonymous;n.hidden=!show;
@@ -2076,6 +2148,7 @@ function go(page,keepHash){
     if(page==='community')S.filter='community';else if(S.filter==='community')S.filter='all';
     show('vHome');renderHome();
   }else if(page==='classes'){show('vClasses');renderClassesPage()}
+  else if(page==='folders'){show('vFolders');renderFoldersPage()}
   else if(page==='results'){if(isTeacher())openResults();else{show('vResults');renderMyProgress()}}
   navUI();
   if(!keepHash){try{history.replaceState(null,'',page==='home'?location.pathname:'#'+page)}catch(e){}}
@@ -2108,6 +2181,12 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
   if(a==='home')go('home');
   else if(a==='nav')go(b.dataset.p);
+  else if(a==='save-to')saveToModal(id);
+  else if(a==='folder'){S.folder=id;renderFoldersPage()}
+  else if(a==='folder-rm'){const f=U.folders.find(x=>x.id===S.folder);if(f){f.items=f.items.filter(x=>x!==id);saveFolders();renderFoldersPage()}}
+  else if(a==='folder-ren'){const f=U.folders.find(x=>x.id===S.folder);if(f)openModal(`<h2>Rename folder</h2><form id="renFolder" class="nfForm"><input id="rfName" maxlength="40" value="${esc(f.name)}" aria-label="Folder name"><button class="btn" type="submit">Save</button></form>`)}
+  else if(a==='folder-del'){const f=U.folders.find(x=>x.id===S.folder);if(!f)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete “'+f.name+'”';b.classList.add('warn');return}
+    U.folders=U.folders.filter(x=>x.id!==f.id);S.folder=null;saveFolders();renderFoldersPage();toast('Folder deleted. The sets inside were not deleted.')}
   else if(a==='hand'){tone(1,.01,'sine',0,.0001);Hd.on?handOff():handOn()}
   else if(a==='sound'){soundOn=!soundOn;store.set('kumpas.sound',soundOn);soundUI();if(soundOn)sfx.ok()}
   else if(a==='full'){document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here.'))}
