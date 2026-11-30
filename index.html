@@ -549,6 +549,28 @@ html.acctLoading #classBand,html.acctLoading #setGrid,html.acctLoading #tabs,htm
 .switch i{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0003;transition:transform .2s}
 .switch.on{background:var(--leaf)}.switch.on i{transform:translateX(24px)}
 @media(max-width:800px){.acGrid{grid-template-columns:1fr}.acSide{position:static}.acNav{display:none}.acSet{flex-wrap:wrap}.acSet select{max-width:none;width:100%}}
+.picRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 10px}
+.picBtn{display:inline-flex!important;align-items:center;gap:6px;cursor:pointer;font-weight:800}
+.edPic{height:84px;max-width:140px;object-fit:cover;border-radius:12px;border:2px solid var(--line)}
+.qImg{display:block;margin:2px auto 12px;max-width:min(100%,520px);max-height:min(30vh,280px);border-radius:16px;border:5px solid #fff;background:#fff;box-shadow:0 5px 0 #0f2a9966;object-fit:contain}
+body.playing.fs #stage .qImg{max-height:min(38vh,460px);max-width:min(100%,760px)}
+.mtImg.big{float:none;display:block;height:84px;max-width:140px;margin:0 auto}
+.mtImg{float:left;height:52px;max-width:72px;object-fit:cover;border-radius:8px;margin:-4px 10px -4px -6px}
+.ddImg{height:64px;max-width:90px;object-fit:cover;border-radius:10px;margin-right:12px;flex:none}
+.fImg{display:block;max-width:90%;max-height:45%;margin:0 auto 10px;border-radius:14px;object-fit:contain}
+.memImg{display:block;max-width:100%;max-height:70%;border-radius:8px;object-fit:contain;margin:0 auto 2px}
+.mem span.hasImg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.wsClues li .wsImg{position:absolute;right:8px;top:6px;height:42px;width:42px;object-fit:cover;border-radius:8px}
+.wsClues li:has(.wsImg){padding-right:58px;min-height:56px}
+.mediaRow{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;margin:-2px 0 10px}.mediaRow .picRow{margin:0}
+.sndRow audio{height:36px;max-width:240px}
+.recDot{width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block}
+.recOn{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important;display:inline-flex;align-items:center;gap:6px}.recOn .recDot{background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.aBtn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--sun);color:#2b1d00;font:800 16px var(--body);padding:9px 18px;margin:0 auto 10px;box-shadow:0 4px 0 #c99500;cursor:pointer}
+.qwrap .aBtn{display:flex;width:max-content}
+.aBtn.sm{padding:5px 8px;margin:0 8px 0 0;font-size:13px;box-shadow:0 2px 0 #c99500;vertical-align:middle}
+body.playing.fs #stage .aBtn:not(.sm){font-size:clamp(16px,2.4vh,26px);padding:12px 24px}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -807,7 +829,8 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
    2. Leave apiKey empty to run without login (sets save in this browser only). */
 const FIREBASE_CONFIG={apiKey:"AIzaSyByvUAqn3k4GtaGkxsLZQ-4v_0jLhLQeeU",authDomain:"kumpas-a8705.firebaseapp.com",projectId:"kumpas-a8705",storageBucket:"kumpas-a8705.firebasestorage.app",messagingSenderId:"341582693891",appId:"1:341582693891:web:590fd1b6457be95c98b036",measurementId:"G-WSKR7053XR"};
 const FREE_SET_LIMIT=3,PRO_SET_LIMIT=200;
-const OWNER_EMAILS=['campomanes.camille10@gmail.com'];   /* app owner: always Pro and admin */
+const OWNER_EMAILS=['campomanescamille10@gmail.com'];   /* app owner: always Pro and admin (Gmail ignores dots) */
+const normEmail=e=>{e=String(e||'').trim().toLowerCase();const at=e.lastIndexOf('@');if(at<0)return e;let l=e.slice(0,at),d=e.slice(at+1);if(d==='gmail.com'||d==='googlemail.com'){l=l.split('+')[0].replace(/\./g,'');d='gmail.com'}return l+'@'+d};
 const GUEST_SETS=['b-fos','b-comp','b-math'];   /* sets guests can play without logging in */
 const GUEST_MODES=['quiz','tf'];
 const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=20;     /* classes a teacher can create */               /* games guests can play without logging in */
@@ -1093,7 +1116,7 @@ function qNav(len,get,set,render,label){
 function qnavUI(){const q=$('#qNav');if(!q)return;const c=S.qnav&&$('#vPlay').classList.contains('show')?S.qnav:null;q.hidden=!c;if(!c)return;
   $('#qPrev').disabled=!c.canPrev();}
 function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null;st._dd=null}
-function show(id){cleanup();S.qnav=null;setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
+function show(id){cleanup();S.qnav=null;S.lastAuto=null;try{AUDP.pause()}catch(e){}setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
 document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
 let toastT=0;
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
@@ -1296,7 +1319,7 @@ function renderModes(){
 
 /* ---------- Game helpers ---------- */
 const stage=()=>$('#stage');
-{let fr=0;const fitSoon=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(()=>fitText($('#stage')))};
+{let fr=0;const fitSoon=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(()=>{const st=$('#stage');fitText(st);const a=st.querySelector('.aBtn[data-auto]');if(a&&$('#vPlay').classList.contains('show')){const key=a.dataset.src.length+':'+(st.querySelector('.q')||{}).textContent;if(key!==S.lastAuto){S.lastAuto=key;setTimeout(()=>{if(a.isConnected)playAud(a.dataset.src)},350)}}else if(!a)S.lastAuto=null})};
   new MutationObserver(fitSoon).observe($('#stage'),{childList:true,subtree:true,characterData:true});addEventListener('resize',fitSoon)}
 const PN=['Red','Blue'];
 const two=()=>S.players===2;
@@ -1307,6 +1330,13 @@ function setProg(t){$('#pProg').textContent=t}
 /* remember first-try right (1) or wrong (0) for each question, for the teacher's Question Check */
 function mark(it,ok){if(two()||!S.answers)return;const i=S.set.items.indexOf(it);if(i>=0&&S.answers[i]===null)S.answers[i]=ok?1:0}
 const answerOf=it=>it.c[it.a];
+const qPic=(it,cls)=>(it&&it.img&&/^(data:image\/|https:\/\/)/.test(it.img)?`<img class="${cls||'qImg'}" src="${esc(it.img)}" alt="" draggable="false">`:'')
+  +(it&&it.aud&&/^data:audio\//.test(it.aud)?(cls?`<span class="aBtn sm" role="button" tabindex="-1" aria-label="Play sound" data-src="${esc(it.aud)}">${SPK}</span>`:`<button class="aBtn" type="button" data-auto="1" data-src="${esc(it.aud)}">${SPK}Play sound</button>`):'');
+const isPH=it=>(it.img||it.aud)&&/^(What is in the picture\?|Listen and spell the word\.|Listen\. What is it\?)$/.test(it.q);
+const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const AUDP=new Audio();
+function playAud(src){try{if(TTS.ok)speechSynthesis.cancel();AUDP.pause();AUDP.src=src;AUDP.currentTime=0;AUDP.play().catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.aBtn');if(!a||!a.dataset.src)return;e.stopPropagation();e.preventDefault();playAud(a.dataset.src)},true);
 function optsOf(it){return shuffle(it.c.map((t,k)=>({t,ok:k===it.a})))}
 function promptHTML(){return S.set.prompt?`<p class="prompt">${esc(S.set.prompt)}</p>`:''}
 function endGame(correct,total){
@@ -1368,7 +1398,7 @@ quiz(){
   const list=shuffle(S.set.items);let i=0,correct=0;
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{if((i=NAV.pick(i))<0)return endGame(correct,list.length);const it=list[i];setProg('Question '+(i+1)+' of '+list.length);
-    board(stage(),{head:`<h2 class="q">${esc(it.q)}</h2>`,opts:optsOf(it),timed:true,explain:'The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}})};
+    board(stage(),{head:`${qPic(it)}<h2 class="q">${esc(it.q)}</h2>`,opts:optsOf(it),timed:true,explain:'The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}})};
   next();
 },
 tf(){
@@ -1378,7 +1408,7 @@ tf(){
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],stmt=isTF(it),wrong=it.c.filter((_,k)=>k!==it.a),truth=stmt?it.a===0:(!wrong.length||Math.random()<.5),shown=truth?answerOf(it):wrong[Math.random()*wrong.length|0];
     setProg('Question '+(i+1)+' of '+list.length);
-    board(stage(),{head:stmt?`<h2 class="q">${esc(it.q)}</h2>`:`<h2 class="q">${esc(it.q)}</h2><p class="claim">Answer: <b>${esc(shown)}</b></p>`,opts:[{t:'True',ok:truth,icon:'yes'},{t:'False',ok:!truth,icon:'no'}],cls:['t3','t0'],timed:true,
+    board(stage(),{head:stmt?`${qPic(it)}<h2 class="q">${esc(it.q)}</h2>`:`${qPic(it)}<h2 class="q">${esc(it.q)}</h2><p class="claim">Answer: <b>${esc(shown)}</b></p>`,opts:[{t:'True',ok:truth,icon:'yes'},{t:'False',ok:!truth,icon:'no'}],cls:['t3','t0'],timed:true,
       explain:stmt?(truth?'It is true.':'It is false.'):truth?'It was true.':'It was false. The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}});
   };
   next();
@@ -1393,7 +1423,7 @@ match(){
     const pg=pages[pi],right=shuffle(pg.map((it,i)=>({i,t:answerOf(it)})));let sel=[null,null],left=pg.length;
     setProg('Round '+(pi+1)+' of '+pages.length);
     stage().innerHTML=`<p class="hint">${S.set.prompt?esc(S.set.prompt)+' ':''}Choose a question, then its answer${Hd.on?' (or grab it with a closed hand and drop it on its answer)':''}.${two()?' Each match scores for the player who makes it.':''}</p>
-    <div class="match"><div class="col">${pg.map((it,i)=>`<button class="mt" data-s="L" data-i="${i}">${esc(it.q)}</button>`).join('')}</div>
+    <div class="match"><div class="col">${pg.map((it,i)=>`<button class="mt" data-s="L" data-i="${i}">${qPic(it,isPH(it)?'mtImg big':'mtImg')}${isPH(it)?'':esc(it.q)}</button>`).join('')}</div>
     <div class="col">${right.map(r=>`<button class="mt" data-s="R" data-i="${r.i}">${esc(r.t)}</button>`).join('')}</div></div><p class="fb"></p>`;
     const fb=stage().querySelector('.fb');
     stage().onclick=e=>{
@@ -1436,7 +1466,7 @@ wheel(){
   }
   function land(k){
     spinning=false;const r=rest[k],qp=$('#qp');qp.hidden=false;
-    board(qp,{head:`<p class="prompt">Question ${r.n}</p><h2 class="q">${esc(r.it.q)}</h2>`,opts:optsOf(r.it),timed:false,explain:'The answer is '+answerOf(r.it)+'.',
+    board(qp,{head:`<p class="prompt">Question ${r.n}</p>${qPic(r.it)}<h2 class="q">${esc(r.it.q)}</h2>`,opts:optsOf(r.it),timed:false,explain:'The answer is '+answerOf(r.it)+'.',
       onDone(ok){mark(r.it,ok);if(ok)correct++;rest.splice(k,1);if(!rest.length)return endGame(correct,total);draw()}});
   }
   draw();
@@ -1449,7 +1479,7 @@ pop(){
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],opts=optsOf(it);let done=false,missed=false;
     setProg('Question '+(i+1)+' of '+list.length);
-    stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div><div class="sky" id="sky"></div><p class="fb">${two()?'First to pop the right balloon wins the points.':''}</p>`;
+    stage().innerHTML=`<div class="popHead">${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div><div class="sky" id="sky"></div><p class="fb">${two()?'First to pop the right balloon wins the points.':''}</p>`;
     const sky=$('#sky'),fb=stage().querySelector('.fb');
     W=sky.clientWidth;H=sky.clientHeight;
     const lane=W/opts.length;
@@ -1482,7 +1512,7 @@ catch(){
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],opts=optsOf(it);let done=false,missed=false;
     setProg('Question '+(i+1)+' of '+list.length);
-    stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div>
+    stage().innerHTML=`<div class="popHead">${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>
       <div class="sky catchSky" id="sky"><div class="basket" id="basket"><svg viewBox="0 0 160 92" aria-hidden="true"><defs><pattern id="wv" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#c98a45"/><path d="M0 6h16" stroke="#9a5f26" stroke-width="2"/><path d="M8 0v6M0 6v6M16 6v6" stroke="#9a5f26" stroke-width="2"/><path d="M2 3h4M10 9h4" stroke="#e0a865" stroke-width="2" stroke-linecap="round"/></pattern></defs><path d="M30 34C30 6 130 6 130 34" fill="none" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/><path d="M8 34h144l-14 52a8 8 0 0 1-8 6H30a8 8 0 0 1-8-6z" fill="url(#wv)"/><path d="M8 34h144l-3 10H11z" fill="#00000022"/><rect x="2" y="26" width="156" height="13" rx="6.5" fill="#a86b30"/><rect x="2" y="26" width="156" height="5" rx="2.5" fill="#d29a5a"/></svg></div></div>
       <p class="fb tip">${Hd.on?'Move your hand left and right':'Move the mouse, drag your finger or use the arrow keys'} to catch the right answer.</p>`;
     const sky=$('#sky'),bk=$('#basket'),fb=stage().querySelector('.fb');
@@ -1524,7 +1554,7 @@ mole(){
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
     const it=list[i],opts=optsOf(it);let done=false,missed=false,cyc=0;
     setProg('Question '+(i+1)+' of '+list.length);
-    stage().innerHTML=`<div class="popHead">${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div>
+    stage().innerHTML=`<div class="popHead">${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>
       <div class="moleField">${[0,1,2,3,4,5].map(h=>`<div class="hole"><div class="holeBack"></div><div class="moleWin"><button class="mole" data-fast="1" data-h="${h}" tabindex="-1"><span class="sign" data-fit="11"></span><svg class="mbody" viewBox="0 0 120 104" aria-hidden="true"><path d="M10 104V58C10 27 33 6 60 6s50 21 50 52v46z" fill="#8a5a2b"/><path d="M22 30c6-12 18-20 30-22" fill="none" stroke="#a87443" stroke-width="5" stroke-linecap="round"/><path d="M32 104V72c0-15 12-26 28-26s28 11 28 26v32z" fill="#d9a46a"/><ellipse cx="43" cy="42" rx="10" ry="11" fill="#fff"/><ellipse cx="77" cy="42" rx="10" ry="11" fill="#fff"/><circle class="eye" cx="45" cy="44" r="5.5" fill="#12163a"/><circle class="eye" cx="79" cy="44" r="5.5" fill="#12163a"/><circle cx="46.8" cy="41.8" r="1.8" fill="#fff"/><circle cx="80.8" cy="41.8" r="1.8" fill="#fff"/><ellipse cx="60" cy="58" rx="9" ry="7" fill="#ff8fa3"/><ellipse cx="57" cy="56" rx="3" ry="2" fill="#ffc2cd"/><path d="M38 60l-18-4M38 65l-18 1M82 60l18-4M82 65l18 1" stroke="#3b2412" stroke-width="2.2" stroke-linecap="round"/><path d="M53 68q7 6 14 0" fill="none" stroke="#3b2412" stroke-width="3" stroke-linecap="round"/><rect x="56" y="69" width="8" height="7" rx="2" fill="#fff"/><ellipse cx="30" cy="80" rx="9" ry="7" fill="#8a5a2b"/><ellipse cx="90" cy="80" rx="9" ry="7" fill="#8a5a2b"/></svg><i class="stars" aria-hidden="true"></i></button></div><div class="holeFront"></div></div>`).join('')}</div><p class="fb tip">Hit the mole holding the right answer!</p>`;
     const moles=[...stage().querySelectorAll('.mole')],fb=stage().querySelector('.fb');
     const pop=()=>{
@@ -1552,9 +1582,9 @@ memory(){
   const NAV=qNav(()=>pages.length,()=>pi,v=>{pi=v},()=>next(),'rounds');
   const next=()=>{
     if((pi=NAV.pick(pi))<0)return endGame(found,Math.max(found,tries));
-    const pg=pages[pi],cards=shuffle(pg.flatMap((it,n)=>[{n,t:it.q,side:'q'},{n,t:answerOf(it),side:'a'}]));let open=[],left=pg.length,busy=false;
+    const pg=pages[pi],cards=shuffle(pg.flatMap((it,n)=>[{n,t:it.q,side:'q',it},{n,t:answerOf(it),side:'a'}]));let open=[],left=pg.length,busy=false;
     setProg('Board '+(pi+1)+' of '+pages.length);
-    stage().innerHTML=`<p class="hint">Flip two cards to find a question and its answer.</p><div class="memGrid c${cards.length>8?4:3}">${cards.map((c,k)=>`<button class="mem" data-k="${k}"><i class="back"></i><span class="${c.side}" data-fit="11">${esc(c.t)}</span></button>`).join('')}</div><p class="fb"></p>`;
+    stage().innerHTML=`<p class="hint">Flip two cards to find a question and its answer.</p><div class="memGrid c${cards.length>8?4:3}">${cards.map((c,k)=>`<button class="mem" data-k="${k}"><i class="back"></i><span class="${c.side}${c.it&&c.it.img?' hasImg':''}" data-fit="11">${c.it?qPic(c.it,'memImg'):''}${c.it&&c.it.img&&/^(What is in the picture\?|Listen and spell the word\.|Listen\. What is it\?)$/.test(c.t)?'':esc(c.t)}</span></button>`).join('')}</div><p class="fb"></p>`;
     const els=[...stage().querySelectorAll('.mem')],fb=stage().querySelector('.fb');
     els.forEach((el,k)=>el.onclick=()=>{
       if(busy||el.classList.contains('open'))return;
@@ -1575,7 +1605,7 @@ flash(){
     if(!queue.length)return endGame(known,total);
     const cur=queue[0],it=cur.it;let flipped=false;
     setProg(known+' of '+total+' known · '+queue.length+' left');
-    stage().innerHTML=`<div class="flashWrap"><button class="flash" id="fc"><span class="fFront">${promptHTML()}<b>${esc(it.q)}</b><small>Tap to flip</small></span><span class="fBack"><small>Answer</small><b>${esc(answerOf(it))}</b></span></button>
+    stage().innerHTML=`<div class="flashWrap"><button class="flash" id="fc"><span class="fFront">${promptHTML()}${qPic(it,'fImg')}<b>${esc(it.q)}</b><small>Tap to flip</small></span><span class="fBack"><small>Answer</small><b>${esc(answerOf(it))}</b></span></button>
       <div class="row fBtns"><button class="big alt" id="fNo" disabled>Still learning</button><button class="big" id="fYes" disabled>I knew it</button></div></div>`;
     const fc=$('#fc'),yes=$('#fYes'),no=$('#fNo');
     fc.onclick=()=>{flipped=!flipped;fc.classList.toggle('flip',flipped);yes.disabled=no.disabled=false;sfx.pop()};
@@ -1602,7 +1632,7 @@ spell(){
     if(tiles.length>2&&tiles.map(t=>t.ch).join('')===slots.filter(s=>!s.fixed).map(s=>s.ch).join(''))tiles=tiles.reverse();
     tiles.forEach((t,k)=>t.k=k);
     const words=[];let cur=[];slots.forEach(s=>{if(s.ch===' '){words.push(cur);cur=[]}else cur.push(s)});words.push(cur);
-    stage().innerHTML=`<div class="qwrap">${promptHTML()}<h2 class="q">${esc(it.q)}</h2>
+    stage().innerHTML=`<div class="qwrap">${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2>
       ${'speechSynthesis' in window?`<button class="hearBtn" data-sp="hear"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Hear the word</button>`:''}</div>
       <div class="spBoard"><div class="spSlots">${words.map(w=>`<span class="spWord">${w.map(s=>s.fixed?`<span class="spFix">${esc(s.ch)}</span>`:`<button class="spSlot" data-drop="1" data-n="${s.n}" tabindex="-1"></button>`).join('')}</span>`).join('')}</div>
       <div class="spTiles">${tiles.map(t=>`<button class="spTile" data-drag="1" data-k="${t.k}">${esc(t.ch.toUpperCase())}</button>`).join('')}</div></div>
@@ -1629,7 +1659,7 @@ spell(){
       drop(el,target){if(!el.classList.contains('spTile'))return;const t=tiles[+el.dataset.k],s=slots[+target.dataset.n];put(t,s)}
     });
     stage().querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const a=b.dataset.sp;if(done&&a!=='hear')return;
-      if(a==='hear'){say(word);if(!freeHear&&!b.dataset.used){b.dataset.used='1';hints++}}
+      if(a==='hear'){if(it.aud)playAud(it.aud);else say(word);if(!freeHear&&!b.dataset.used){b.dataset.used='1';hints++}}
       else if(a==='clear'){slots.forEach(s=>{if(!s.fixed&&!s.lock&&s.tile){s.tile.used=false;s.tile=null}});draw()}
       else if(a==='hint'){const s=slots.find(s=>!s.fixed&&!s.lock&&!(s.tile&&s.tile.ch.toLowerCase()===s.ch.toLowerCase()));if(!s)return;
         if(s.tile){s.tile.used=false;s.tile=null}
@@ -1639,7 +1669,7 @@ spell(){
         stage().querySelectorAll('.spSlot').forEach(e=>e.classList.add('shown'));fb.className='fb no';fb.textContent='The answer is '+word+'.';i++;later(next,2200)}
     });
     draw();
-    if(freeHear||it.q==='Listen and spell the word.')later(()=>say(word),500);
+    if(!it.aud&&(freeHear||it.q==='Listen and spell the word.'))later(()=>say(word),500);
   };
   next();
 },
@@ -1663,7 +1693,7 @@ guess(){
       <rect x="86" y="172" width="48" height="34" rx="6" fill="#8a5a2b"/><rect x="86" y="172" width="48" height="9" rx="4" fill="#a87443"/><path d="M110 172v34" stroke="#ffc21a" stroke-width="6"/></svg>`};
     const blanks=()=>{let w=[],cur='';chars.forEach(ch=>{if(ch===' '){w.push(cur);cur=''}else cur+=LET.test(ch)?`<span class="gL${got.has(norm(ch))||done?' on':''}${done&&!got.has(norm(ch))?' miss':''}">${got.has(norm(ch))||done?esc(ch.toUpperCase()):''}</span>`:`<span class="gL fix">${esc(ch)}</span>`});w.push(cur);return w.map(x=>`<span class="gWord">${x}</span>`).join('')};
     const draw=()=>{
-      stage().innerHTML=`<div class="qwrap">${promptHTML()}<p class="gClue">Clue</p><h2 class="q">${esc(it.q)}</h2></div>
+      stage().innerHTML=`<div class="qwrap">${promptHTML()}<p class="gClue">Clue</p>${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>
       <div class="gArea"><div class="gLeft">${bunch()}<b class="gLives">${LIVES-wrong.size} balloon${LIVES-wrong.size===1?'':'s'} left</b></div>
       <div class="gRight"><div class="gBlanks" data-fit="14">${blanks()}</div>
       <div class="gKeys">${[...keys,...extra,...digits].map(k=>`<button class="gKey${got.has(k)?' yes':wrong.has(k)?' no':''}" data-g="${esc(k)}" ${got.has(k)||wrong.has(k)||done?'disabled':''}>${esc(k)}</button>`).join('')}</div></div></div>
@@ -1700,7 +1730,7 @@ drag(){
     let left=pg.length;const missed=new Set();
     setProg('Round '+(pi+1)+' of '+pages.length);
     stage().innerHTML=`<p class="hint">${S.set.prompt?esc(S.set.prompt)+' ':''}Drag each answer into its blank${Hd.on?'. Open hand to point, close your hand to grab an answer, move it to its blank, then open your hand to let go':', or tap an answer and then its blank'}.</p>
-      <div class="ddRows">${pg.map((it,n)=>`<div class="ddRow"><span class="ddQ" data-fit="13">${esc(it.q)}</span><button class="ddSlot" data-drop="1" data-n="${n}" tabindex="-1"><span>Drop here</span></button></div>`).join('')}</div>
+      <div class="ddRows">${pg.map((it,n)=>`<div class="ddRow"><span class="ddQ" data-fit="13">${qPic(it,'ddImg')}${isPH(it)?'':esc(it.q)}</span><button class="ddSlot" data-drop="1" data-n="${n}" tabindex="-1"><span>Drop here</span></button></div>`).join('')}</div>
       <div class="ddPool">${chips.map((c,k)=>`<button class="ddChip c${k%4}" data-drag="1" data-k="${k}">${esc(c.t)}</button>`).join('')}</div><p class="fb"></p>`;
     const fb=stage().querySelector('.fb');let picked=null;
     const pick=el=>{if(picked)picked.classList.remove('picked');picked=el&&el!==picked?el:null;if(picked)picked.classList.add('picked')};
@@ -1732,7 +1762,7 @@ box(){
     <div class="boxGrid">${items.map((it,k)=>`<button class="gbox${state[k]===null?'':state[k]?' won':' lost'}" data-b="${k}" ${state[k]===null?'':'disabled'}>${gift(k)}<b>${state[k]===null?k+1:state[k]?'✓':'✗'}</b></button>`).join('')}</div>
     <div class="qpanel" id="qp" hidden></div>`;
     stage().querySelectorAll('.gbox:not(:disabled)').forEach(b=>b.onclick=()=>{const k=+b.dataset.b;b.classList.add('opening');sfx.pop&&sfx.pop();
-      later(()=>{const qp=$('#qp');qp.hidden=false;board(qp,{head:`<p class="prompt">Box ${k+1}</p><h2 class="q">${esc(items[k].q)}</h2>`,opts:optsOf(items[k]),timed:false,explain:'The answer is '+answerOf(items[k])+'.',
+      later(()=>{const qp=$('#qp');qp.hidden=false;board(qp,{head:`<p class="prompt">Box ${k+1}</p>${qPic(items[k])}<h2 class="q">${esc(items[k].q)}</h2>`,opts:optsOf(items[k]),timed:false,explain:'The answer is '+answerOf(items[k])+'.',
         onDone(ok){mark(items[k],ok);state[k]=ok;if(ok)correct++;if(state.every(x=>x!==null))return endGame(correct,items.length);draw()}})},450)});
   };
   draw();
@@ -1754,7 +1784,7 @@ search(){
   let found=0,misses=0,start=null;const marks=[];
   const cell=(r,c)=>stage().querySelector(`.wsC[data-r="${r}"][data-c="${c}"]`);
   stage().innerHTML=`<div class="wsArea"><div class="wsGrid" style="--n:${N}">${grid.map((row,r)=>row.map((ch,c)=>`<button class="wsC" data-drag="1" data-drop="1" data-r="${r}" data-c="${c}" tabindex="-1">${ch}</button>`).join('')).join('')}</div>
-    <div class="wsSide"><h2>Find the answers</h2><ol class="wsClues">${placed.map((x,k)=>`<li data-w="${k}"><span>${esc(x.it.q)}</span><b>${x.w.split('').map(()=>'_').join(' ')}</b></li>`).join('')}</ol></div></div>
+    <div class="wsSide"><h2>Find the answers</h2><ol class="wsClues">${placed.map((x,k)=>`<li data-w="${k}">${qPic(x.it,'wsImg')}<span>${esc(x.it.q)}</span><b>${x.w.split('').map(()=>'_').join(' ')}</b></li>`).join('')}</ol></div></div>
     <p class="fb tip">${Hd.on?'Close your hand on the first letter, move to the last letter, then open your hand.':'Drag from the first letter to the last letter, or tap the first letter and then the last.'}</p>`;
   const fb=stage().querySelector('.fb');setProg('Found 0 of '+placed.length);
   const line=(a,b)=>{const dr=Math.sign(b.r-a.r),dc=Math.sign(b.c-a.c),len=Math.max(Math.abs(b.r-a.r),Math.abs(b.c-a.c))+1;
@@ -1785,7 +1815,7 @@ rapid(){
     if(over)return;if(i>=list.length)return finish();
     const it=list[i],opts=optsOf(it);let done=false;
     setProg('Question '+(i+1)+' · beat the clock');
-    stage().innerHTML=`<div class="qwrap"><div class="timer"><i></i></div>${promptHTML()}<h2 class="q">${esc(it.q)}</h2></div>
+    stage().innerHTML=`<div class="qwrap"><div class="timer"><i></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>
       <div class="tiles">${opts.map((o,k)=>`<button class="tile t${k%4}" data-k="${k}"><b>${k+1}</b><span>${esc(o.t)}</span></button>`).join('')}</div><p class="fb">${correct} right so far</p>`;
     const bar=stage().querySelector('.timer i'),tiles=[...stage().querySelectorAll('.tile')],fb=stage().querySelector('.fb');
     bar.style.width=clamp(1-(performance.now()-t0)/T)*100+'%';
@@ -1809,11 +1839,11 @@ const FMT_INFO={
   mc:{one:'Question',hint:'Type the question, the correct answer, and up to 3 wrong answers.',quick:'Question | Correct answer | Wrong answer | Wrong answer | Wrong answer',ph:'Largest planet in our solar system | Jupiter | Saturn | Earth | Mars'},
   pair:{one:'Pair',hint:'Type a question or term, and its answer. No wrong answers needed.',quick:'Question or term | Answer',ph:'Capital of Japan | Tokyo'},
   tf:{one:'Statement',hint:'Type a statement and tick whether it is true or false.',quick:'Statement | True or False',ph:'The sun is a star | True'},
-  word:{one:'Word',hint:'Type the word to spell. A clue or definition is optional; students can tap Hear to listen to the word.',quick:'word | clue (optional)',ph:'necessary | Something you cannot do without'}
+  word:{one:'Word',hint:'Type the word to spell. Add a picture to make it a picture guessing game. A clue is optional, and students can tap Hear to listen to the word.',quick:'word | clue (optional)',ph:'necessary | Something you cannot do without'}
 };
 const isTF=it=>it.c.length===2&&it.c[0]==='True'&&it.c[1]==='False';
 function openEditor(src,asCopy){
-  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),game:src.game||'',items:src.items.map(it=>({q:it.q==='Listen and spell the word.'?'':it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
+  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),game:src.game||'',items:src.items.map(it=>({q:/^(Listen and spell the word\.|What is in the picture\?|Listen\. What is it\?)$/.test(it.q)?'':it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a,img:it.img||'',aud:it.aud||''}))}
     :{id:null,title:'',subject:'',prompt:'',level:(S.level&&S.level!=='all')?S.level:'',visibility:'public',game:'',items:[blank(),blank(),blank()]};
   ed.folder=null;show('vEdit');renderEditor();
 }
@@ -1821,14 +1851,19 @@ function setEdGame(g){
   const from=FMT_OF(ed.game),to=FMT_OF(g);ed.game=g;
   if(from!==to)ed.items=ed.items.map(it=>{
     const right=it.c[it.a]||'',wrongs=it.c.filter((c,k)=>k!==it.a&&c&&c!=='True'&&c!=='False');
-    if(to==='tf')return{q:it.q,c:['True','False','',''],a:from==='tf'?it.a:0};
+    if(to==='tf')return{q:it.q,c:['True','False','',''],a:from==='tf'?it.a:0,img:it.img||'',aud:it.aud||''};
     const keep=(from==='tf'?[]:[right]).concat(wrongs);
-    return{q:it.q,c:[0,1,2,3].map(k=>keep[k]||''),a:0};
+    return{q:it.q,c:[0,1,2,3].map(k=>keep[k]||''),a:0,img:it.img||'',aud:it.aud||''};
   });
   renderEditor();
 }
 function itemHTML(it,i,fmt){
-  const top=`<div class="qtop"><b>${FMT_INFO[fmt].one} ${i+1}</b><button class="mini" data-act="ed-del" data-i="${i}">Remove</button></div>`;
+  const pic=`<div class="picRow">${it.img?`<img class="edPic" src="${esc(it.img)}" alt="Picture for ${FMT_INFO[fmt].one.toLowerCase()} ${i+1}"><button class="mini" data-act="ed-pic-rm" data-i="${i}">Remove picture</button>`:''}<label class="mini picBtn"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="5" width="18" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="11" r="2" fill="currentColor"/><path d="M21 17l-5-5-9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>${it.img?'Change picture':'Add picture'}<input type="file" accept="image/*" data-pic="${i}" hidden></label></div>`;
+  const rec=REC&&REC.i===i;
+  const snd=`<div class="picRow sndRow">${it.aud?`<audio controls src="${esc(it.aud)}" preload="none"></audio><button class="mini" data-act="ed-aud-rm" data-i="${i}">Remove sound</button>`
+    :rec?`<button class="mini recOn" data-act="ed-rec" data-i="${i}"><i class="recDot"></i>Stop recording <span id="recLeft">${REC.left}s</span></button>`
+    :`${navigator.mediaDevices&&window.MediaRecorder?`<button class="mini picBtn" data-act="ed-rec" data-i="${i}"><i class="recDot"></i>Record sound</button>`:''}<label class="mini picBtn">${SPK}Upload sound<input type="file" accept="audio/*" data-snd="${i}" hidden></label>`}</div>`;
+  const top=`<div class="qtop"><b>${FMT_INFO[fmt].one} ${i+1}</b><button class="mini" data-act="ed-del" data-i="${i}">Remove</button></div><div class="mediaRow">`+pic+snd+'</div>';
   if(fmt==='word')return`<div class="panel eItem">${top}<div class="pairRow"><label>Word to spell<input id="q${i}" class="bigIn" data-f="c" data-i="${i}" data-k="0" value="${esc(it.c[0])}" placeholder="e.g. necessary" autocomplete="off" spellcheck="false"></label>
     <label>Clue or definition (optional)<input data-f="q" data-i="${i}" value="${esc(it.q)}" placeholder="e.g. Something you cannot do without"></label></div></div>`;
   if(fmt==='pair')return`<div class="panel eItem">${top}<div class="pairRow"><label>Question or term<textarea id="q${i}" data-f="q" data-i="${i}" rows="2" placeholder="e.g. Capital of Japan">${esc(it.q)}</textarea></label>
@@ -1873,6 +1908,37 @@ $('#vEdit').addEventListener('input',e=>{
   const t=e.target,f=t.dataset.f;if(!f||!ed)return;const i=+t.dataset.i,k=+t.dataset.k;
   if(f==='q')ed.items[i].q=t.value;else if(f==='c')ed.items[i].c[k]=t.value;else if(f==='a')ed.items[i].a=k;else if(f==='visibility'){if(t.value==='private'&&!isPro()){t.checked=false;$('[name=vis][value=public]').checked=true;ed.visibility='public';return upgradeModal('Private sets are a Pro feature. Free sets are shared with everyone in Community.')}ed.visibility=t.value}else if(f!=='quick')ed[f]=t.value;
 });
+const withImg=(o,it)=>{if(it.img)o.img=it.img;if(it.aud)o.aud=it.aud;return o};
+/* record a short sound (up to 8 seconds) */
+let REC=null;
+async function toggleRec(i){
+  if(REC){if(REC.i===i){REC.stop();return}REC.stop()}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('Allow the microphone to record a sound.')}
+  const type=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const mr=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:24000},type?{mimeType:type}:{})),chunks=[];
+  REC={i,left:8,stop(){clearInterval(REC.t);if(mr.state!=='inactive')mr.stop()}};
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const r=REC;REC=null;const blob=new Blob(chunks,{type:mr.mimeType||type||'audio/webm'});
+    if(!blob.size||!ed){if(ed)renderEditor();return}
+    if(blob.size>160000){renderEditor();return toast('That recording is too long. Keep it under 8 seconds.')}
+    const fr=new FileReader();fr.onload=()=>{if(ed&&ed.items[r.i]){ed.items[r.i].aud=fr.result;renderEditor();toast('Sound added')}};fr.readAsDataURL(blob)};
+  mr.start();renderEditor();
+  REC.t=setInterval(()=>{if(!REC)return;REC.left--;const e=$('#recLeft');if(e)e.textContent=REC.left+'s';if(REC.left<=0)REC.stop()},1000);
+}
+/* shrink a photo so sets stay small enough to save */
+function shrinkImage(file){return new Promise((res,rej)=>{
+  if(!file||!/^image\//.test(file.type))return rej(new Error('type'));
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(url);const out=(max,q)=>{const k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+      let d=cv.toDataURL('image/webp',q);if(!d.startsWith('data:image/webp'))d=cv.toDataURL('image/jpeg',q);return d};
+    let d=out(480,.72);if(d.length>90000)d=out(380,.6);if(d.length>90000)d=out(300,.5);res(d)};
+  im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('read'))};im.src=url})}
+$('#vEdit').addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.snd===undefined||!ed)return;const i=+t.dataset.snd,f=t.files&&t.files[0];if(!f)return;
+  if(!/^audio\//.test(f.type))return toast('That file is not a sound. Try an MP3, M4A or WAV.');
+  if(f.size>160000)return toast('That sound file is too big ('+Math.round(f.size/1024)+' KB). Use a clip under 150 KB, or record a short one instead.');
+  const fr=new FileReader();fr.onload=()=>{ed.items[i].aud=fr.result;renderEditor();toast('Sound added')};fr.readAsDataURL(f)});
+$('#vEdit').addEventListener('change',async e=>{const t=e.target;if(!t.dataset||t.dataset.pic===undefined||!ed)return;const i=+t.dataset.pic,f=t.files&&t.files[0];if(!f)return;
+  try{const d=await shrinkImage(f);ed.items[i].img=d;renderEditor();toast('Picture added')}catch(err){toast('That file is not a picture we can use. Try a JPG or PNG.')}});
 function saveEditor(){
   const err=m=>{$('#edErr').textContent=m;window.scrollTo(0,0)};
   if(!ed.title.trim())return err('Give your set a title.');
@@ -1882,20 +1948,21 @@ function saveEditor(){
     if(fmt==='word'){const w=(it.c[0]||'').trim();if(!w&&!q)continue;if(!w)return err(n+' needs the word to spell.');
       if(w.length>40)return err(n+' is too long for a spelling word.');
       const extra=it.c.slice(1).map(c=>c.trim()).filter(c=>c&&c.toLowerCase()!==w.toLowerCase());
-      items.push({q:q||'Listen and spell the word.',c:[w,...extra],a:0});continue}
-    if(fmt==='pair'){const ans=(it.c[0]||'').trim();if(!q&&!ans)continue;if(!q)return err(n+' needs the question or term.');if(!ans)return err(n+' needs its answer.');
+      items.push(withImg({q:q||(it.img?'What is in the picture?':'Listen and spell the word.'),c:[w,...extra],a:0},it));continue}
+    if(fmt==='pair'){const ans=(it.c[0]||'').trim();if(!q&&!ans&&!it.img&&!it.aud)continue;if(!q&&!it.img&&!it.aud)return err(n+' needs the question, term, a picture or a sound.');if(!ans)return err(n+' needs its answer.');
       const extra=it.c.slice(1).map(c=>c.trim()).filter(c=>c&&c.toLowerCase()!==ans.toLowerCase());
-      items.push({q,c:[ans,...extra],a:0});continue}
-    if(fmt==='tf'){if(!q)continue;items.push({q,c:['True','False'],a:it.a===1?1:0});continue}
+      items.push(withImg({q:q||(it.img?'What is in the picture?':'Listen. What is it?'),c:[ans,...extra],a:0},it));continue}
+    if(fmt==='tf'){if(!q)continue;items.push(withImg({q,c:['True','False'],a:it.a===1?1:0},it));continue}
     const cs=[];let a=-1;
     it.c.forEach((c,k)=>{if(c.trim()){if(k===it.a)a=cs.length;cs.push(c.trim())}});
-    if(!q&&!cs.length)continue;
-    if(!q)return err(n+' needs question text.');
+    if(!q&&!cs.length&&!it.img&&!it.aud)continue;
+    if(!q&&!it.img&&!it.aud)return err(n+' needs question text, a picture or a sound.');
     if(cs.length<2)return err(n+' needs at least 2 answers.');
     if(a<0)return err(n+': the ticked correct answer is empty.');
-    items.push({q,c:cs,a});
+    items.push(withImg({q:q||(it.img?'What is in the picture?':'Listen. What is it?'),c:cs,a},it));
   }
   if(!items.length)return err('Add at least one '+one.toLowerCase()+'.');
+  {const kb=Math.round(JSON.stringify(items).length/1024);if(kb>850)return err('This set has too many pictures or sounds to save ('+kb+' KB of 850 KB). Remove a few, use shorter sounds, or split it into two sets.')}
   if(ed.visibility==='private'&&!isPro())return err('Private sets are a Pro feature. Choose Everyone, or go Pro.');
   const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',game:ed.game||'',items,visibility:ed.visibility==='private'?'private':'public'};
   const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
@@ -2065,7 +2132,7 @@ function moveCursor(c,p,now,dt){
 
 /* ---------- Accounts: login, cloud saving, Free / Pro ---------- */
 const U={user:null,plan:'free',auth:null,db:null,on:false,signup:false};
-const isOwnerAcct=()=>!!U.user&&!U.user.isAnonymous&&OWNER_EMAILS.includes((U.user.email||'').toLowerCase());
+const isOwnerAcct=()=>!!U.user&&!U.user.isAnonymous&&U.user.emailVerified!==false&&OWNER_EMAILS.includes(normEmail(U.user.email));
 const isPro=()=>U.plan==='pro'||isOwnerAcct();
 const isGuest=()=>!U.user||!!U.user.isAnonymous;
 const guestSet=s=>GUEST_SETS.includes(s.id);
@@ -2126,7 +2193,7 @@ function saveCloud(changed=[],removed=[]){
   const db=U.db,uid=U.user.uid,b=db.batch(),ts=firebase.firestore.FieldValue.serverTimestamp();
   b.set(db.collection('libraries').doc(uid),{ids:custom.map(x=>x.id),updatedAt:ts});
   changed.forEach(st=>b.set(db.collection('sets').doc(st.id),{ownerId:uid,ownerName:U.user.displayName||'Kumpas user',title:st.title,subject:st.subject||'',prompt:st.prompt||'',level:st.level||'',game:st.game||'',
-    items:st.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a})),visibility:st.visibility==='private'?'private':'public',updatedAt:ts}));
+    items:st.items.map(it=>Object.assign({q:it.q,c:it.c.slice(),a:it.a},it.img?{img:it.img}:{},it.aud?{aud:it.aud}:{})),visibility:st.visibility==='private'?'private':'public',updatedAt:ts}));
   removed.forEach(id=>b.delete(db.collection('sets').doc(id)));
   return b.commit().then(()=>{U.communityLoaded=false})
     .catch(e=>{console.error(e);toast(e.code==='permission-denied'?'Could not save: your plan limit was reached, or the database rules need updating.':'Could not save to your account. Check your internet connection.',7000)});
@@ -2232,7 +2299,10 @@ function renderAccountPage(){
       </section>
       <section class="panel acSec" id="acSec"><h2>Sign-in</h2>
         ${google?`<div class="acKV"><span>Signed in with</span><b>Google</b></div><p class="small">Your password is managed by your Google account.</p>`
-          :`<div class="acKV"><span>Signed in with</span><b>Email and password</b></div><button class="btn alt" data-act="ac-reset">Email me a link to change my password</button>`}
+          :`<div class="acKV"><span>Signed in with</span><b>Email and password</b></div>
+          <div class="acKV"><span>Email verified</span><b>${u.emailVerified?'Yes':'Not yet'}</b></div>
+          ${u.emailVerified?'':`<p class="small">Verify your email to protect your account${OWNER_EMAILS.includes(normEmail(u.email))?' and turn on your owner (admin) access':''}.</p><div class="row"><button class="btn" data-act="ac-verify">Send verification email</button><button class="btn alt" data-act="ac-verified">I’ve verified it</button></div>`}
+          <button class="btn alt" data-act="ac-reset">Email me a link to change my password</button>`}
       </section>
       ${U.admin?`<section class="panel acSec" id="acAdmin"><h2>Admin</h2><div class="acPlanTop"><span>${U.proPending?`<b>${U.proPending}</b> Pro request${U.proPending===1?'':'s'} waiting for approval.`:'No Pro requests waiting.'}</span><button class="btn${U.proPending?'':' alt'}" data-act="admin">Open Pro requests</button></div></section>`:''}
     </div>
@@ -2325,7 +2395,7 @@ const canCreate=()=>!!U.user&&['teacher','parent','other'].includes(U.role);
 const isTeacher=()=>!!U.user&&U.role==='teacher';
 const classLimit=()=>isPro()?PRO_CLASS_LIMIT:FREE_CLASS_LIMIT;
 const now=()=>firebase.firestore.FieldValue.serverTimestamp();
-const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',game:s.game||'',items:s.items.map(it=>({q:it.q,c:it.c.slice(),a:it.a}))});
+const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',game:s.game||'',items:s.items.map(it=>Object.assign({q:it.q,c:it.c.slice(),a:it.a},it.img?{img:it.img}:{},it.aud?{aud:it.aud}:{}))});
 const userName=()=>U.user.isAnonymous?(S.playerName||'Player'):(U.user.displayName||U.user.email||'Student').trim();
 let roleResolve=null;
 function pickRole(){return new Promise(res=>{roleResolve=res;openModal(`<h2>Welcome to Kumpas!</h2><p>Who will use this account? This sets up the right tools for you.</p>
@@ -2886,6 +2956,8 @@ document.addEventListener('click',e=>{
   else if(a==='acct'){U.user&&!U.user.isAnonymous?go('account'):loginModal()}
   else if(a==='ac-name')saveDisplayName();
   else if(a==='ac-reset')sendReset();
+  else if(a==='ac-verify'){U.user.sendEmailVerification().then(()=>toast('Check your email and click the link. Then come back and tap “I’ve verified it”.',7000)).catch(()=>toast('Could not send the email. Try again in a minute.'))}
+  else if(a==='ac-verified'){U.user.reload().then(()=>U.user.getIdToken(true)).then(()=>{if(U.user.emailVerified){toast('Email verified.');onUser(U.auth.currentUser||U.user).then(()=>go('account'))}else toast('Not verified yet. Open the link in the email first.')}).catch(()=>toast('Could not check. Try again.'))}
   else if(a==='ac-vtest')speak('Hello! Spell the word: necessary.');
   else if(a==='ac-sound'){soundOn=!soundOn;store.set('kumpas.sound',soundOn);soundUI();b.classList.toggle('on',soundOn);b.setAttribute('aria-checked',soundOn);if(soundOn)sfx.ok()}
   else if(a==='g-login')googleLogin();
@@ -2941,11 +3013,14 @@ document.addEventListener('click',e=>{
   }
   else if(a==='export'){if(isGuest())return loginGate('Log in to export your sets.');exportSets()}
   else if(a==='ed-game')setEdGame(b.dataset.k);
+  else if(a==='ed-pic-rm'){ed.items[+b.dataset.i].img='';renderEditor()}
+  else if(a==='ed-aud-rm'){ed.items[+b.dataset.i].aud='';renderEditor()}
+  else if(a==='ed-rec')toggleRec(+b.dataset.i);
   else if(a==='ed-add'){ed.items.push(FMT_OF(ed.game)==='tf'?{q:'',c:['True','False','',''],a:0}:blank());renderEditor();const n=ed.items.length-1;$('#q'+n).focus()}
   else if(a==='ed-del'){ed.items.splice(+b.dataset.i,1);if(!ed.items.length)ed.items.push(blank());renderEditor()}
   else if(a==='ed-quick')quickAdd();
   else if(a==='ed-save')saveEditor();
-  else if(a==='ed-cancel'){const back=ed&&ed.folder;ed=null;if(back){show('vFolders');renderFoldersPage()}else{show('vHome');renderHome()}}
+  else if(a==='ed-cancel'){if(REC)REC.stop();const back=ed&&ed.folder;ed=null;if(back){show('vFolders');renderFoldersPage()}else{show('vHome');renderHome()}}
   else if(a==='folder-new'){if(!isPro())return upgradeModal('Folders are a Pro feature.');if(!canCreate())return;if(canAddSet()){const fid=S.folder;openEditor(null);ed.folder=fid;renderEditor()}}
   else if(a==='folder-add'){if(!isPro())return upgradeModal('Folders are a Pro feature.');addToFolderModal()}
 });

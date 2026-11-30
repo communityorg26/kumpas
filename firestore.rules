@@ -21,7 +21,7 @@ service cloud.firestore {
     function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
     function roles() { return ['teacher', 'student', 'parent', 'other']; }
     // the app owner is always Pro and admin
-    function ownerEmail() { return signedIn() && request.auth.token.email == 'campomanes.camille10@gmail.com' && request.auth.token.email_verified == true; }
+    function ownerEmail() { return signedIn() && request.auth.token.email in ['campomanescamille10@gmail.com', 'campomanes.camille10@gmail.com'] && request.auth.token.email_verified == true; }
     function isPro() { return ownerEmail() || me().plan == 'pro'; }
     function maxSets() { return isPro() ? 200 : 3; }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
