@@ -1,7 +1,7 @@
 rules_version = '2';
 // Kumpas - Firestore security rules
 //
-// users/{uid}         plan ("free"/"pro"/"max") and role ("teacher"/"student"/"parent"/"other").
+// users/{uid}         plan ("free"/"pro"/"max") with planUntil (end of the paid month) and role ("teacher"/"student"/"parent"/"other").
 //                     Users pick their role once. Only you (in the Firebase console) can change plan or role.
 // libraries/{uid}     ids of a user's own sets. Students can't have one. Free = 3 sets, Pro = 500, Max = 2000.
 // sets/{id}           the sets themselves. Public by default (shown in Community); private needs Pro.
@@ -22,8 +22,10 @@ service cloud.firestore {
     function roles() { return ['teacher', 'student', 'parent', 'other']; }
     // the app owner is always Pro and admin
     function ownerEmail() { return signedIn() && request.auth.token.email in ['campomanescamille10@gmail.com', 'campomanes.camille10@gmail.com'] && request.auth.token.email_verified == true; }
-    function isPro() { return ownerEmail() || me().plan in ['pro', 'max']; }
-    function isMax() { return ownerEmail() || me().plan == 'max'; }
+    // a paid plan counts until its planUntil date (plans last 1 month; no date = no end)
+    function planActive() { return me().get('planUntil', request.time + duration.value(1, 'd')) > request.time; }
+    function isPro() { return ownerEmail() || (me().plan in ['pro', 'max'] && planActive()); }
+    function isMax() { return ownerEmail() || (me().plan == 'max' && planActive()); }
     function maxSets() { return isMax() ? 2000 : (isPro() ? 500 : 3); }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
@@ -42,7 +44,7 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if isOwner(uid);
+      allow read: if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['plan', 'role', 'email', 'name', 'createdAt'])
         && request.resource.data.plan == 'free'
@@ -57,8 +59,9 @@ service cloud.firestore {
           && request.resource.data.name is string
           && request.resource.data.name.size() <= 60)
         || (isAdmin()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan'])
-          && request.resource.data.plan in ['free', 'pro', 'max']);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil'])
+          && request.resource.data.plan in ['free', 'pro', 'max']
+          && (!('planUntil' in request.resource.data) || request.resource.data.planUntil is timestamp));
       allow delete: if false;
     }
 
@@ -185,10 +188,10 @@ service cloud.firestore {
         && request.resource.data.get('plan', 'pro') in ['pro', 'max']
         && request.resource.data.status == 'pending';
       allow update: if (isAdmin()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'until'])
           && request.resource.data.status in ['approved', 'declined'])
         || (isOwner(uid)
-          && (resource.data.status == 'declined' || (resource.data.status == 'approved' && request.resource.data.get('plan', 'pro') == 'max'))
+          && resource.data.status in ['declined', 'approved']
           && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'plan', 'status', 'at'])
           && request.resource.data.get('plan', 'pro') in ['pro', 'max']
           && request.resource.data.status == 'pending');
