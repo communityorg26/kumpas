@@ -94,8 +94,8 @@ h1,h2,h3{font-family:var(--disp);line-height:1.05;letter-spacing:-.01em;margin:0
 .mHead h1{font-size:clamp(32px,4.5vw,48px);margin-top:8px}
 .mHead p{color:var(--soft);margin:8px 0 0}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.modes{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
-@media(max-width:1100px){.modes{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.modes{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important;gap:12px!important}
+.mode b{font-size:16px!important}.mode span{font-size:12px!important}
 @media(max-width:560px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
 .mode{position:relative;border:0;border-radius:18px;padding:0 0 12px;background:var(--mc);color:#fff;display:grid;gap:4px;text-align:left;min-height:0;align-content:start;overflow:hidden;box-shadow:0 7px 0 color-mix(in srgb,var(--mc) 60%,#000);transition:transform .15s}
 .mode:nth-child(odd){transform:rotate(-.8deg)}.mode:nth-child(even){transform:rotate(.6deg)}
@@ -304,9 +304,13 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .qp{font-variant-numeric:tabular-nums;text-align:right}
 .qlist .plan.rt{background:var(--red);color:#fff;font-size:12px}
 @media(max-width:600px){.qlist li{grid-template-columns:36px minmax(0,1fr) 46px}.qbar{grid-column:2/4;grid-row:2}.rt{grid-column:2;justify-self:start}}
-.assign{background:var(--sun);color:#1b1600;border-radius:22px;padding:18px 20px;margin:0 0 14px;display:grid;gap:12px}
-.assign h2{font-size:26px}.assign .small{color:#4a3b00;margin:0}
-.aGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.assign{background:var(--sun);color:#1b1600;border-radius:16px;padding:12px 16px;margin:0 0 12px;display:grid;gap:8px}
+.assign h2{font-size:19px}.assign .small{color:#4a3b00;margin:0;font-size:13px}
+.aGrid{display:grid;grid-template-columns:minmax(180px,2fr) minmax(150px,1.3fr) minmax(140px,1fr) auto;gap:10px;align-items:end}
+.aGrid label{font-size:13px;gap:4px}.aGrid select,.aGrid input{min-height:40px!important;padding:6px 10px!important;font-size:15px!important}
+.aBtns{display:flex;gap:8px}.aBtns .btn{min-height:40px;padding:8px 14px;font-size:15px;white-space:nowrap}
+@media(max-width:900px){.aGrid{grid-template-columns:1fr 1fr}.aBtns{grid-column:1/-1}}
+@media(max-width:600px){.aGrid{grid-template-columns:1fr}}
 .assign label{color:#1b1600}.assign select,.assign input{background:#fff;color:#12163a;border:2px solid #fff;margin:0}
 .assign input[type=date]{min-height:44px;border-radius:10px;padding:6px 10px;font-size:16px;width:100%}
 .liveBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--red);color:#fff;border-radius:18px;padding:12px 16px;margin:0 0 14px}
@@ -2854,8 +2858,8 @@ function renderClass(){
       <label for="asSet">Set<select id="asSet">${pool.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select></label>
       <label for="asMode">Game<select id="asMode">${asModeOpts(pool[0])}</select></label>
       <label for="asDue">Due date (for tasks)<input id="asDue" type="date"></label>
+      <div class="aBtns"><button class="btn" data-act="as-task">Assign as task</button><button class="btn alt" data-act="as-live">Start live game</button></div>
     </div>
-    <div class="row"><button class="btn" data-act="as-task">Assign as task</button><button class="btn alt" data-act="as-live">Start live game</button></div>
     <p class="small">A <b>task</b> stays in your students’ class until they finish it. A <b>live game</b> starts now: your students tap Join and you watch the scores come in.</p>
   </section>
   <section class="panel kPanel"><div><h2>Shared device mode</h2><p class="small">Only one device for the class? Pick a set and game above, then start. Each student taps their name, plays, and their score is saved here under their name.</p></div>
