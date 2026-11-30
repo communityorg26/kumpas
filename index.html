@@ -342,6 +342,9 @@ body.acctLoading .acctLoader{display:flex}
 body.acctLoading #classBand,body.acctLoading #setGrid,body.acctLoading #tabs,body.acctLoading #libFoot,body.acctLoading #acctBtn{display:none!important}
 .spin{width:28px;height:28px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
+.afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
+.edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
 .proLock{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:36px 24px;display:grid;justify-items:center;text-align:center;gap:10px}
 .proLock h2{font-size:28px}.proLock p{margin:0;color:var(--soft);max-width:34em}
 .plIco{width:72px;height:72px;border-radius:50%;background:color-mix(in srgb,var(--sun) 30%,transparent);display:grid;place-items:center;color:#b88600}.plIco svg{width:38px;height:38px}
@@ -366,6 +369,7 @@ body.acctLoading #classBand,body.acctLoading #setGrid,body.acctLoading #tabs,bod
 .mainNav button svg{width:20px;height:20px}
 .mainNav button:hover{background:#ffffff1f;color:#fff}
 .mainNav button.on{background:#fff;color:var(--blue)}
+.mainNav button[hidden]{display:none}
 body.playing .mainNav{display:none}
 .hero[hidden],.hero[hidden]+.wave{display:none}
 .pageIntro{margin:-6px 0 22px;color:var(--soft);font-size:16px;max-width:60em}
@@ -880,7 +884,7 @@ const ICON_ALIAS={Filipino:'English',Statistics:'Economics','Media Literacy':'Co
 function cardHTML(s){const n=s.items.length,ic=ICONS[s.subject]||ICONS[ICON_ALIAS[s.subject]]||ICONS._,lock=!s.classSet&&((s.pro&&!isPro())||(isGuest()&&!guestSet(s))),glock=isGuest()&&!guestSet(s)&&!s.pro;
     return`<article class="set${DARK_SUBJ[s.subject]?' dark':''}${lock?' locked':''}" style="--c:${COLORS[s.subject]||'var(--sky)'}">
     <button class="setMain" data-act="open" data-id="${esc(s.id)}"><svg class="ico" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><span class="tag">${esc(s.subject||'General')}${s.builtin?'':' · My set'}${s.pro?' · Pro':''}${isGuest()&&guestSet(s)?' · Try it':''}${s.classSet?' · '+esc(s.className):''}${s.community&&s.ownerName?' · by '+esc(s.ownerName):''}${!s.builtin&&s.visibility==='private'?' · Private':''}</span><h3>${esc(s.title)}</h3><span class="meta">${n} question${n===1?'':'s'}${levelsOf(s).length&&!isGuest()?' · '+levelsOf(s).map(levelName).join(', '):''}</span></button>
-    <div class="setFoot">${!isGuest()&&!s.classSet&&!lock?`<button class="mini fsave" data-act="save-to" data-id="${esc(s.id)}" aria-label="Save to folder" title="Save to folder">${FOLDER_SVG}</button>`:''}<button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
+    <div class="setFoot">${isPro()&&!s.classSet&&!lock?`<button class="mini fsave" data-act="save-to" data-id="${esc(s.id)}" aria-label="Save to folder" title="Save to folder">${FOLDER_SVG}</button>`:''}<button class="play" data-act="open" data-id="${esc(s.id)}">${glock?'Log in to play':lock?'Unlock':'Play'}<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg></button>${lock||isGuest()||s.classSet||!canCreate()?'':s.builtin?`<button class="mini" data-act="copy" data-id="${esc(s.id)}">Edit a copy</button>`:`<button class="mini" data-act="edit" data-id="${esc(s.id)}">Edit</button><button class="mini" data-act="del" data-id="${esc(s.id)}">Delete</button>`}</div></article>`}
 function renderHome(){
   document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f===S.filter));
   if(S.filter==='community'&&!isGuest()&&!U.communityLoaded)loadCommunity();
@@ -1300,11 +1304,11 @@ const blank=()=>({q:'',c:['','','',''],a:0});
 function openEditor(src,asCopy){
   ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),items:src.items.map(it=>({q:it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a}))}
     :{id:null,title:'',subject:'',prompt:'',level:(S.level&&S.level!=='all')?S.level:'',visibility:'public',items:[blank(),blank(),blank()]};
-  show('vEdit');renderEditor();
+  ed.folder=null;show('vEdit');renderEditor();
 }
 function renderEditor(){
   $('#vEdit').innerHTML=`<div class="wrap">
-  <div class="edHead"><h1>${ed.id?'Edit set':'New set'}</h1><div class="row"><button class="btn alt" data-act="ed-cancel">Cancel</button><button class="btn" data-act="ed-save">Save set</button></div></div>
+  <div class="edHead"><h1>${ed.id?'Edit set':'New set'}${ed.folder&&folderName(ed.folder)?`<small class="edIn">${FOLDER_SVG} in ${esc(folderName(ed.folder))}</small>`:''}</h1><div class="row"><button class="btn alt" data-act="ed-cancel">Cancel</button><button class="btn" data-act="ed-save">Save set</button></div></div>
   <p class="err" id="edErr"></p>
   <div class="panel grid3">
     <label for="edTitle">Title<input id="edTitle" data-f="title" value="${esc(ed.title)}" placeholder="e.g. Parts of a Plant"></label>
@@ -1350,7 +1354,10 @@ function saveEditor(){
   if(ed.visibility==='private'&&!isPro())return err('Private sets are a Pro feature. Choose Everyone, or go Pro.');
   const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',items,visibility:ed.visibility==='private'?'private':'public'};
   const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
-  saveCustom([set]);toast('Saved “'+set.title+'”'+(set.visibility==='private'?' (private)':' and shared in Community'));S.filter='mine';ed=null;S.set=set;show('vModes');renderModes();
+  saveCustom([set]);
+  const fd=ed.folder&&U.folders.find(x=>x.id===ed.folder);
+  if(fd){if(!fd.items.includes(set.id))fd.items.push(set.id);saveFolders();ed=null;S.folder=fd.id;toast('Saved “'+set.title+'” in '+fd.name);show('vFolders');renderFoldersPage();return}
+  toast('Saved “'+set.title+'”'+(set.visibility==='private'?' (private)':' and shared in Community'));S.filter='mine';ed=null;S.set=set;show('vModes');renderModes();
 }
 function quickAdd(){
   const lines=$('#edQuick').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length>=3&&p[0]&&p[1]);
@@ -2138,12 +2145,26 @@ function renderFoldersPage(){
     </aside>
     <section class="fMain">
       ${cur?`<div class="fHead"><h2>${esc(cur.name)}</h2><div class="row"><button class="mini" data-act="folder-ren">Rename</button><button class="mini" data-act="folder-del">Delete folder</button></div></div>
+        <div class="fActs">${canCreate()?`<button class="btn" data-act="folder-new"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> Create a set here</button>`:''}<button class="btn alt" data-act="folder-add">Add existing sets</button></div>
         ${items.length?`<div class="grid">${items.map(({r,s})=>s?cardHTML(s).replace(/<\/div><\/article>$/,`<button class="mini" data-act="folder-rm" data-id="${esc(r)}">Remove</button></div></article>`)
           :`<article class="set gone" style="--c:var(--line)"><div class="setMain"><h3>Set not available</h3><span class="meta">It was deleted or made private.</span></div><div class="setFoot"><button class="mini" data-act="folder-rm" data-id="${esc(r)}">Remove</button></div></article>`).join('')}</div>`
-        :`<div class="empty">This folder is empty. On any set, tap the folder button to save it here.</div>`}`
+        :`<div class="empty">This folder is empty. ${canCreate()?'Create a new set here, or add sets you already have.':'Add sets here, or tap the folder button on any set.'}</div>`}`
       :`<div class="empty">Make your first folder on the left, for example “Quarter 2 review” or “Grade 9 English”. Then tap the folder button on any set to save it.</div>`}
     </section>
   </div></div>`;
+}
+function folderName(id){const f=U.folders.find(x=>x.id===id);return f?f.name:''}
+function addToFolderModal(q){
+  const f=U.folders.find(x=>x.id===S.folder);if(!f)return;
+  const pool=[...custom.map(s=>({s,g:'My sets'})),...BUILTIN.filter(s=>!s.pro||isPro()).map(s=>({s,g:'Ready-made'}))];
+  const draw=()=>{const t=($('#afSearch')||{value:''}).value.trim().toLowerCase();
+    const list=pool.filter(({s})=>!t||(s.title+' '+(s.subject||'')).toLowerCase().includes(t));
+    $('#afList').innerHTML=list.length?list.slice(0,80).map(({s,g})=>`<label class="fChk"><input type="checkbox" data-sid="${esc(s.id)}" ${f.items.includes(s.id)?'checked':''}><span><b>${esc(s.title)}</b><br><span class="small">${esc(g)}${s.subject?' · '+esc(s.subject):''} · ${s.items.length} questions</span></span></label>`).join(''):'<p class="small">No sets match.</p>';
+    $('#afList').querySelectorAll('[data-sid]').forEach(cb=>cb.onchange=()=>{const id=cb.dataset.sid;
+      if(cb.checked){if(!f.items.includes(id)){if(f.items.length>=300){cb.checked=false;return toast('A folder can hold up to 300 sets.')}f.items.push(id)}}else f.items=f.items.filter(x=>x!==id);
+      saveFolders();renderFoldersPage()})};
+  openModal(`<h2>Add sets to ${esc(f.name)}</h2><input id="afSearch" class="afSearch" placeholder="Search sets" aria-label="Search sets" autocomplete="off"><div id="afList" class="fChecks afList"></div><button class="btn wide" data-act="mclose">Done</button>`);
+  $('#afSearch').oninput=draw;draw();
 }
 function saveToModal(ref){
   S.saveRef=ref;const st=getSet(ref);
@@ -2163,11 +2184,12 @@ const PAGES=['home','community','classes','folders','results'];
 function navUI(){
   const n=$('#mainNav');if(!n)return;
   const show=!!U.user&&!U.user.isAnonymous;n.hidden=!show;
-  n.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===S.page));
+  n.querySelectorAll('[data-p]').forEach(b=>{b.classList.toggle('on',b.dataset.p===S.page);if(b.dataset.p==='folders')b.hidden=!isPro()});
 }
 function go(page,keepHash){
   if(!PAGES.includes(page))page='home';
   if(page!=='home'&&(!U.user||U.user.isAnonymous))page='home';
+  if(page==='folders'&&!isPro())page='home';
   S.page=page;
   if(page==='home'||page==='community'){
     if(page==='community')S.filter='community';else if(S.filter==='community')S.filter='all';
@@ -2275,7 +2297,9 @@ document.addEventListener('click',e=>{
   else if(a==='ed-del'){ed.items.splice(+b.dataset.i,1);if(!ed.items.length)ed.items.push(blank());renderEditor()}
   else if(a==='ed-quick')quickAdd();
   else if(a==='ed-save')saveEditor();
-  else if(a==='ed-cancel'){ed=null;show('vHome');renderHome()}
+  else if(a==='ed-cancel'){const back=ed&&ed.folder;ed=null;if(back){show('vFolders');renderFoldersPage()}else{show('vHome');renderHome()}}
+  else if(a==='folder-new'){if(!isPro())return upgradeModal('Folders are a Pro feature.');if(!canCreate())return;if(canAddSet()){const fid=S.folder;openEditor(null);ed.folder=fid;renderEditor()}}
+  else if(a==='folder-add'){if(!isPro())return upgradeModal('Folders are a Pro feature.');addToFolderModal()}
 });
 document.addEventListener('keydown',e=>{
   if(!$('#vPlay').classList.contains('show')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
