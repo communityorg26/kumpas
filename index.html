@@ -322,6 +322,19 @@ body.acctLoading .acctLoader{display:flex}
 body.acctLoading #classBand,body.acctLoading #setGrid,body.acctLoading #tabs,body.acctLoading #libFoot,body.acctLoading #acctBtn{display:none!important}
 .spin{width:28px;height:28px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--blue);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.mainNav{display:flex;gap:4px;flex-wrap:wrap;margin-right:auto;margin-left:18px}
+.tools{margin-left:auto}
+.mainNav[hidden]{display:none}
+.mainNav button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:transparent;color:#dfe5ff;font-weight:800;font-size:15px}
+.mainNav button svg{width:20px;height:20px}
+.mainNav button:hover{background:#ffffff1f;color:#fff}
+.mainNav button.on{background:#fff;color:var(--blue)}
+body.playing .mainNav{display:none}
+.hero[hidden],.hero[hidden]+.wave{display:none}
+.pageIntro{margin:-6px 0 22px;color:var(--soft);font-size:16px;max-width:60em}
+@media(max-width:1440px){.mainNav{order:3;flex-basis:100%;margin:4px 0 0}}
+@media(max-width:800px){.mainNav{justify-content:space-between}.mainNav button{flex:1;justify-content:center;padding:8px 6px}}
+@media(max-width:600px){.mainNav button{flex-direction:column;gap:2px;font-size:12px;min-height:50px}}
 .acct .av{display:none;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--blue);font:800 16px/28px var(--disp);text-align:center}
 .acct.in .av{display:inline-block}
 .plan{font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:#ffffff2e;margin-left:4px}
@@ -441,10 +454,15 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 <body>
 <header class="top">
   <button class="logo" data-act="home" aria-label="Kumpas home"><i><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7S5 17.5 4.5 15L3.3 11.6a1.4 1.4 0 0 1 2.5-1.2L7.5 13" fill="none" stroke="#1d43dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Kumpas</button>
+  <nav class="mainNav" id="mainNav" hidden aria-label="Main">
+    <button data-act="nav" data-p="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>Home</button>
+    <button data-act="nav" data-p="community"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M14 19c0-2.5 1.5-4 3-4s3 1.5 3 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Community</button>
+    <button data-act="nav" data-p="classes"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Classes</button>
+    <button data-act="nav" data-p="results"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Results</button>
+  </nav>
   <div class="tools">
     <button class="tbtn" id="handBtn" data-act="hand"><svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7S5 17.5 4.5 15L3.3 11.6a1.4 1.4 0 0 1 2.5-1.2L7.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="handTxt">Hand control: Off</span></button>
     <button class="tbtn" id="soundBtn" data-act="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="soundTxt">Sound: On</span></button>
-    <button class="tbtn resBtn" data-act="results"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>My Results</span></button>
     <button class="tbtn" data-act="join"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Join a game</span></button>
     <button class="tbtn acct" id="acctBtn" data-act="acct"><span class="av" id="acctAv"></span><span id="acctTxt">Log in</span></button>
     <button class="tbtn fsBtn" data-act="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Full screen</span></button>
@@ -452,7 +470,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 </header>
 
 <section class="view show" id="vHome">
-  <div class="hero">
+  <div class="hero" id="hero">
     <div class="heroIn">
       <div>
         <h1>Class games you play with your hands</h1>
@@ -477,11 +495,10 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
   <svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1440v18c-120 26-240 38-360 30S840 14 720 14 480 44 360 48 120 40 0 20z" fill="#1d43dc"/></svg>
   <div class="wrap lib">
     <div class="libHead">
-      <h2>Pick a set to play</h2>
+      <h2 id="libTitle">Pick a set to play</h2>
       <div class="tabs" id="tabs">
         <button class="tab on" data-act="filter" data-f="all">All</button>
         <button class="tab" data-act="filter" data-f="ready">Ready-made</button>
-        <button class="tab" data-act="filter" data-f="community">Community</button>
         <button class="tab" data-act="filter" data-f="mine">My sets</button>
       </div>
     </div>
@@ -520,6 +537,8 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
 <section class="view" id="vResults"></section>
 
 <section class="view" id="vTask"></section>
+
+<section class="view" id="vClasses"></section>
 
 <div class="cur" id="cur0"></div><div class="cur" id="cur1"></div>
 <div id="cam" data-view="outline"><div class="vbox"><video id="vid" playsinline muted></video><canvas id="camCv" width="320" height="240"></canvas></div><p id="camMsg">Starting camera…</p></div>
@@ -789,7 +808,7 @@ const getSet=id=>{
 const saveCustom=(changed=[],removed=[])=>{if(U.user){const p=saveCloud(changed,removed);syncClasses();return p}if(!store.set('kumpas.sets.v1',custom)) toast('Could not save in this browser. Use Export to keep a copy.')};
 
 /* ---------- Shared state ---------- */
-const S={set:null,mode:null,scores:[0,0],filter:'all',level:'all',q:'',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview','outline')};
+const S={set:null,mode:null,scores:[0,0],filter:'all',level:'all',q:'',page:'home',players:store.get('kumpas.players',1)===2?2:1,camView:store.get('kumpas.camview','outline')};
 let tos=[],ivs=[],raf=0;
 const later=(f,ms)=>{const t=setTimeout(f,ms);tos.push(t);return t};
 const every=(f,ms)=>{const t=setInterval(f,ms);ivs.push(t);return t};
@@ -840,9 +859,11 @@ function renderHome(){
   const hay=s=>[s.title,s.subject,s.ownerName,s.prompt,...levelsOf(s).map(levelName),...(s.items||[]).flatMap(it=>[it.q,...(it.c||[])])].join(' ').toLowerCase();
   const qOk=s=>!words.length||words.every(w=>hay(s).includes(w));
   const list=(S.filter==='community'?(U.community||[]).map(x=>({...x,id:'p|'+x.id,builtin:true,community:true})):allSets().filter(s=>(S.filter==='all'||(S.filter==='ready'?s.builtin:!s.builtin))&&(!isGuest()||guestSet(s)))).filter(lvOk).filter(qOk);
-  $('#libFoot').hidden=g||!canCreate();
-  $('#tabs').hidden=g;
-  $('#classBand').innerHTML=practiceBandHTML()+(isTeacher()?'':joinBoxHTML())+classBandHTML();
+  const comm=S.page==='community';
+  $('#hero').hidden=comm;$('#libTitle').textContent=comm?'Community':'Pick a set to play';
+  $('#libFoot').hidden=g||!canCreate()||comm;
+  $('#tabs').hidden=g||comm;
+  $('#classBand').innerHTML=comm?`<p class="pageIntro">Sets made and shared by other Kumpas users. Play any of them, or tap <b>Edit a copy</b> to make it your own.${canCreate()?' Your own public sets appear here for everyone else.':''}</p>`:practiceBandHTML()+(isTeacher()?'':joinBoxHTML());
   const mt=document.querySelector('#tabs [data-f=mine]');mt.hidden=!U.user||!canCreate();
   if(mt.hidden&&S.filter==='mine'){S.filter='all';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.f==='all'))}
   if(g&&S.filter==='mine'){document.querySelector('#tabs [data-f=mine]').textContent='My sets';$('#setGrid').innerHTML=`<button class="makeNew" data-act="acct"><i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></i><b>Log in to see your sets</b><span>Your own sets live in your free account.</span></button>`;return}
@@ -1489,7 +1510,9 @@ async function onUser(u){
     if(move.length||Array.isArray(ld.sets)){custom=custom.concat(move);await saveCloud(move,[]);store.set('kumpas.sets.v1',[]);if(move.length)toast('Moved '+move.length+' older set'+(move.length===1?'':'s')+' into your account.')}
   }
   await Promise.all([loadClasses().catch(e=>console.error(e)),loadSessions().catch(e=>console.error(e))]);
-  renderAccount();refreshViews();
+  renderAccount();
+  {const h=location.hash.slice(1);if(PAGES.includes(h)&&h!==S.page){go(h,true);return}}
+  refreshViews();
 }
 function localSets(){const v=store.get('kumpas.sets.v1',[]);return Array.isArray(v)?v:[]}
 function newId(){const r=new Uint32Array(2);crypto.getRandomValues(r);return'u'+Date.now().toString(36)+r[0].toString(36)}
@@ -1512,10 +1535,13 @@ async function loadCommunity(){
   if(S.filter==='community'&&$('#vHome').classList.contains('show'))renderHome();
 }
 function refreshViews(){
+  navUI();if(S.page&&S.page!=='home'&&(!U.user||U.user.isAnonymous))return go('home');
   if($('#vHome').classList.contains('show'))renderHome();
+  if($('#vClasses').classList.contains('show'))renderClassesPage();
+  if($('#vResults').classList.contains('show')&&!isTeacher())renderMyProgress();
   if($('#vModes').classList.contains('show')&&S.set)renderModes();
 }
-function renderAccount(){
+function renderAccount(){navUI&&navUI();
   const b=$('#acctBtn');document.body.classList.toggle('isTeacher',isTeacher());
   if(U.user&&!U.user.isAnonymous){const n=(U.user.displayName||U.user.email||'Me').trim();$('#acctAv').textContent=n[0].toUpperCase();$('#acctTxt').innerHTML=`${esc(n.split(/[ @]/)[0])} <i class="plan${isPro()?' pro':''}">${isPro()?'Pro':'Free'}</i>`;b.classList.add('in')}
   else{$('#acctAv').textContent='';$('#acctTxt').textContent='Log in';b.classList.remove('in')}
@@ -1653,7 +1679,7 @@ async function leaveClass(code){
   try{
     await U.db.collection('classes').doc(code).collection('members').doc(U.user.uid).delete().catch(()=>{});
     await U.db.collection('memberships').doc(U.user.uid).set({classes:firebase.firestore.FieldValue.arrayRemove(code)},{merge:true});
-    U.joined=U.joined.filter(c=>c.code!==code);renderHome();toast('You left the class.');
+    U.joined=U.joined.filter(c=>c.code!==code);refreshPage();toast('You left the class.');
   }catch(e){console.error(e);toast('Could not leave the class.')}
 }
 async function loadClasses(){
@@ -1716,7 +1742,7 @@ function renderClass(){
   const when=r=>r.at&&r.at.toDate?r.at.toDate().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   const doneCount=t=>new Set((res||[]).filter(r=>r.taskId===t.id).map(r=>r.uid)).size;
   v.innerHTML=`<div class="wrap">
-  <button class="btn alt" data-act="home">← Home</button>
+  <button class="btn alt" data-act="nav" data-p="classes">← Classes</button>
   <div class="clsHead"><div><span class="chip">Class · ${c.locked?'Private':'Open with code'}</span><h1>${esc(c.name)}</h1><p>${mem?mem.length+' student'+(mem.length===1?'':'s'):'loading students…'} · ${tasks.length} task${tasks.length===1?'':'s'}</p></div>
     <div class="codeBox"><span>Class code</span><b>${esc(c.code)}</b><button class="mini" data-act="copy-code">Copy code</button></div></div>
   ${c.live?`<div class="liveBar"><b>Live now</b><span>Game code ${esc(fmtCode(c.live))}</span><button class="btn" data-act="host-view" data-id="${esc(c.live)}">Open live screen</button></div>`:''}
@@ -1812,7 +1838,7 @@ async function joinClass(raw){
     if(!snap.exists)return toast('No class found with code '+code+'. Check with your teacher.',5000);
     if(snap.data().locked&&!(snap.data().invites||[]).includes((U.user.email||'').toLowerCase()))return toast('This class is private. Ask your teacher to add your email.',6000);
     await addMeTo(code);
-    const c={...snap.data(),code,_mine:[]};U.joined.push(c);renderHome();toast('You joined '+c.name);
+    const c={...snap.data(),code,_mine:[]};U.joined.push(c);refreshPage();toast('You joined '+c.name);
   }catch(e){console.error(e);toast(e.code==='permission-denied'?'This class is private. Ask your teacher to add your email.':'Could not join the class. Try again.',6000)}
 }
 function classBandHTML(){
@@ -2035,11 +2061,53 @@ function startReview(){
   S.players=1;startMode('quiz');
 }
 
+/* ---------- Pages: Home, Community, Classes, Results ---------- */
+const PAGES=['home','community','classes','results'];
+function navUI(){
+  const n=$('#mainNav');if(!n)return;
+  const show=!!U.user&&!U.user.isAnonymous;n.hidden=!show;
+  n.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===S.page));
+}
+function go(page,keepHash){
+  if(!PAGES.includes(page))page='home';
+  if(page!=='home'&&(!U.user||U.user.isAnonymous))page='home';
+  S.page=page;
+  if(page==='home'||page==='community'){
+    if(page==='community')S.filter='community';else if(S.filter==='community')S.filter='all';
+    show('vHome');renderHome();
+  }else if(page==='classes'){show('vClasses');renderClassesPage()}
+  else if(page==='results'){if(isTeacher())openResults();else{show('vResults');renderMyProgress()}}
+  navUI();
+  if(!keepHash){try{history.replaceState(null,'',page==='home'?location.pathname:'#'+page)}catch(e){}}
+}
+function refreshPage(){
+  if($('#vClasses').classList.contains('show'))renderClassesPage();
+  else if($('#vHome').classList.contains('show'))renderHome();
+  else if($('#vResults').classList.contains('show')&&!isTeacher())renderMyProgress();
+}
+function renderClassesPage(){
+  const band=classBandHTML();
+  $('#vClasses').innerHTML=`<div class="wrap"><div class="mHead"><h1>Classes</h1><p>${isTeacher()?'Your classes, students and classwork in one place.':U.role==='student'?'Your teachers’ classes, tasks and live games.':'Classes are for teachers and students.'}</p></div>
+  ${band||`<div class="empty">Classes are made by teachers. Student accounts can join them. Your account type is ${esc((ROLES[U.role]||{name:'Other'}).name)}.</div>`}</div>`;
+}
+function renderMyProgress(){
+  const p=U.practice,rec=(p&&p.recent)||[];
+  const classRows=(U.joined||[]).flatMap(c=>(c.tasks||[]).map(t=>{const mine=(c._mine||[]).filter(r=>r.taskId===t.id).sort((a,b)=>b.score-a.score)[0];return{c,t,mine}}));
+  $('#vResults').innerHTML=`<div class="wrap"><div class="mHead"><h1>My Results</h1><p>Your practice streak, recent games and class tasks.</p></div>
+  ${practiceBandHTML()}
+  <div class="clsGrid">
+    <section class="panel"><h2>Recent practice</h2>${rec.length?`<ul class="clist">${rec.map(r=>`<li><span><b>${esc(r.title)}</b><br><span class="small">${esc((MODES.find(m=>m.k===r.mode)||{name:r.mode}).name)} · ${esc(r.day||'')}</span></span><b class="num">${esc(r.correct)}/${esc(r.total)}</b></li>`).join('')}</ul>`:'<p class="small">Play any set and it shows up here.</p>'}</section>
+    <section class="panel"><h2>Class tasks</h2>${classRows.length?`<ul class="clist">${classRows.map(({c,t,mine})=>`<li><span><b>${esc(t.set.title)}</b><br><span class="small">${esc(c.name)}${t.due?' · due '+esc(fmtDay(t.due)):''}</span></span>${mine?`<b class="num">${esc(mine.correct)}/${esc(mine.total)} · ${esc(mine.score)}</b>`:`<button class="mini" data-act="task-start" data-id="${esc(c.code+'|'+t.id)}">Start</button>`}</li>`).join('')}</ul>`:'<p class="small">No class tasks yet.</p>'}</section>
+  </div></div>`;
+}
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(PAGES.includes(h)&&h!==S.page)go(h,true)});
+
 /* ---------- Global actions ---------- */
 let delArm=null,delT=0;
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
-  if(a==='home'){S.filter=S.filter||'all';show('vHome');renderHome()}
+  if(a==='home')go('home');
+  else if(a==='nav')go(b.dataset.p);
   else if(a==='hand'){tone(1,.01,'sine',0,.0001);Hd.on?handOff():handOn()}
   else if(a==='sound'){soundOn=!soundOn;store.set('kumpas.sound',soundOn);soundUI();if(soundOn)sfx.ok()}
   else if(a==='full'){document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here.'))}
@@ -2056,7 +2124,7 @@ document.addEventListener('click',e=>{
   else if(a==='admin'){closeModal();openAdmin()}
   else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
   else if(a==='join')openJoin('');
-  else if(a==='results')openResults();
+  else if(a==='results')go('results');
   else if(a==='review')startReview();
   else if(a==='search-clear'){S.q='';$('#searchIn').value='';renderHome();$('#searchIn').focus()}
   else if(a==='level'){store.set('kumpas.level',b.dataset.f);renderHome()}
