@@ -781,6 +781,7 @@ body.kiosk .logo{pointer-events:none}
 .ship{position:absolute;width:clamp(38px,4.2vw,60px);transform:translate(-50%,-50%);z-index:2;pointer-events:none}
 .ship .frogSvg{filter:drop-shadow(0 0 8px #74c0fc88)}
 .ship .fire{opacity:.5}.ship.thrust .fire{opacity:1;animation:blink .15s infinite}
+body.noRing .cur{opacity:0!important}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -1338,7 +1339,7 @@ function qNav(len,get,set,render,label){
 function qnavUI(){const q=$('#qNav');if(!q)return;const c=S.qnav&&$('#vPlay').classList.contains('show')?S.qnav:null;q.hidden=!c;if(!c)return;
   $('#qPrev').disabled=!c.canPrev();}
 function cleanup(){tos.forEach(clearTimeout);ivs.forEach(clearInterval);tos=[];ivs=[];cancelAnimationFrame(raf);raf=0;const st=$('#stage');st.onclick=null;st._dd=null}
-function show(id){{const tp=$('#turnPop');if(tp)tp.remove()}if(S.race&&id!=='vPlay'){S.race=null;setHands()}if(id!=='vPlay'&&$('#vPlay').classList.contains('show'))saveStopped();cleanup();closeJoinPop();S.qnav=null;S.lastAuto=null;try{AUDP.pause()}catch(e){}setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
+function show(id){document.body.classList.remove('noRing');{const tp=$('#turnPop');if(tp)tp.remove()}if(S.race&&id!=='vPlay'){S.race=null;setHands()}if(id!=='vPlay'&&$('#vPlay').classList.contains('show'))saveStopped();cleanup();closeJoinPop();S.qnav=null;S.lastAuto=null;try{AUDP.pause()}catch(e){}setTimeout(qnavUI,0);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('show',v.id===id));document.body.classList.toggle('playing',id==='vPlay');window.scrollTo(0,0)}
 document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
 let toastT=0;
 function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms)}
@@ -2105,12 +2106,12 @@ race(){
     const step=now=>{if(round.done||!stage().querySelector('.road,.river,.space'))return;const f=(now-t0)/D;const bar=$('#rT');if(bar)bar.style.width=Math.max(0,1-f)*100+'%';
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const P=per[t];
         if(ARC==='steer'){const c=CU[t],road=pn.querySelector('.road');if(!road)return;
-          if(Hd.on&&c&&now-c.seen<500){const r=road.getBoundingClientRect();P.tx=Math.max(0,Math.min(1,(c.cx-r.left)/r.width))}
-          P.x+=(P.tx-P.x)*.22;road.style.setProperty('--x',P.x.toFixed(3));if(!P.res)road.style.setProperty('--g',Math.min(1,f).toFixed(3))}
+          const byHand=Hd.on&&c&&now-c.seen<500&&c.nx!=null;if(byHand)P.tx=c.nx;
+          P.x+=(P.tx-P.x)*(byHand?.32:.22);road.style.setProperty('--x',P.x.toFixed(3));if(!P.res)road.style.setProperty('--g',Math.min(1,f).toFixed(3))}
         else if(ARC==='fly'){const sp=pn.querySelector('.space');if(!sp||P.res)return;const r=sp.getBoundingClientRect(),c=CU[t];
-          if(Hd.on&&c&&now-c.seen<500){P.tsx=Math.max(0,Math.min(1,(c.cx-r.left)/r.width));P.tsy=Math.max(0,Math.min(1,(c.cy-r.top)/r.height))}
+          const byHand=Hd.on&&c&&now-c.seen<500&&c.nx!=null;if(byHand){P.tsx=c.nx;P.tsy=c.ny}
           const dt=Math.min(.05,(now-(P.last||now))/1000);P.last=now;
-          const ox=P.sx,oy=P.sy;P.sx+=(P.tsx-P.sx)*.12;P.sy+=(P.tsy-P.sy)*.12;const dx=(P.sx-ox)*r.width,dy=(P.sy-oy)*r.height;
+          P.tsx=Math.max(.05,Math.min(.95,P.tsx));P.tsy=Math.max(.07,Math.min(.92,P.tsy));const ox=P.sx,oy=P.sy,ease=byHand?.3:.18;P.sx+=(P.tsx-P.sx)*ease;P.sy+=(P.tsy-P.sy)*ease;const dx=(P.sx-ox)*r.width,dy=(P.sy-oy)*r.height;
           if(Math.hypot(dx,dy)>.6)P.ang=P.ang+((Math.atan2(dx,-dy)*180/Math.PI-P.ang+540)%360-180)*.25;
           const ship=sp.querySelector('.ship');ship.style.left=P.sx*100+'%';ship.style.top=P.sy*100+'%';ship.style.transform=`translate(-50%,-50%) rotate(${P.ang.toFixed(1)}deg)`;ship.classList.toggle('thrust',Math.hypot(dx,dy)>1);
           const sw=ship.offsetWidth;
@@ -2134,7 +2135,7 @@ race(){
         const o=P.opts[+pad.dataset.k];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok,ms:performance.now()-round.t0};pad.classList.add(o.ok?'ok':'bad');fr.classList.add(o.ok?'landed':'sink');
         pn.classList.add('locked');if(per.every(p=>p.res))endJump()},430)};
     const endJump=()=>{stopLoop();settle()};
-    const settle=()=>{if(round.done||!S.race||!stage().querySelector('.rPanel'))return;round.done=true;S.race.active=false;
+    const settle=()=>{document.body.classList.remove('noRing');if(round.done||!S.race||!stage().querySelector('.rPanel'))return;round.done=true;S.race.active=false;
       const right=round.pick.map((p,t)=>p&&p.ok?{t,ms:p.ms||0}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms),first=(ARC==='jump'||ARC==='fly')&&right[0]?right[0].t:-1;
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const p=round.pick[t],P=per[t];
         if(ARC==='steer'){const road=pn.querySelector('.road');road.classList.add(p&&p.ok?'hitOk':'hitBad');const lane=Math.min(K-1,Math.floor(P.x*K));road.querySelectorAll('.gate').forEach((g,k)=>g.classList.add(P.opts[k].ok?'right':k===lane?'wrong':'dim'))}
@@ -2147,6 +2148,7 @@ race(){
       const w=pos.map((v,t)=>({v,t})).filter(x=>x.v>=GOAL).sort((a,b)=>tm.score[b.t]-tm.score[a.t]);if(w.length)won=w[0].t;
       if(won!==null){tm.score[won]+=500;renderScore();later(()=>{const ov=document.createElement('div');ov.className='rCount rWin';ov.style.setProperty('--tc',TEAM_COLS[won]);ov.textContent=tm.names[won]+' win!';stage().appendChild(ov);sfx.ok()},700);later(finish,3000);return}
       i++;const change=swap&&i<list.length&&i%swap===0;later(()=>{if(change)playerChange();else ask()},2200)};
+    if(ARC==='fly'||ARC==='steer')document.body.classList.add('noRing');
     loop=raf=requestAnimationFrame(step);
   };
   const lobby=()=>{
@@ -2203,7 +2205,7 @@ race(){
     stage().querySelectorAll('.rBody').forEach((b,t)=>b.innerHTML=''+'<p class="rReady">Next player</p>');
     $('#rGo').onclick=()=>countdown(ask);watchPlayers(true);
   };
-  const finish=()=>{stopLoop();if(won===null&&kind!=='race'){let best=-1;if(kind==='tug'){if(rope!==0)best=rope<0?0:1}else{const m=Math.max(...pos);const lead=pos.map((v,t)=>v===m?t:-1).filter(t=>t>=0);if(m>0&&lead.length===1)best=lead[0]}if(best>=0)tm.score[best]+=500}
+  const finish=()=>{stopLoop();document.body.classList.remove('noRing');if(won===null&&kind!=='race'){let best=-1;if(kind==='tug'){if(rope!==0)best=rope<0?0:1}else{const m=Math.max(...pos);const lead=pos.map((v,t)=>v===m?t:-1).filter(t=>t>=0);if(m>0&&lead.length===1)best=lead[0]}if(best>=0)tm.score[best]+=500}
     S.race=null;setHands();endGame(Math.max(...per),list.length)};
   /* show “Waiting for player” on a team panel when no hand is in its area */
   const watchPlayers=(fresh)=>{if(fresh)CU.forEach(c=>{c.away=performance.now()});
@@ -2534,7 +2536,7 @@ function handTick(now){
       if(used[p])return;used[p]=true;
       const c=CU[p],pc=L[9],fx=1-pc.x;   /* palm center: steady whether the hand is open or closed */
       c.seen=now;c.ty=clamp((pc.y-.15)/.55)*innerHeight;
-      if(RN){const pn=document.querySelector(`#stage .rPanel[data-team="${p}"]`),r=pn?pn.getBoundingClientRect():{left:p*innerWidth/RN,width:innerWidth/RN},lx=clamp((fx-p/RN-.02)/(1/RN-.04));c.tx=r.left+lx*r.width}
+      if(RN){const pn=document.querySelector(`#stage .rPanel[data-team="${p}"]`),r=pn?pn.getBoundingClientRect():{left:p*innerWidth/RN,width:innerWidth/RN},lx=clamp((fx-p/RN-.02)/(1/RN-.04));c.tx=r.left+lx*r.width;c.nx=lx;c.ny=clamp((pc.y-.2)/.5)}
       else{const nx=two()?(p?(fx-.54)/.42:(fx-.04)/.42):(fx-.2)/.6;c.tx=clamp(nx)*innerWidth}
       const f=isFist(L),o=isOpenHand(L);
       c.fc=f?Math.min((c.fc||0)+1,4):o?Math.max((c.fc||0)-1,0):(c.fc||0);
