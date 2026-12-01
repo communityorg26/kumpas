@@ -1,7 +1,9 @@
 // One-time script: adds the Kumpas Community sets to Firestore so every teacher can see them.
 // Run from the kumpas folder:  node scripts/seed-community.js path/to/service-account.json
 // The service account key is secret. Do not commit it or paste it anywhere.
-const admin = require('firebase-admin');
+const path = require('path');
+const {initializeApp, cert} = require('firebase-admin/app');
+const {getFirestore, FieldValue} = require('firebase-admin/firestore');
 const sets = require('./community-sets.js');
 
 const keyPath = process.argv[2];
@@ -10,12 +12,12 @@ if (!keyPath) {
   process.exit(1);
 }
 
-admin.initializeApp({credential: admin.credential.cert(require(require('path').resolve(keyPath)))});
-const db = admin.firestore();
+initializeApp({credential: cert(require(path.resolve(keyPath)))});
+const db = getFirestore();
 const LEVEL_OK = ['elem', 'jhs', 'shs', 'college'];
 
 (async () => {
-  let batch = db.batch();
+  const batch = db.batch();
   let n = 0;
   for (let i = 0; i < sets.length; i++) {
     const [title, subject, level, items] = sets[i];
@@ -31,7 +33,7 @@ const LEVEL_OK = ['elem', 'jhs', 'shs', 'college'];
       game: '',
       items: items.map(([q, correct, ...wrong]) => ({q, c: [correct, ...wrong], a: 0})),
       visibility: 'public',
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     });
     n++;
   }
