@@ -771,14 +771,14 @@ body.kiosk .logo{pointer-events:none}
 .space{position:relative;flex:1;min-height:clamp(240px,44vh,560px);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 80% 15%,#3b5bdb33,transparent 40%),linear-gradient(#0b0f3a,#1c1f5e 60%,#364fc7);touch-action:none;cursor:crosshair}
 .space .stars{position:absolute;inset:-50% 0 0;background:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 70%,#fff,transparent),radial-gradient(2px 2px at 55% 35%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 80%,#fff,transparent),radial-gradient(2px 2px at 90% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 90%,#fff,transparent);background-size:100% 50%;animation:starfall 6s linear infinite}
 @keyframes starfall{to{transform:translateY(50%)}}
-.planet{position:absolute;width:clamp(64px,7.5vw,112px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;padding:8px;text-align:center;box-shadow:inset -8px -10px 0 #0003,0 0 0 4px #ffffff30;transition:transform .3s,opacity .3s}
+.planet{position:absolute;left:0;top:0;transition:scale .3s,opacity .3s;width:clamp(64px,7.5vw,112px);aspect-ratio:1;border-radius:50%;will-change:transform;display:grid;place-items:center;padding:8px;text-align:center;box-shadow:inset -8px -10px 0 #0003,0 0 0 4px #ffffff30}
 .planet b{font:800 clamp(10px,1.05vw,16px)/1.05 var(--body);color:#fff;text-shadow:0 1px 2px #0008;overflow-wrap:normal;hyphens:auto}
 .planet.p0{background:radial-gradient(circle at 35% 30%,#ff8787,#e03131)}.planet.p1{background:radial-gradient(circle at 35% 30%,#74c0fc,#1971c2)}.planet.p2{background:radial-gradient(circle at 35% 30%,#ffd43b,#f08c00)}.planet.p3{background:radial-gradient(circle at 35% 30%,#b197fc,#7048e8)}
 .planet.p2 b{color:#2b1d00;text-shadow:none}
 .planet.p0::after,.planet.p3::after{content:"";position:absolute;inset:38% -14%;border-radius:50%;border:3px solid #ffffff70;transform:rotate(-16deg)}
-.planet.hit,.planet.right{box-shadow:0 0 0 6px var(--leaf),0 0 30px #8ce99a}.planet.hit{transform:translate(-50%,-50%) scale(1.15)}
-.planet.boom{opacity:0;transform:translate(-50%,-50%) scale(1.8)}
-.ship{position:absolute;width:clamp(38px,4.2vw,60px);transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.planet.hit,.planet.right{box-shadow:0 0 0 6px var(--leaf),0 0 30px #8ce99a}.planet.hit{scale:1.15}
+.planet.boom{opacity:0;scale:1.8}
+.ship{position:absolute;left:0;top:0;width:clamp(38px,4.2vw,60px);z-index:2;pointer-events:none;will-change:transform;transform-origin:50% 50%}
 .ship .frogSvg{filter:drop-shadow(0 0 8px #74c0fc88)}
 .ship .fire{opacity:.5}.ship.thrust .fire{opacity:1;animation:blink .15s infinite}
 body.noRing .cur{opacity:0!important}
@@ -1422,6 +1422,8 @@ function dragDrop(root,{tap,drop,move}){
 }
 /* shrink text until it fits its box */
 function fitText(root){(root||document).querySelectorAll('[data-fit]').forEach(el=>{
+  const key=el.textContent+'|'+el.clientWidth+'x'+el.clientHeight;if(el._fitKey===key)return;el._fitKey=key;
+  if(!el.style.fontSize&&el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1)return;
   el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),min=+el.dataset.fit||11,n=0;
   const over=()=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1;
   while(over()&&fs>min&&n++<30){fs=Math.max(min,fs*0.92);el.style.fontSize=fs+'px'}})}
@@ -2081,6 +2083,7 @@ race(){
   const prog=t=>`<div class="aProg" style="--tc:${TEAM_COLS[t]}">${[...Array(GOAL)].map((_,k)=>`<i class="${k<pos[t]?'on':''}"></i>`).join('')}<span>🏁</span></div>`;
   let loop=0;const stopLoop=()=>{cancelAnimationFrame(loop);loop=0};
   const askArc=()=>{
+    ivs.forEach(clearInterval);ivs=[];
     if(i>=list.length||won!==null)return finish();
     const it=list[i];setProg('Question '+(i+1)+' of '+list.length);S.race.active=true;
     const K=Math.min(ARC==='fly'?4:3,it.c.length),optsFor=()=>{const o=optsOf(it),r=o.filter(x=>x.ok),w=shuffle(o.filter(x=>!x.ok)).slice(0,K-1);return shuffle(r.concat(w))};
@@ -2108,19 +2111,21 @@ race(){
         if(ARC==='steer'){const c=CU[t],road=pn.querySelector('.road');if(!road)return;
           const byHand=Hd.on&&c&&now-c.seen<500&&c.nx!=null;if(byHand)P.tx=c.nx;
           P.x+=(P.tx-P.x)*(byHand?.32:.22);road.style.setProperty('--x',P.x.toFixed(3));if(!P.res)road.style.setProperty('--g',Math.min(1,f).toFixed(3))}
-        else if(ARC==='fly'){const sp=pn.querySelector('.space');if(!sp||P.res)return;const r=sp.getBoundingClientRect(),c=CU[t];
+        else if(ARC==='fly'){const sp=P.sp||(P.sp=pn.querySelector('.space'));if(!sp||!sp.isConnected||P.res)return;
+          if(!P.box||now-(P.boxAt||0)>1000){const b=sp.getBoundingClientRect(),pl=sp.querySelector('.planet'),sh=sp.querySelector('.ship');P.box={left:b.left,top:b.top,width:b.width,height:b.height};P.pw=pl?pl.offsetWidth:80;P.sw=sh?sh.offsetWidth:48;P.boxAt=now;P.els=[...sp.querySelectorAll('.planet')];P.ship=sh}
+          const r=P.box,c=CU[t];
           const byHand=Hd.on&&c&&now-c.seen<500&&c.nx!=null;if(byHand){P.tsx=c.nx;P.tsy=c.ny}
           const dt=Math.min(.05,(now-(P.last||now))/1000);P.last=now;
           P.tsx=Math.max(.05,Math.min(.95,P.tsx));P.tsy=Math.max(.07,Math.min(.92,P.tsy));const ox=P.sx,oy=P.sy,ease=byHand?.3:.18;P.sx+=(P.tsx-P.sx)*ease;P.sy+=(P.tsy-P.sy)*ease;const dx=(P.sx-ox)*r.width,dy=(P.sy-oy)*r.height;
           if(Math.hypot(dx,dy)>.6)P.ang=P.ang+((Math.atan2(dx,-dy)*180/Math.PI-P.ang+540)%360-180)*.25;
-          const ship=sp.querySelector('.ship');ship.style.left=P.sx*100+'%';ship.style.top=P.sy*100+'%';ship.style.transform=`translate(-50%,-50%) rotate(${P.ang.toFixed(1)}deg)`;ship.classList.toggle('thrust',Math.hypot(dx,dy)>1);
-          const sw=ship.offsetWidth;
-          sp.querySelectorAll('.planet').forEach((el,k)=>{const q=P.pl[k];q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<.12||q.x>.88)q.vx*=-1;if(q.y<.1||q.y>.62)q.vy*=-1;q.x=Math.max(.12,Math.min(.88,q.x));q.y=Math.max(.1,Math.min(.62,q.y));
-            el.style.left=q.x*100+'%';el.style.top=q.y*100+'%';
-            const pr=el.offsetWidth/2,dist=Math.hypot((q.x-P.sx)*r.width,(q.y-P.sy)*r.height);
+          const ship=P.ship;ship.style.transform=`translate(${(P.sx*r.width-P.sw/2).toFixed(1)}px,${(P.sy*r.height-P.sw*.75).toFixed(1)}px) rotate(${P.ang.toFixed(1)}deg)`;const th=Math.hypot(dx,dy)>1;if(th!==P.th){P.th=th;ship.classList.toggle('thrust',th)}
+          const sw=P.sw;
+          P.els.forEach((el,k)=>{const q=P.pl[k];q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<.12||q.x>.88)q.vx*=-1;if(q.y<.1||q.y>.62)q.vy*=-1;q.x=Math.max(.12,Math.min(.88,q.x));q.y=Math.max(.1,Math.min(.62,q.y));
+            if(!el.classList.contains('hit')&&!el.classList.contains('boom'))el.style.transform=`translate(${(q.x*r.width-P.pw/2).toFixed(1)}px,${(q.y*r.height-P.pw/2).toFixed(1)}px)`;
+            const pr=P.pw/2,dist=Math.hypot((q.x-P.sx)*r.width,(q.y-P.sy)*r.height);
             if(!P.res&&dist<pr+sw*.3){const o=P.opts[k];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok,ms:now-round.t0};el.classList.add(o.ok?'hit':'boom');pn.classList.add('locked');sfx.pop&&sfx.pop()}});
           /* planets bounce off each other so they never overlap */
-          const pw=(sp.querySelector('.planet')||{offsetWidth:80}).offsetWidth+10;
+          const pw=P.pw+10;
           for(let a=0;a<P.pl.length;a++)for(let b2=a+1;b2<P.pl.length;b2++){const A=P.pl[a],B=P.pl[b2],ddx=(B.x-A.x)*r.width,ddy=(B.y-A.y)*r.height,d=Math.hypot(ddx,ddy)||1;
             if(d<pw){const push=(pw-d)/2,ux=ddx/d,uy=ddy/d;A.x-=ux*push/r.width;A.y-=uy*push/r.height;B.x+=ux*push/r.width;B.y+=uy*push/r.height;[A.vx,B.vx]=[B.vx,A.vx];[A.vy,B.vy]=[B.vy,A.vy]}}}
         else{const row=pn.querySelector('.padRow');if(row&&!P.res)row.style.setProperty('--m',((now/1000*(.11+t*.012))%1).toFixed(4))}
@@ -2526,8 +2531,10 @@ const isOpenHand=L=>[[8,6],[12,10],[16,14],[20,18]].filter(([a,b])=>ext(L,a,b)).
 function handTick(now){
   if(!Hd.on)return;Hd.raf=requestAnimationFrame(handTick);
   const dt=Math.min(100,now-Hd.last);Hd.last=now;
-  if(vid.readyState>=2&&vid.currentTime!==Hd.lastVT){
-    Hd.lastVT=vid.currentTime;let r=null;try{r=Hd.lm.detectForVideo(vid,now)}catch(e){}
+  const gap=Math.max(30,Math.min(120,(Hd.cost||16)*1.6));
+  if(vid.readyState>=2&&vid.currentTime!==Hd.lastVT&&now-(Hd.lastDet||0)>=gap){
+    Hd.lastVT=vid.currentTime;Hd.lastDet=now;let r=null;const t0=performance.now();try{r=Hd.lm.detectForVideo(vid,now)}catch(e){}
+    Hd.cost=(Hd.cost||16)*.8+(performance.now()-t0)*.2;
     const Ls=(r&&r.landmarks)||[];
     if(S.camView!=='hidden')drawCam(Ls);
     const used=[false,false];
