@@ -695,6 +695,79 @@ body.kiosk .logo{pointer-events:none}
 .rCount{position:fixed;left:50%;top:50%;z-index:70;transform:translate(-50%,-50%);font:800 clamp(90px,16vw,200px)/1 var(--disp);color:var(--blue);text-shadow:0 8px 0 #0002;pointer-events:none}
 .rCount.go{animation:turnGo .8s ease forwards}
 @media(max-width:800px){.rGrid.n3,.rGrid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scene{width:100%}
+.track{position:relative;background:#495057;border-radius:18px;padding:8px 70px 8px 10px;border:5px solid #fff;box-shadow:0 6px 0 #0002;overflow:hidden}
+.lane{position:relative;height:clamp(46px,8vh,84px);border-bottom:3px dashed #ffffff66}.lane:last-of-type{border-bottom:0}
+.laneName{position:absolute;left:4px;top:4px;font:800 12px var(--body);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px;z-index:2}
+.car{position:absolute;bottom:2px;left:calc(var(--x) * (100% - clamp(90px,11vw,150px)));width:clamp(90px,11vw,150px);transition:left 1.1s cubic-bezier(.3,.1,.3,1)}
+.carSvg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 2px #0005)}
+.car.drive .wh{animation:spinW .3s linear 4}
+@keyframes spinW{to{transform:rotate(360deg)}}.car .wh{transform-box:fill-box;transform-origin:center}
+.car .flame{position:absolute;left:-26px;bottom:14px;width:30px;height:16px;border-radius:50% 0 0 50%;background:radial-gradient(circle at 100% 50%,#fff3bf,#ffa94d 45%,#f03e3e 70%,transparent 72%);opacity:0}
+.car.boost .flame{animation:flame 1.2s ease}
+@keyframes flame{0%,100%{opacity:0}15%,80%{opacity:1}}
+.finish{position:absolute;right:0;top:0;bottom:0;width:56px;background:repeating-conic-gradient(#fff 0 25%,#12163a 0 50%) 0 0/20px 20px}
+.k-frog .rPanel{min-height:clamp(300px,58vh,700px)}
+.pond{position:relative;height:clamp(150px,28vh,330px);border-radius:16px;background:linear-gradient(#a5d8ff,#4dabf7);overflow:hidden;flex:none}
+.pads{position:absolute;inset:6px 0;display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center}
+.pad{display:block;width:44%;height:12%;max-height:22px;border-radius:50%;background:#51cf66;box-shadow:inset 0 -3px 0 #2f9e44}
+.pad.top{background:#ffd43b;box-shadow:inset 0 -3px 0 #f59f00,0 0 0 4px #fff8}
+.frog{position:absolute;left:50%;width:clamp(42px,5vw,64px);bottom:calc(6px + var(--y) / var(--g) * (100% - 12px - clamp(34px,4vw,52px)));transform:translateX(-50%);transition:bottom .7s cubic-bezier(.3,1.6,.5,1);z-index:2}
+.frogSvg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px #0004)}
+.frog.hop .frogSvg{animation:hop .7s ease}
+@keyframes hop{0%{transform:scaleY(.8)}30%{transform:translateY(-26px) scaleY(1.1)}100%{transform:none}}
+.k-frog .rTiles .tile{min-height:clamp(40px,6vh,80px)!important;font-size:clamp(14px,1.5vw,20px)!important}
+.tug{position:relative;height:clamp(120px,20vh,220px);border-radius:18px;background:linear-gradient(#d0ebff 60%,#c08850 60%);border:5px solid #fff;box-shadow:0 6px 0 #0002;overflow:hidden}
+.tug::after{content:"";position:absolute;left:50%;top:10%;bottom:8%;border-left:4px dashed #fff}
+.tugLine{position:absolute;top:10%;bottom:8%;width:4px;background:var(--tc)}.tugLine.l{left:22%}.tugLine.r{right:22%}
+.tugLine b{position:absolute;top:-2px;white-space:nowrap;font:800 13px var(--body);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px;transform:translateX(-50%)}
+.rope{position:absolute;left:-10%;right:-10%;top:52%;height:8px;background:repeating-linear-gradient(90deg,#e9c46a 0 10px,#d4a23d 10px 20px);border-radius:4px;transform:translateX(calc(var(--r) * 28%));transition:transform 1s cubic-bezier(.3,1.4,.5,1)}
+.rope .flag{position:absolute;left:50%;top:-4px;width:0;height:0;border:14px solid transparent;border-top:24px solid #ef4a2f;transform:translateX(-50%)}
+.pullers{position:absolute;top:-34px;display:flex;gap:14%;width:24%}.pullers.l{left:14%}.pullers.r{right:14%;flex-direction:row-reverse}
+.pullers s{display:block;width:18px;height:40px;border-radius:9px 9px 4px 4px;background:var(--tc);position:relative;transform:rotate(-14deg)}.pullers.r s{transform:rotate(14deg)}
+.pullers s::before{content:"";position:absolute;top:-16px;left:1px;width:16px;height:16px;border-radius:50%;background:var(--tc)}
+.tug.pull .pullers s{animation:tugPull .5s ease 2}
+@keyframes tugPull{50%{translate:0 3px}}
+.rWin{font-size:clamp(50px,9vw,120px)!important;color:#fff!important;background:var(--tc);border-radius:30px;padding:10px 40px;white-space:nowrap}
+.aProg{display:flex;align-items:center;gap:4px;justify-content:center}.aProg i{width:16px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--tc) 20%,var(--line))}.aProg i.on{background:var(--tc)}.aProg span{font-size:14px}
+.aHint{margin:0;text-align:center;font-weight:800;font-size:13px;color:var(--soft)}
+.road{--x:.5;--g:0;position:relative;flex:1;min-height:clamp(220px,40vh,520px);border-radius:14px;overflow:hidden;background:#495057;touch-action:none;cursor:ew-resize}
+.road.sk-fruit{background:linear-gradient(#a5d8ff,#d3f9d8 70%,#8ce99a)}
+.lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--k,3),1fr)}.road[data-k="2"]{--k:2}.road[data-k="3"]{--k:3}
+.road.sk-car .lanes i{border-right:3px dashed #ffffff70;background:repeating-linear-gradient(transparent 0 30px,#0000 30px 60px)}.road.sk-car .lanes i:last-child{border-right:0}
+.road.sk-car{background:#495057 repeating-linear-gradient(0deg,transparent 0 46px,#ffffff10 46px 50px)}
+.road.sk-fruit .lanes i{border-right:2px dotted #ffffff90}.road.sk-fruit .lanes i:last-child{border-right:0}
+.gates{position:absolute;left:0;right:0;top:calc(-14% + var(--g) * 74%);display:grid;grid-template-columns:repeat(var(--k,3),1fr);gap:6px;padding:0 6px;transition:top .05s linear}
+.gate{display:grid;justify-items:center;align-content:center;gap:2px;min-height:clamp(44px,8vh,80px);background:#fff;border-radius:12px;border:4px solid var(--gc,#1f8fe8);padding:4px 6px;text-align:center;box-shadow:0 5px 0 #0003}
+.gate b{font:800 clamp(11px,1.25vw,18px)/1.1 var(--body);color:var(--ink);overflow-wrap:normal;hyphens:auto}
+.gate.g0{--gc:#ef4a2f}.gate.g1{--gc:#1f8fe8}.gate.g2{--gc:#f59f00}.gate.g3{--gc:#11a464}
+.road.sk-fruit .gate{border-radius:999px 999px 18px 18px;background:#fff8}.road.sk-fruit .gate i{font-style:normal;font-size:clamp(22px,2.6vw,34px);line-height:1}
+.gate.right{background:var(--leaf);border-color:var(--leaf)}.gate.right b{color:#fff}.gate.wrong{background:var(--red);border-color:var(--red)}.gate.wrong b{color:#fff}.gate.dim{opacity:.4}
+.vehicle{position:absolute;bottom:4%;left:calc(var(--x) * 100%);width:clamp(44px,5.5vw,74px);transform:translateX(-50%);transition:transform .2s}
+.road.sk-fruit .vehicle{width:clamp(64px,8vw,110px)}
+.tcar{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 3px #0005)}
+.road.hitOk .vehicle{animation:yay .5s}.road.hitBad .vehicle{animation:spinOut .8s ease}
+@keyframes spinOut{50%{transform:translateX(-50%) rotate(200deg)}100%{transform:translateX(-50%) rotate(360deg)}}
+.river{position:relative;flex:1;min-height:clamp(220px,40vh,520px);width:100%;border:0;padding:0;border-radius:14px;overflow:hidden;background:linear-gradient(#74c0fc,#339af0);cursor:pointer}
+.river::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(170deg,transparent 0 22px,#ffffff22 22px 25px)}
+.padRow{--m:0;position:absolute;top:22%;left:0;display:flex;gap:1%;width:200%;transform:translateX(calc(var(--m) * -50%))}
+.lpad{flex:0 0 calc(50% / var(--pk,3) - 1%);display:grid;place-items:center;aspect-ratio:2/1.15;border-radius:50%;background:#51cf66;box-shadow:inset 0 -6px 0 #2f9e44,0 4px 0 #0002;padding:6px}
+.lpad b{font:800 clamp(10px,1.05vw,16px)/1.05 var(--body);color:#0b3d17;text-align:center;overflow-wrap:normal;word-break:normal;hyphens:auto}
+.lpad.ok,.lpad.right{background:#ffd43b;box-shadow:inset 0 -6px 0 #f59f00}.lpad.bad{background:#ff8787;box-shadow:inset 0 -6px 0 #e03131}
+.bank{position:absolute;left:0;right:0;bottom:0;height:18%;background:#c08850;border-top:5px solid #8ce99a}
+.jfrog{position:absolute;left:50%;bottom:6%;width:clamp(48px,5.5vw,76px);transform:translateX(-50%);z-index:3}
+.jfrog.leap{animation:leap .45s ease-out forwards}
+@keyframes leap{0%{bottom:6%}60%{bottom:66%}100%{bottom:54%}}
+.jfrog.splash{animation:none;bottom:54%;opacity:.2;transition:opacity .3s}
+.jfrog.landed{bottom:54%}.jfrog.sink{bottom:54%;opacity:.35;filter:grayscale(1)}
+.k-rocket .pond{height:clamp(110px,20vh,240px)}.k-rocket .rTiles .tile{min-height:clamp(38px,6vh,80px)!important;font-size:clamp(14px,1.5vw,20px)!important}
+.pond.space{background:linear-gradient(#1c1f5e,#4c6ef5 70%,#a5d8ff)}.pond.space .pad{background:#ffffff30;box-shadow:none;width:20%;height:3px}.pond.space .pad.top{background:#ffd43b;width:30%;height:8px}
+.pond.space .frog .fire{animation:blink .3s infinite}
+.infoBtn{width:34px;min-width:34px;padding:0!important;justify-content:center;font:italic 800 18px Georgia,serif!important;border-radius:50%!important}
+.hwList{display:grid;gap:10px;margin:12px 0 16px}
+.hwItem{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--blue) 6%,var(--card))}
+.hwItem i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--blue);color:#fff}
+.hwItem b{font:800 16px var(--disp)}.hwItem p{margin:2px 0 0;font-size:14px;color:var(--soft)}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -857,6 +930,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
     <button data-act="nav" data-p="results"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Results</button>
   </nav>
   <div class="tools">
+    <button class="tbtn infoBtn" data-act="howto" aria-label="How to play with your hands" title="How to play with your hands">i</button>
     <button class="tbtn" id="handBtn" data-act="hand"><svg viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7S5 17.5 4.5 15L3.3 11.6a1.4 1.4 0 0 1 2.5-1.2L7.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="handTxt">Hand control: Off</span></button>
     <button class="tbtn" id="soundBtn" data-act="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12 0a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="soundTxt">Sound: On</span></button>
     <button class="tbtn" data-act="join"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Join a game</span></button>
@@ -1359,11 +1433,16 @@ const MODES=[
 {k:'drag',name:'Drag & Drop',desc:'Drag each answer into the blank of its question.',min:2},
 {k:'box',name:'Open the Box',desc:'Pick a gift box and answer the question inside.',min:1},
 {k:'search',name:'Word Search',desc:'Find the hidden answers in the letter grid.',min:2},
-{k:'race',name:'Team Race',desc:'Split screen: up to 4 teams answer the same question at once.',min:1}];
+{k:'race',name:'Team Race',desc:'Split screen: up to 4 teams answer the same question at once.',min:1},
+{k:'car',name:'Car Race',desc:'Steer your team’s car into the lane with the right answer.',min:1},
+{k:'fruit',name:'Fruit Catch',desc:'Move your team’s basket under the fruit with the right answer.',min:1},
+{k:'frog',name:'Frog Jump',desc:'Time your jump onto the lily pad with the right answer.',min:1},
+{k:'rocket',name:'Rocket Race',desc:'Right answers launch your team’s rocket into space.',min:1},
+{k:'tug',name:'Tug of War',desc:'Two teams pull the rope with right answers.',min:1}];
 const wordy=(set,max)=>set.items.filter(it=>{const n=[...String(it.c[it.a])].filter(ch=>/\p{L}/u.test(ch)).length;return n>=2&&n<=max&&!/\d/.test(it.c[it.a])}).length;
 const allTF=s=>s.items.length&&s.items.every(isTF),allMC=s=>s.items.every(it=>it.c.length>=2);
 const MODE_FITS={spell:s=>!allTF(s)&&wordy(s,16)>=Math.min(3,s.items.length),guess:s=>!allTF(s)&&wordy(s,22)>=Math.min(3,s.items.length),search:s=>!allTF(s)&&wordy(s,11)>=2,
-  race:allMC,quiz:allMC,tf:s=>allMC(s)||allTF(s),wheel:allMC,pop:allMC,catch:allMC,mole:allMC,rapid:allMC,box:allMC};
+  race:allMC,car:allMC,frog:allMC,tug:allMC,fruit:allMC,rocket:allMC,quiz:allMC,tf:s=>allMC(s)||allTF(s),wheel:allMC,pop:allMC,catch:allMC,mole:allMC,rapid:allMC,box:allMC};
 const modeFits=(m,s)=>!MODE_FITS[m.k]||MODE_FITS[m.k](s);
 /* ---------- read aloud: pick the most natural voice on this device ---------- */
 const TTS={ok:'speechSynthesis' in window,list:[]};
@@ -1379,8 +1458,13 @@ function ttsVoice(fil){const vs=TTS.list.length?TTS.list:ttsVoices(),pref=store.
 function speak(t,fil){if(!TTS.ok||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=ttsVoice(fil);if(v){u.voice=v;u.lang=v.lang}else u.lang=fil?'fil-PH':'en-US';u.rate=+store.get('kumpas.vrate',0.9)||0.9;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 function voiceOpts(){const pref=store.get('kumpas.voice',''),vs=ttsVoices().slice().sort((a,b)=>ttsScore(b,false)-ttsScore(a,false));
   return`<option value="">Best voice on this device</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${v.name===pref?'selected':''}>${esc(v.name.replace(/Microsoft |Google /,''))} (${esc(v.lang)})</option>`).join('')}
-const MODE_COL={quiz:'#1d43dc',tf:'#11a464',match:'#7c3aed',wheel:'#ef4a2f',pop:'#1f8fe8',catch:'#ffc21a',mole:'#0f7a4c',memory:'#0b9aab',race:'#c92a2a',spell:'#b4541a',guess:'#c2185b',drag:'#5b3fd6',box:'#d9480f',search:'#2b8a3e',flash:'#e8590c',rapid:'#12163a'};
+const MODE_COL={quiz:'#1d43dc',tf:'#11a464',match:'#7c3aed',wheel:'#ef4a2f',pop:'#1f8fe8',catch:'#ffc21a',mole:'#0f7a4c',memory:'#0b9aab',race:'#c92a2a',car:'#364fc7',frog:'#2f9e44',tug:'#a5551c',fruit:'#e8590c',rocket:'#1c1f5e',spell:'#b4541a',guess:'#c2185b',drag:'#5b3fd6',box:'#d9480f',search:'#2b8a3e',flash:'#e8590c',rapid:'#12163a'};
 const PICT={
+fruit:`<svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="-10" r="70" fill="#2f9e44"/><text x="58" y="44" font-size="26">🍎</text><text x="104" y="70" font-size="26">🍊</text><text x="140" y="38" font-size="26">🍋</text><g transform="translate(70 80)"><path d="M14 10C14 0 46 0 46 10" fill="none" stroke="#8a5a2b" stroke-width="4"/><path d="M2 12h56l-6 24a4 4 0 0 1-4 3H12a4 4 0 0 1-4-3z" fill="#c98a45"/><path d="M2 12h56" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg>`,
+rocket:`<svg viewBox="0 0 200 120" aria-hidden="true"><g fill="#fff"><circle cx="20" cy="20" r="2"/><circle cx="170" cy="30" r="2.5"/><circle cx="60" cy="60" r="1.5"/><circle cx="150" cy="90" r="2"/><circle cx="40" cy="100" r="2"/><circle cx="185" cy="70" r="1.5"/></g><circle cx="160" cy="24" r="12" fill="#ffd43b"/><g transform="translate(76 8) rotate(10)"><path d="M24 2c10 8 14 20 14 34v14H10V36C10 22 14 10 24 2z" fill="#f1f3f5"/><path d="M24 2c5 4 8 9 10 14H14c2-5 5-10 10-14z" fill="#ef4a2f"/><circle cx="24" cy="30" r="6" fill="#74c0fc"/><path d="M10 40l-8 14h8zM38 40l8 14h-8z" fill="#ef4a2f"/><path d="M18 54h12l-6 22z" fill="#ff922b"/></g></svg>`,
+car:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="0" y="30" width="200" height="74" fill="#495057"/><path d="M0 67h200" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/><g fill="#fff"><rect x="176" y="30" width="8" height="9"/><rect x="184" y="39" width="8" height="9"/><rect x="176" y="48" width="8" height="9"/><rect x="184" y="57" width="8" height="9"/><rect x="176" y="66" width="8" height="9"/><rect x="184" y="75" width="8" height="9"/><rect x="176" y="84" width="8" height="9"/><rect x="184" y="93" width="8" height="9"/></g><g transform="translate(70 34)"><path d="M4 22c0-5 3-7 8-8l8-7c2-2 4-2 6-2h16c3 0 5 1 7 3l5 6c5 1 9 3 9 8v3H4z" fill="#ffc21a"/><circle cx="18" cy="26" r="5" fill="#1b1f3a"/><circle cx="52" cy="26" r="5" fill="#1b1f3a"/></g><g transform="translate(30 72)"><path d="M4 22c0-5 3-7 8-8l8-7c2-2 4-2 6-2h16c3 0 5 1 7 3l5 6c5 1 9 3 9 8v3H4z" fill="#ef4a2f"/><circle cx="18" cy="26" r="5" fill="#1b1f3a"/><circle cx="52" cy="26" r="5" fill="#1b1f3a"/></g><path d="M20 46h30M8 52h24" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`,
+frog:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect y="20" width="200" height="70" fill="#4dabf7"/><path d="M0 40q25-8 50 0t50 0 50 0 50 0M0 70q25-8 50 0t50 0 50 0 50 0" stroke="#a5d8ff" stroke-width="3" fill="none"/><g fill="#69db7c"><ellipse cx="40" cy="55" rx="30" ry="12"/><ellipse cx="110" cy="55" rx="30" ry="12"/><ellipse cx="180" cy="55" rx="30" ry="12"/></g><rect y="90" width="200" height="30" fill="#c08850"/><g transform="translate(92 70)"><ellipse cx="18" cy="20" rx="16" ry="11" fill="#ffd43b"/><circle cx="10" cy="9" r="6" fill="#ffd43b"/><circle cx="26" cy="9" r="6" fill="#ffd43b"/><circle cx="10.5" cy="9.5" r="2" fill="#12163a"/><circle cx="26.5" cy="9.5" r="2" fill="#12163a"/></g><path d="M110 66v-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+tug:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="0" y="92" width="200" height="28" fill="#c08850" opacity=".5"/><path d="M100 30v80" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><path d="M10 70h180" stroke="#f1d6a8" stroke-width="7" stroke-linecap="round"/><path d="M92 70l8 18 8-18z" fill="#ef4a2f"/><g fill="#1f8fe8"><circle cx="30" cy="48" r="8"/><rect x="24" y="56" width="12" height="26" rx="5" transform="rotate(-18 30 69)"/><circle cx="56" cy="50" r="8"/><rect x="50" y="58" width="12" height="24" rx="5" transform="rotate(-18 56 70)"/></g><g fill="#ef4a2f"><circle cx="170" cy="48" r="8"/><rect x="164" y="56" width="12" height="26" rx="5" transform="rotate(18 170 69)"/><circle cx="144" cy="50" r="8"/><rect x="138" y="58" width="12" height="24" rx="5" transform="rotate(18 144 70)"/></g></svg>`,
 race:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="40" y="8" width="120" height="20" rx="7" fill="#fff"/><rect x="58" y="15" width="84" height="6" rx="3" fill="#c92a2a" opacity=".4"/><g transform="translate(14 36)"><rect width="38" height="76" rx="8" fill="#fff" opacity=".95"/><rect width="38" height="12" rx="6" fill="#ef4a2f"/><rect x="5" y="18" width="28" height="11" rx="4" fill="#ef4a2f" opacity=".85"/><rect x="5" y="33" width="28" height="11" rx="4" fill="#ef4a2f" opacity=".45"/><rect x="5" y="48" width="28" height="11" rx="4" fill="#ef4a2f" opacity=".45"/><circle cx="19" cy="68" r="4" fill="#ef4a2f"/></g><g transform="translate(58 36)"><rect width="38" height="76" rx="8" fill="#fff" opacity=".95"/><rect width="38" height="12" rx="6" fill="#1f8fe8"/><rect x="5" y="18" width="28" height="11" rx="4" fill="#1f8fe8" opacity=".85"/><rect x="5" y="33" width="28" height="11" rx="4" fill="#1f8fe8" opacity=".45"/><rect x="5" y="48" width="28" height="11" rx="4" fill="#1f8fe8" opacity=".45"/><circle cx="19" cy="68" r="4" fill="#1f8fe8"/></g><g transform="translate(102 36)"><rect width="38" height="76" rx="8" fill="#fff" opacity=".95"/><rect width="38" height="12" rx="6" fill="#11a464"/><rect x="5" y="18" width="28" height="11" rx="4" fill="#11a464" opacity=".85"/><rect x="5" y="33" width="28" height="11" rx="4" fill="#11a464" opacity=".45"/><rect x="5" y="48" width="28" height="11" rx="4" fill="#11a464" opacity=".45"/><circle cx="19" cy="68" r="4" fill="#11a464"/></g><g transform="translate(146 36)"><rect width="38" height="76" rx="8" fill="#fff" opacity=".95"/><rect width="38" height="12" rx="6" fill="#7c3aed"/><rect x="5" y="18" width="28" height="11" rx="4" fill="#7c3aed" opacity=".85"/><rect x="5" y="33" width="28" height="11" rx="4" fill="#7c3aed" opacity=".45"/><rect x="5" y="48" width="28" height="11" rx="4" fill="#7c3aed" opacity=".45"/><circle cx="19" cy="68" r="4" fill="#7c3aed"/></g></svg>`,
 spell:`<svg viewBox="0 0 200 120" aria-hidden="true"><g transform="rotate(-6 50 64)"><rect x="22" y="40" width="50" height="50" rx="9" fill="#f8e2b4"/><rect x="22" y="80" width="50" height="10" rx="5" fill="#d9a46a"/><text x="47" y="77" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#3b2412">C</text></g><g transform="rotate(4 102 60)"><rect x="77" y="34" width="50" height="50" rx="9" fill="#f8e2b4"/><rect x="77" y="74" width="50" height="10" rx="5" fill="#d9a46a"/><text x="102" y="71" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#3b2412">A</text></g><g transform="rotate(-3 156 66)"><rect x="131" y="42" width="50" height="50" rx="9" fill="#fff"/><rect x="131" y="82" width="50" height="10" rx="5" fill="#d9a46a"/><text x="156" y="79" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#b4541a">T</text></g><path d="M40 16h26M86 12h26M134 18h26" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/></svg>`,
 guess:`<svg viewBox="0 0 200 120" aria-hidden="true"><g><path d="M54 52Q70 80 86 96M86 40Q86 70 86 96M118 52Q102 80 86 96" stroke="#fff" stroke-width="1.8" fill="none" opacity=".8"/><ellipse cx="54" cy="38" rx="16" ry="20" fill="#ffc21a"/><ellipse cx="86" cy="26" rx="16" ry="20" fill="#1f8fe8"/><ellipse cx="118" cy="38" rx="16" ry="20" fill="#11a464"/><rect x="72" y="92" width="28" height="20" rx="4" fill="#8a5a2b"/></g><g fill="#fff"><rect x="128" y="70" width="18" height="5" rx="2.5"/><rect x="150" y="70" width="18" height="5" rx="2.5"/><rect x="172" y="70" width="18" height="5" rx="2.5"/></g><text x="137" y="64" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#fff">A</text><g fill="#fff" opacity=".85"><rect x="128" y="86" width="16" height="14" rx="4"/><rect x="148" y="86" width="16" height="14" rx="4"/><rect x="168" y="86" width="16" height="14" rx="4"/></g></svg>`,
@@ -1438,20 +1522,7 @@ function renderModes(){
   <div class="modes">${MODES.filter(m=>m.k!==s.game&&modeFits(m,s)&&(!isGuest()||s.classSet||GUEST_MODES.includes(m.k))).map(m=>{const gl=isGuest()&&!s.classSet&&!GUEST_MODES.includes(m.k);return`<button class="mode${gl?' glock':''}${m.k==='catch'?' dk':''}" style="--mc:${MODE_COL[m.k]}" data-act="mode" data-k="${m.k}" ${n<m.min?'disabled':''}>${PICT[m.k]}<b>${m.name}</b><span>${n<m.min?'Needs at least '+m.min+' questions':gl?'Log in free to play':m.desc}</span></button>`}).join('')}</div>
   ${isTeacher()&&!s.sessionCode?`<div class="hostPanel"><div><h3>Assign with a game code</h3><p>Students join on their own phones or computers with a code and their name. No accounts needed. You see their scores live.</p></div>
     <div class="addRow"><select id="hostMode" aria-label="Game for students">${MODES.filter(m=>n>=m.min&&modeFits(m,s)).map(m=>`<option value="${m.k}" ${m.k===s.game?'selected':''}>${m.name}</option>`).join('')}</select><button class="btn" data-act="host">Get a game code</button></div></div>`:''}
-  <div class="howto">
-    <div><h3>Open hand: move</h3><p>Turn on Hand control and show an open hand to the camera. Moving your hand moves the ring and highlights what it is on.</p></div>
-    <div><h3>Close hand: choose</h3><p>Close your hand into a fist to pick the answer under the ring. Open it again before the next choice.</p></div>
-    <div><h3>Closed + move: drag</h3><p>Keep your fist closed and move to scroll the page. In Match Up, close on a question, carry it to its answer, then open your hand to drop.</p></div>
-    <div><h3>Two players</h3><p>Red stands on the left side of the camera, Blue on the right. Each gets their own ring and score.</p></div>
-  </div>
-  <div class="settings">
-    <label for="cvSel"><b>Camera preview</b>What shows in the corner<select id="cvSel">${[['hidden','Hidden (recommended)'],['outline','Hand outline only (no face)'],['video','Camera video']].map(([v,t])=>`<option value="${v}" ${S.camView===v?'selected':''}>${t}</option>`).join('')}</select></label>
-    ${TTS.ok&&MODES.some(m=>m.k==='spell'&&modeFits(m,s))?`<label for="vcSel"><b>Read-aloud voice</b>Used by Hear the word in Spell It<span class="vcRow"><select id="vcSel">${voiceOpts()}</select><button class="mini" type="button" id="vcTest">Test</button></span><select id="vrSel" aria-label="Speaking speed">${[[0.75,'Slow'],[0.9,'Normal'],[1.05,'Fast']].map(([v,t])=>`<option value="${v}" ${(+store.get('kumpas.vrate',0.9))===v?'selected':''}>${t} speed</option>`).join('')}</select></label>`:''}
-    <label for="holdSel"><b>Choose by holding still</b>Also pick an answer by keeping the ring on it<select id="holdSel">${[[0,'Off: close your hand to choose'],[1200,'On: hold 1.2 s'],[1700,'On: hold 1.7 s (young kids)']].map(([v,t])=>`<option value="${v}" ${v==hold?'selected':''}>${t}</option>`).join('')}</select></label>
-  </div></div>`;
-  if($('#vcSel')){$('#vcSel').onchange=e=>{store.set('kumpas.voice',e.target.value);speak('Necessary. N, E, C, E, S, S, A, R, Y.')};$('#vrSel').onchange=e=>{store.set('kumpas.vrate',+e.target.value);speak('Necessary.')};$('#vcTest').onclick=()=>speak('Hello! Spell the word: necessary.',/filipino/i.test(s.subject||''))}
-  $('#cvSel').onchange=e=>{S.camView=e.target.value;store.set('kumpas.camview2',S.camView);camView()};
-  $('#holdSel').onchange=e=>{hold=+e.target.value;store.set('kumpas.hold2',hold)};
+  </div>`;
 }
 
 /* ---------- Game helpers ---------- */
@@ -1967,21 +2038,93 @@ search(){
 },
 race(){
   /* Team Race: split screen, every team answers the same question at the same time */
-  const cfg=teamCfg(),max=isPro()?4:2;let n=Math.min(Math.max(2,cfg.n),max);
+  const kind=S.mode,cfg=teamCfg(),max=kind==='tug'?2:isPro()?4:2;let n=Math.min(Math.max(2,cfg.n),max);
   const list=shuffle(S.set.items),tm={n,names:cfg.names.slice(0,n),score:Array(n).fill(0),turn:-1,started:true};S.tm=tm;
   let i=0,round=null,swap=store.get('kumpas.raceSwap',1),T=20000;const per=Array(n).fill(0);
   S.race={n,active:false};setHands();renderScore();
-  const panels=()=>[...Array(n)].map((_,t)=>`<section class="rPanel" data-team="${t}" style="--tc:${TEAM_COLS[t]}"><header><b>${esc(tm.names[t])}</b><span class="rPts">${tm.score[t]}</span></header><div class="rBody"></div><div class="rWait" hidden><i>✋</i><b>Waiting for player…</b><span>Stand in the ${(n===2?['left','right']:n===3?['left','middle','right']:['far left','middle left','middle right','far right'])[t]} part of the camera view and raise your hand.</span></div></section>`).join('');
+  const GOAL=kind==='tug'?4:Math.min(6,Math.max(3,list.length)),pos=Array(n).fill(0);let rope=0,won=null;
+  const INFO={race:['Team Race','All teams answer the same question at the same time. Right answers score 100, and the fastest right team gets a +50 bonus.'],
+    car:['Car Race','Answer signs come down the road. Steer your car into the lane with the right answer: move your hand left and right (or slide your finger). First team to the finish wins!'],
+    fruit:['Fruit Catch','Fruit with answers falls from the tree. Move your basket under the right one: move your hand left and right (or slide your finger). First full basket wins!'],
+    frog:['Frog Jump','Lily pads with answers float past. Close your hand (or tap) to jump onto the pad with the right answer. First frog across wins!'],
+    rocket:['Rocket Race','Answer with your team’s buttons. Every right answer launches your rocket higher. The fastest right team gets an extra boost. First to space wins!'],
+    tug:['Tug of War','Every right answer pulls the rope your way. The fastest pulls harder. Pull the flag over your line to win!']}[kind];
+  const CAR=c=>`<svg viewBox="0 0 120 56" class="carSvg"><path d="M8 40c0-9 5-13 14-15l14-12c3-3 7-4 11-4h28c5 0 9 2 12 6l9 10c9 1 16 5 16 15v4H8z" fill="${c}"/><path d="M40 16h14v12H32zM60 16h14c3 0 5 1 7 3l7 9H60z" fill="#cfe9ff"/><rect x="96" y="32" width="10" height="6" rx="2" fill="#ffd84d"/><circle class="wh" cx="32" cy="46" r="9" fill="#1b1f3a"/><circle cx="32" cy="46" r="4" fill="#c8cde6"/><circle class="wh" cx="92" cy="46" r="9" fill="#1b1f3a"/><circle cx="92" cy="46" r="4" fill="#c8cde6"/></svg>`;
+  const FROG=c=>`<svg viewBox="0 0 80 64" class="frogSvg"><ellipse cx="40" cy="42" rx="28" ry="20" fill="${c}"/><ellipse cx="40" cy="48" rx="18" ry="11" fill="#fff" opacity=".35"/><circle cx="25" cy="22" r="11" fill="${c}"/><circle cx="55" cy="22" r="11" fill="${c}"/><circle cx="25" cy="21" r="6" fill="#fff"/><circle cx="55" cy="21" r="6" fill="#fff"/><circle cx="26" cy="22" r="3.2" fill="#12163a"/><circle cx="56" cy="22" r="3.2" fill="#12163a"/><path d="M30 40q10 8 20 0" stroke="#12163a" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="58" rx="10" ry="4" fill="${c}"/><ellipse cx="64" cy="58" rx="10" ry="4" fill="${c}"/></svg>`;
+  const scene=()=>{
+    if(kind==='car')return`<div class="track">${tm.names.map((nm,t)=>`<div class="lane"><span class="laneName" style="--tc:${TEAM_COLS[t]}">${esc(nm)}</span><div class="car" data-t="${t}" style="--x:${pos[t]/GOAL};--tc:${TEAM_COLS[t]}"><i class="flame"></i>${CAR(TEAM_COLS[t])}</div></div>`).join('')}<div class="finish"></div></div>`;
+    if(kind==='tug')return`<div class="tug" style="--r:${rope/GOAL}"><div class="tugLine l" style="--tc:${TEAM_COLS[0]}"><b>${esc(tm.names[0])}</b></div><div class="tugLine r" style="--tc:${TEAM_COLS[1]}"><b>${esc(tm.names[1])}</b></div><div class="rope"><i class="pullers l" style="--tc:${TEAM_COLS[0]}"><s></s><s></s><s></s></i><span class="flag"></span><i class="pullers r" style="--tc:${TEAM_COLS[1]}"><s></s><s></s><s></s></i></div></div>`;
+    return'';
+  };
+  const ROCKET=c=>`<svg viewBox="0 0 60 90" class="frogSvg"><path d="M30 4c12 10 18 26 18 44v18H12V48C12 30 18 14 30 4z" fill="#f1f3f5"/><path d="M30 4c6 5 10 11 13 18H17c3-7 7-13 13-18z" fill="${c}"/><circle cx="30" cy="40" r="7" fill="#74c0fc" stroke="${c}" stroke-width="3"/><path d="M12 52L2 70h10zM48 52l10 18H48z" fill="${c}"/><path d="M20 66h20l-4 10h-12z" fill="#868e96"/><path class="fire" d="M24 76h12l-6 14z" fill="#ff922b"/></svg>`;
+  const pond=t=>`<div class="pond space" style="--g:${GOAL}"><div class="pads">${[...Array(GOAL+1)].map((_,k)=>`<i class="pad${k===GOAL?' top':''}"></i>`).join('')}</div><div class="frog" data-t="${t}" style="--y:${pos[t]}">${ROCKET(TEAM_COLS[t])}</div></div>`;
+  const panels=()=>[...Array(n)].map((_,t)=>`<section class="rPanel" data-team="${t}" style="--tc:${TEAM_COLS[t]}"><header><b>${esc(tm.names[t])}</b><span class="rPts">${tm.score[t]}</span></header><div class="rBody"></div><div class="rWait" hidden><i>✋</i><b>Waiting for player…</b><span>Stand in the ${['left','middle-left','middle-right','right'][n===2?t*3:n===3?[0,1,3][t]:t]} area and raise your hand.</span></div></section>`).join('');
+  /* ---- action rounds: steer (car, fruit) and jump (frog) ---- */
+  const ARC=kind==='car'||kind==='fruit'?'steer':kind==='frog'?'jump':null;
+  const TOPCAR=c=>`<svg viewBox="0 0 50 84" class="tcar"><rect x="4" y="6" width="42" height="74" rx="14" fill="${c}"/><rect x="10" y="18" width="30" height="16" rx="5" fill="#cfe9ff"/><rect x="10" y="54" width="30" height="12" rx="4" fill="#cfe9ff" opacity=".8"/><rect x="0" y="14" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="43" y="14" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="0" y="56" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="43" y="56" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="12" y="4" width="8" height="5" rx="2" fill="#ffd84d"/><rect x="30" y="4" width="8" height="5" rx="2" fill="#ffd84d"/></svg>`;
+  const BASKET=c=>`<svg viewBox="0 0 90 56" class="tcar"><path d="M18 16C18 2 72 2 72 16" fill="none" stroke="#8a5a2b" stroke-width="5"/><path d="M4 18h82l-8 34a5 5 0 0 1-5 4H17a5 5 0 0 1-5-4z" fill="#c98a45"/><path d="M4 18h82" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M20 30h50M24 42h42" stroke="#9a5f26" stroke-width="3"/></svg>`;
+  const FRUITS=['🍎','🍊','🍋','🍇'];
+  const prog=t=>`<div class="aProg" style="--tc:${TEAM_COLS[t]}">${[...Array(GOAL)].map((_,k)=>`<i class="${k<pos[t]?'on':''}"></i>`).join('')}<span>🏁</span></div>`;
+  let loop=0;const stopLoop=()=>{cancelAnimationFrame(loop);loop=0};
+  const askArc=()=>{
+    if(i>=list.length||won!==null)return finish();
+    const it=list[i];setProg('Question '+(i+1)+' of '+list.length);S.race.active=true;
+    const K=Math.min(3,it.c.length),optsFor=()=>{const o=optsOf(it),r=o.filter(x=>x.ok),w=shuffle(o.filter(x=>!x.ok)).slice(0,K-1);return shuffle(r.concat(w))};
+    const per=[...Array(n)].map(()=>({opts:optsFor(),x:.5,tx:.5,res:null}));
+    round={it,t0:performance.now(),pick:Array(n).fill(null),done:false};
+    stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div><div class="rGrid n${n} k-${kind}">${panels()}</div>`;
+    stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const P=per[t],body=pn.querySelector('.rBody');
+      if(ARC==='steer')body.innerHTML=prog(t)+`<div class="road sk-${kind}" data-k="${K}"><div class="lanes">${[...Array(K)].map(()=>'<i></i>').join('')}</div>
+        <div class="gates">${P.opts.map((o,k)=>`<span class="gate g${k%4}">${kind==='fruit'?`<i>${FRUITS[k%4]}</i>`:''}<b>${esc(o.t)}</b></span>`).join('')}</div>
+        <div class="vehicle">${kind==='car'?TOPCAR(TEAM_COLS[t]):BASKET(TEAM_COLS[t])}</div></div><p class="aHint">${Hd.on?'Move your hand left and right':'Slide left and right'}</p>`;
+      else body.innerHTML=prog(t)+`<button class="river" tabindex="-1" aria-label="Jump"><div class="padRow" style="--pk:${P.opts.length}">${[...P.opts,...P.opts].map((o,k)=>`<span class="lpad" data-k="${k%P.opts.length}"><b>${esc(o.t)}</b></span>`).join('')}</div>
+        <div class="bank"></div><div class="jfrog">${FROG(TEAM_COLS[t])}</div></button><p class="aHint">${Hd.on?'Close your hand to jump!':'Tap to jump!'}</p>`;
+      if(ARC==='steer'){const road=body.querySelector('.road');const setX=e=>{const r=road.getBoundingClientRect();P.tx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+        road.onpointermove=setX;road.onpointerdown=setX}
+      else{const rv=body.querySelector('.river');rv.onclick=()=>jump(t)}
+    });
+    const D=ARC==='steer'?7500:15000,t0=performance.now();
+    const step=now=>{if(round.done||!stage().querySelector('.road,.river'))return;const f=(now-t0)/D;const bar=$('#rT');if(bar)bar.style.width=Math.max(0,1-f)*100+'%';
+      stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const P=per[t];
+        if(ARC==='steer'){const c=CU[t],road=pn.querySelector('.road');if(!road)return;
+          if(Hd.on&&c&&now-c.seen<500){const r=road.getBoundingClientRect();P.tx=Math.max(0,Math.min(1,(c.cx-r.left)/r.width))}
+          P.x+=(P.tx-P.x)*.22;road.style.setProperty('--x',P.x.toFixed(3));if(!P.res)road.style.setProperty('--g',Math.min(1,f).toFixed(3))}
+        else{const row=pn.querySelector('.padRow');if(row&&!P.res)row.style.setProperty('--m',((now/1000*(.11+t*.012))%1).toFixed(4))}
+      });
+      if(ARC==='steer'&&f>=1)return resolveSteer();
+      if(ARC==='jump'&&(f>=1||per.every(p=>p.res)))return endJump();
+      loop=raf=requestAnimationFrame(step)};
+    const resolveSteer=()=>{stopLoop();per.forEach((P,t)=>{const lane=Math.min(K-1,Math.floor(P.x*K)),o=P.opts[lane];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok}});settle()};
+    const jump=t=>{const P=per[t];if(P.res||P.jumping)return;P.jumping=true;const pn=stage().querySelector(`.rPanel[data-team="${t}"]`),fr=pn.querySelector('.jfrog');fr.classList.remove('leap','splash');void fr.offsetWidth;fr.classList.add('leap');sfx.pop&&sfx.pop();
+      setTimeout(()=>{if(round.done)return;const fx=fr.getBoundingClientRect(),cx=fx.left+fx.width/2;const pad=[...pn.querySelectorAll('.lpad')].find(p=>{const r=p.getBoundingClientRect();return cx>=r.left+6&&cx<=r.right-6});
+        if(!pad){fr.classList.add('splash');P.jumping=false;setTimeout(()=>fr.classList.remove('leap','splash'),650);return}
+        const o=P.opts[+pad.dataset.k];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok,ms:performance.now()-round.t0};pad.classList.add(o.ok?'ok':'bad');fr.classList.add(o.ok?'landed':'sink');
+        pn.classList.add('locked');if(per.every(p=>p.res))endJump()},430)};
+    const endJump=()=>{stopLoop();settle()};
+    const settle=()=>{if(round.done||!S.race||!stage().querySelector('.rPanel'))return;round.done=true;S.race.active=false;
+      const right=round.pick.map((p,t)=>p&&p.ok?{t,ms:p.ms||0}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms),first=ARC==='jump'&&right[0]?right[0].t:-1;
+      stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const p=round.pick[t],P=per[t];
+        if(ARC==='steer'){const road=pn.querySelector('.road');road.classList.add(p&&p.ok?'hitOk':'hitBad');const lane=Math.min(K-1,Math.floor(P.x*K));road.querySelectorAll('.gate').forEach((g,k)=>g.classList.add(P.opts[k].ok?'right':k===lane?'wrong':'dim'))}
+        else pn.querySelectorAll('.lpad').forEach(pd=>{if(P.opts[+pd.dataset.k].ok)pd.classList.add('right')});
+        let pts=0,msg;if(p&&p.ok){pos[t]=Math.min(GOAL,pos[t]+1);pts=100+(t===first?50:0);msg=kind==='car'?'Vroom! +1':kind==='fruit'?'Yum! +1':(t===first?'First hop! +1':'Hop! +1')}else msg=p?'Oops!':'Missed!';
+        tm.score[t]+=pts;pn.querySelector('.rPts').textContent=tm.score[t];const pg=pn.querySelector('.aProg');if(pg)pg.outerHTML=prog(t);
+        pn.querySelector('.rBody').insertAdjacentHTML('beforeend',`<p class="rRes ${p&&p.ok?'good':'no'}">${msg}</p>`)});
+      mark(round.it,right.length>0);renderScore();if(right.length)sfx.ok();else sfx.bad();
+      const w=pos.map((v,t)=>({v,t})).filter(x=>x.v>=GOAL).sort((a,b)=>tm.score[b.t]-tm.score[a.t]);if(w.length)won=w[0].t;
+      if(won!==null){tm.score[won]+=500;renderScore();later(()=>{const ov=document.createElement('div');ov.className='rCount rWin';ov.style.setProperty('--tc',TEAM_COLS[won]);ov.textContent=tm.names[won]+' win!';stage().appendChild(ov);sfx.ok()},700);later(finish,3000);return}
+      i++;const change=swap&&i<list.length&&i%swap===0;later(()=>{if(change)playerChange();else ask()},2200)};
+    loop=raf=requestAnimationFrame(step);
+  };
   const lobby=()=>{
     S.race.active=false;setProg('Get ready');
-    stage().innerHTML=`<div class="rLobby"><h2>Team Race</h2><p>All teams answer the same question at the same time. Right answers score 100, and the fastest right team gets a +50 bonus.</p>
-      <div class="rCfg"><label>Teams<select id="rN">${[2,3,4].map(k=>`<option value="${k}" ${k===n?'selected':''} ${k>max?'disabled':''}>${k} teams${k>max?' (Pro)':''}</option>`).join('')}</select></label>
+    stage().innerHTML=`<div class="rLobby"><h2>${INFO[0]}</h2><p>${INFO[1]}</p>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}
+      <div class="rCfg">${kind==='tug'?'':`<label>Teams<select id="rN">`}${kind==='tug'?'':`${[2,3,4].map(k=>`<option value="${k}" ${k===n?'selected':''} ${k>max?'disabled':''}>${k} teams${k>max?' (Pro)':''}</option>`).join('')}</select></label>`}
       <label>Change players<select id="rSwap">${[[1,'After every question'],[3,'After every 3 questions'],[0,'Never']].map(([v,t])=>`<option value="${v}" ${v==swap?'selected':''}>${t}</option>`).join('')}</select></label>
       <button class="mini" data-act="teams" type="button">Edit team names</button></div>
       <div class="rGrid n${n}">${panels()}</div>
       <button class="big" id="rGo">Start race</button>${Hd.on?'':'<p class="hint">Tip: turn on Hand control so each team’s player can answer by pointing. Tapping works too.</p>'}</div>`;
-    stage().querySelectorAll('.rBody').forEach(b=>b.innerHTML='<p class="rReady">Ready</p>');
-    $('#rN').onchange=e=>{const k=+e.target.value;store.set('kumpas.teams',{n:k,names:[...Array(k)].map((_,j)=>cfg.names[j]||TEAM_NAMES[j])});startMode('race')};
+    stage().querySelectorAll('.rBody').forEach((b,t)=>b.innerHTML=(kind==='rocket'?pond(t):'')+'<p class="rReady">Ready</p>');
+    if($('#rN'))$('#rN').onchange=e=>{const k=+e.target.value;store.set('kumpas.teams',{n:k,names:[...Array(k)].map((_,j)=>cfg.names[j]||TEAM_NAMES[j])});startMode(kind)};
     $('#rSwap').onchange=e=>{swap=+e.target.value;store.set('kumpas.raceSwap',swap)};
     $('#rGo').onclick=()=>countdown(ask);
     watchPlayers();
@@ -1989,11 +2132,12 @@ race(){
   const countdown=(then)=>{let k=3;const ov=document.createElement('div');ov.className='rCount';stage().appendChild(ov);
     const tick=()=>{if(k===0){ov.remove();then();return}ov.textContent=k;ov.classList.remove('go');void ov.offsetWidth;ov.classList.add('go');sfx.pop&&sfx.pop();k--;later(tick,800)};tick()};
   const ask=()=>{
-    if(i>=list.length)return finish();
+    if(ARC)return askArc();
+    if(i>=list.length||won!==null)return finish();
     const it=list[i],t0=performance.now();setProg('Question '+(i+1)+' of '+list.length);S.race.active=true;
     round={it,t0,pick:Array(n).fill(null),done:false};
-    stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div><div class="rGrid n${n}">${panels()}</div>`;
-    stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const opts=optsOf(it);pn.querySelector('.rBody').innerHTML=`<div class="rTiles">${opts.map((o,k)=>`<button class="tile t${k%4}" data-ok="${o.ok?1:0}"><span>${esc(o.t)}</span></button>`).join('')}</div>`});
+    stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}<div class="rGrid n${n} k-${kind}">${panels()}</div>`;
+    stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const opts=optsOf(it);pn.querySelector('.rBody').innerHTML=(kind==='rocket'?pond(t):'')+`<div class="rTiles">${opts.map((o,k)=>`<button class="tile t${k%4}" data-ok="${o.ok?1:0}"><span>${esc(o.t)}</span></button>`).join('')}</div>`});
     stage().onclick=e=>{const b=e.target.closest('.rTiles .tile');if(!b||round.done)return;const pn=b.closest('.rPanel'),t=+pn.dataset.team;if(round.pick[t])return;
       round.pick[t]={ok:b.dataset.ok==='1',ms:performance.now()-t0,el:b};pn.classList.add('locked');b.classList.add('chosen');pn.querySelectorAll('.tile').forEach(x=>x.disabled=true);sfx.pop&&sfx.pop();
       pn.querySelector('header').insertAdjacentHTML('beforeend','<em class="rLock">Locked in</em>');
@@ -2005,20 +2149,28 @@ race(){
     round.done=true;S.race.active=false;ivs.forEach(clearInterval);ivs=[];
     const right=round.pick.map((p,t)=>p&&p.ok?{t,ms:p.ms}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms),first=right[0]&&right[0].t;
     stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const p=round.pick[t];pn.querySelectorAll('.tile').forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('ok');else if(x.classList.contains('chosen'))x.classList.add('bad');else x.classList.add('dim')});
-      let msg,pts=0;if(!p)msg='No answer';else if(p.ok){pts=100+(t===first?50:0);msg=t===first?'Fastest! +150':'Correct! +100'}else msg='Not this time';
+      let msg,pts=0;if(!p)msg='No answer';else if(p.ok){pts=100+(t===first?50:0);msg=kind==='race'?(t===first?'Fastest! +150':'Correct! +100'):kind==='rocket'?(t===first?'Super boost!':'Lift off! +1'):(t===first?'Big pull!':'Pull!')}else msg='Not this time';
+      if(p&&p.ok&&kind!=='race'){const g=t===first?2:1;if(kind==='tug')rope+=t===0?-g:g;else pos[t]=Math.min(GOAL,pos[t]+g)}
       tm.score[t]+=pts;per[t]+=p&&p.ok?1:0;pn.querySelector('.rPts').textContent=tm.score[t];
       pn.querySelector('.rBody').insertAdjacentHTML('beforeend',`<p class="rRes ${p&&p.ok?'good':'no'}">${msg}</p>`)});
     mark(round.it,right.length>0);renderScore();if(right.length)sfx.ok();else sfx.bad();
+    if(kind==='car')stage().querySelectorAll('.car').forEach(el=>{const t=+el.dataset.t;el.style.setProperty('--x',pos[t]/GOAL);if(round.pick[t]&&round.pick[t].ok){el.classList.remove('drive','boost');void el.offsetWidth;el.classList.add('drive');if(t===first)el.classList.add('boost')}});
+    if(kind==='rocket')stage().querySelectorAll('.frog').forEach(el=>{const t=+el.dataset.t,old=+getComputedStyle(el).getPropertyValue('--y');el.style.setProperty('--y',pos[t]);if(pos[t]!==old){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}});
+    if(kind==='tug'){rope=Math.max(-GOAL,Math.min(GOAL,rope));const tg=stage().querySelector('.tug');if(tg){tg.style.setProperty('--r',rope/GOAL);tg.classList.remove('pull');void tg.offsetWidth;tg.classList.add('pull')}}
+    if(kind==='rocket'){const w=pos.map((v,t)=>({v,t})).filter(x=>x.v>=GOAL).sort((a,b)=>tm.score[b.t]-tm.score[a.t]);if(w.length)won=w[0].t}
+    if(kind==='tug'&&Math.abs(rope)>=GOAL)won=rope<0?0:1;
+    if(won!==null){tm.score[won]+=500;renderScore();later(()=>{const ov=document.createElement('div');ov.className='rCount rWin';ov.style.setProperty('--tc',TEAM_COLS[won]);ov.textContent=tm.names[won]+' win!';stage().appendChild(ov);sfx.ok()},900);later(finish,3200);return}
     i++;const change=swap&&i<list.length&&i%swap===0;
     later(()=>{if(change)playerChange();else ask()},2600);
   };
   const playerChange=()=>{
     setProg('Change players');
-    stage().innerHTML=`<div class="rLobby"><h2>Next players, come up!</h2><p>${Hd.on?'Each new player stands in their team’s area and raises a hand.':'Pass the device to the next player on each team.'}</p><div class="rGrid n${n}">${panels()}</div><button class="big" id="rGo">Next question</button></div>`;
-    stage().querySelectorAll('.rBody').forEach(b=>b.innerHTML='<p class="rReady">Next player</p>');
+    stage().innerHTML=`<div class="rLobby"><h2>Next players, come up!</h2><p>${Hd.on?'Each new player stands in their team’s area and raises a hand.':'Pass the device to the next player on each team.'}</p>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}<div class="rGrid n${n} k-${kind}">${panels()}</div><button class="big" id="rGo">Next question</button></div>`;
+    stage().querySelectorAll('.rBody').forEach((b,t)=>b.innerHTML=(kind==='rocket'?pond(t):'')+'<p class="rReady">Next player</p>');
     $('#rGo').onclick=()=>countdown(ask);watchPlayers(true);
   };
-  const finish=()=>{S.race=null;setHands();endGame(Math.max(...per),list.length)};
+  const finish=()=>{stopLoop();if(won===null&&kind!=='race'){let best=-1;if(kind==='tug'){if(rope!==0)best=rope<0?0:1}else{const m=Math.max(...pos);const lead=pos.map((v,t)=>v===m?t:-1).filter(t=>t>=0);if(m>0&&lead.length===1)best=lead[0]}if(best>=0)tm.score[best]+=500}
+    S.race=null;setHands();endGame(Math.max(...per),list.length)};
   /* show “Waiting for player” on a team panel when no hand is in its area */
   const watchPlayers=(fresh)=>{if(fresh)CU.forEach(c=>{c.away=performance.now()});
     ivs.push(setInterval(()=>{if(!Hd.on)return;const nowt=performance.now();
@@ -2028,6 +2180,11 @@ race(){
   };
   lobby();
 },
+car(){return GAMES.race()},
+frog(){return GAMES.race()},
+tug(){return GAMES.race()},
+fruit(){return GAMES.race()},
+rocket(){return GAMES.race()},
 rapid(){
   const list=shuffle(S.set.items),T=60000,t0=performance.now();let i=0,correct=0,answered=0,over=false;
   const finish=()=>{if(over)return;over=true;endGame(correct,Math.max(answered,1))};
@@ -2600,6 +2757,20 @@ function kioskExitModal(){
   openModal(`<h2>Leave shared device mode</h2><p>Teacher only. Type your PIN.</p><form id="kExitForm"><input id="kExitPin" inputmode="numeric" maxlength="4" class="bigIn" style="text-align:center" autocomplete="off" aria-label="PIN"><p class="err" id="kxErr"></p><button class="btn wide" type="submit">Leave</button></form>`);
   $('#kExitForm').onsubmit=e=>{e.preventDefault();if($('#kExitPin').value.trim()!==S.kiosk.pin){$('#kxErr').textContent='Wrong PIN.';return}
     const code=S.kiosk.code;S.kiosk=null;S.kplayer=null;store.set('kumpas.kiosk',null);document.body.classList.remove('kiosk');closeModal();openClass(code)};
+}
+/* ---------- how to play with your hands (info) ---------- */
+function howtoModal(){
+  const G=(t,p,svg)=>`<div class="hwItem"><i>${svg}</i><div><b>${t}</b><p>${p}</p></div></div>`;
+  const H='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1V3.5a1.5 1.5 0 0 1 3 0V10m0-4.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6.5 7S5 17.5 4.5 15L3.3 11.6a1.4 1.4 0 0 1 2.5-1.2L7.5 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const F='<svg viewBox="0 0 24 24" width="26" height="26"><rect x="5" y="7" width="14" height="12" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7v4M12 7v4M15 7v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const D='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 12h14M14 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const T='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 20V8m6 12V4m6 16V10m6 10V6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  openModal(`<h2>How to play with your hands</h2><p class="small">Turn on <b>Hand control</b> at the top, allow the camera, and stand about 1 to 2 meters away.</p>
+  <div class="hwList">${G('Open hand: point','Show an open hand. Moving it moves the ring, and whatever it is on lights up.',H)}
+  ${G('Close hand: choose','Close your hand into a fist to choose. Open it again before the next choice.',F)}
+  ${G('Closed + move: drag','Keep your fist closed and move to carry a word or letter, then open your hand to drop it. On pages, this scrolls.',D)}
+  ${G('Teams and racing games','Each team’s player stands in their part of the camera view, left to right. Car Race and Fruit Catch: move your hand left and right to steer. Frog Jump: close your hand to jump.',T)}</div>
+  <button class="btn wide" data-act="mclose">Got it</button>`);
 }
 /* ---------- Account menu (floating) ---------- */
 function toggleAcctMenu(){const m=$('#acctMenu');if(!m.hidden)return closeAcctMenu();
@@ -3363,13 +3534,14 @@ document.addEventListener('click',e=>{
   else if(a==='hist-play'){const st=getSet(id);if(!st)return toast('That set is no longer available.');S.set=st;show('vModes');renderModes()}
   else if(a==='folder-del'){const f=U.folders.find(x=>x.id===S.folder);if(!f)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete “'+f.name+'”';b.classList.add('warn');return}
     U.folders=U.folders.filter(x=>x.id!==f.id);S.folder=null;saveFolders();renderFoldersPage();toast('Folder deleted. The sets inside were not deleted.')}
-  else if(a==='hand'){tone(1,.01,'sine',0,.0001);Hd.on?handOff():handOn()}
+  else if(a==='hand'){tone(1,.01,'sine',0,.0001);if(Hd.on)handOff();else{handOn();if(!store.get('kumpas.howSeen',false)){store.set('kumpas.howSeen',true);howtoModal()}}}
   else if(a==='sound'){soundOn=!soundOn;store.set('kumpas.sound',soundOn);soundUI();if(soundOn)sfx.ok()}
   else if(a==='full'){document.fullscreenElement?document.exitFullscreen().catch(()=>{}):document.documentElement.requestFullscreen().catch(()=>toast('Full screen is not available here.'))}
   else if(a==='filter'){S.filter=b.dataset.f;renderHome()}
   else if(a==='open'){const st=getSet(id);if(st&&isGuest()&&!guestSet(st))return loginGate('Log in free to play “'+st.title+'”.');if(st&&st.pro&&!isPro())return upgradeModal('“'+st.title+'” is a Pro set.');S.set=st;if(S.set){show('vModes');renderModes()}}
   else if(a==='acct'){U.user&&!U.user.isAnonymous?toggleAcctMenu():loginModal()}
   else if(a==='zoom')stepZoom(+b.dataset.d);
+  else if(a==='howto')howtoModal();
   else if(a==='teams')teamModal();
   else if(a==='tm-n'){const k=+b.dataset.n;if(k>2&&!isPro()){closeModal();return upgradeModal('Up to 6 teams is a Pro feature. Free plans can play with 2 teams.')}const cur=[...document.querySelectorAll('[data-tm]')].map(x=>x.value.trim());const c=teamCfg();store.set('kumpas.teams',{n:c.n,names:cur.length?cur:c.names});teamModal(k)}
   else if(a==='am-hist'){closeAcctMenu();go('history')}
