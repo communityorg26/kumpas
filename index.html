@@ -1073,7 +1073,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 
 /* ---------- Ready-made content ---------- */
 const BUILTIN=[
-{id:'b-fos',levels:['jhs','shs'],subject:'English',title:'Figures of Speech',prompt:'Which figure of speech is used?',items:[
+{id:'b-fos',pro:true,levels:['jhs','shs'],subject:'English',title:'Figures of Speech',prompt:'Which figure of speech is used?',items:[
 mk('“Her smile was as bright as the sun.”','Simile','Metaphor','Hyperbole','Irony'),
 mk('“Time is a thief.”','Metaphor','Simile','Personification','Alliteration'),
 mk('“The wind whispered through the trees.”','Personification','Onomatopoeia','Simile','Oxymoron'),
@@ -1154,7 +1154,7 @@ mk('Largest lake in the Philippines','Laguna de Bay','Lake Lanao','Taal Lake','L
 mk('Volcano in Albay famous for its near-perfect cone','Mayon Volcano','Taal Volcano','Mount Pinatubo','Kanlaon Volcano'),
 mk('Province where the Chocolate Hills are found','Bohol','Cebu','Leyte','Samar'),
 mk('About how many islands make up the Philippines?','About 7,641','About 1,500','About 3,000','About 12,000')]},
-{id:'b-plant',levels:['elem'],subject:'Science',title:'Parts of a Plant',prompt:'Which part of the plant is it?',items:[
+{id:'b-plant',pro:true,levels:['elem'],subject:'Science',title:'Parts of a Plant',prompt:'Which part of the plant is it?',items:[
 mk('Takes in water and nutrients from the soil','Roots','Leaves','Flower','Seed'),
 mk('Holds the plant up and carries water to the leaves','Stem','Roots','Fruit','Petals'),
 mk('Makes food for the plant using sunlight','Leaves','Roots','Stem','Seed'),
@@ -1189,7 +1189,7 @@ mk('Which word is a verb? “Birds fly in the sky.”','fly','birds','sky','the'
 mk('Which word is an adjective? “The tall tree fell.”','tall','tree','fell','the'),
 mk('A word that names a person, place, animal or thing','Noun','Verb','Adjective','Adverb'),
 mk('A word that describes a noun','Adjective','Verb','Noun','Preposition')]},
-{id:'b-fractions',levels:['elem'],subject:'Math',title:'Fractions for Kids',prompt:'',items:[
+{id:'b-fractions',pro:true,levels:['elem'],subject:'Math',title:'Fractions for Kids',prompt:'',items:[
 mk('What is 1/2 of 10?','5','2','10','20'),
 mk('Which is bigger?','1/2','1/4','1/8','1/10'),
 mk('Which fraction is equal to 1/2?','2/4','1/3','3/4','2/3'),
@@ -1207,7 +1207,7 @@ mk('Alin ang pandiwa? “Tumakbo nang mabilis ang aso.”','Tumakbo','mabilis','
 mk('Alin ang pang-uri? “Malaki ang bahay nila.”','Malaki','bahay','nila','ang'),
 mk('Alin ang panghalip? “Siya ay mabait na guro.”','Siya','mabait','guro','ay'),
 mk('Alin ang pangngalang pantangi?','Maynila','lungsod','paaralan','guro')]},
-{id:'b-cell',levels:['jhs'],subject:'Science',title:'The Cell',prompt:'Which part of the cell is it?',items:[
+{id:'b-cell',pro:true,levels:['jhs'],subject:'Science',title:'The Cell',prompt:'Which part of the cell is it?',items:[
 mk('The “powerhouse” that releases energy for the cell','Mitochondria','Nucleus','Ribosome','Vacuole'),
 mk('Controls the cell’s activities and holds the DNA','Nucleus','Cytoplasm','Cell wall','Chloroplast'),
 mk('Where photosynthesis happens in plant cells','Chloroplast','Mitochondria','Nucleus','Ribosome'),
@@ -1216,7 +1216,7 @@ mk('Rigid outer layer found in plant cells but not animal cells','Cell wall','Ce
 mk('Tiny structures that make proteins','Ribosomes','Vacuoles','Chloroplasts','Lysosomes'),
 mk('Jelly-like fluid that fills the cell','Cytoplasm','Nucleus','Cell wall','Chlorophyll'),
 mk('Stores water and food; very large in plant cells','Vacuole','Ribosome','Mitochondria','Nucleus')]},
-{id:'b-algebra',levels:['jhs'],subject:'Math',title:'Algebra Basics',prompt:'',items:[
+{id:'b-algebra',pro:true,levels:['jhs'],subject:'Math',title:'Algebra Basics',prompt:'',items:[
 mk('Solve: 2x + 3 = 11','x = 4','x = 7','x = 5','x = 3'),
 mk('Solve: x − 7 = 5','x = 12','x = 2','x = −2','x = 35'),
 mk('Solve: 3x = 21','x = 7','x = 18','x = 24','x = 63'),
@@ -1225,7 +1225,7 @@ mk('What is 3a when a = 4?','12','7','34','1'),
 mk('Multiply: (x + 2)(x + 3)','x² + 5x + 6','x² + 6x + 5','x² + 5','2x + 5'),
 mk('What is the slope of y = 2x + 1?','2','1','x','−2'),
 mk('Solve: x ÷ 4 = 2','x = 8','x = 6','x = 2','x = 0.5')]},
-{id:'b-story',levels:['jhs'],subject:'English',title:'Elements of a Story',prompt:'Which story element is it?',items:[
+{id:'b-story',pro:true,levels:['jhs'],subject:'English',title:'Elements of a Story',prompt:'Which story element is it?',items:[
 mk('The time and place where the story happens','Setting','Plot','Theme','Conflict'),
 mk('The sequence of events in the story','Plot','Setting','Point of view','Theme'),
 mk('The struggle between opposing forces','Conflict','Resolution','Setting','Climax'),
@@ -1234,7 +1234,7 @@ mk('How the conflict is solved at the end','Resolution','Climax','Rising action'
 mk('The central message or lesson of the story','Theme','Plot','Setting','Character'),
 mk('The perspective from which the story is told','Point of view','Theme','Setting','Climax'),
 mk('The main character of the story','Protagonist','Antagonist','Narrator','Author')]},
-{id:'b-excel',levels:['jhs','shs'],subject:'Computer',title:'Spreadsheet Basics',prompt:'',items:[
+{id:'b-excel',pro:true,levels:['jhs','shs'],subject:'Computer',title:'Spreadsheet Basics',prompt:'',items:[
 mk('Function that adds up numbers','SUM','AVERAGE','COUNT','MAX'),
 mk('Function that finds the average','AVERAGE','SUM','MIN','IF'),
 mk('Function that finds the highest value','MAX','MIN','SUM','COUNT'),
@@ -1243,7 +1243,7 @@ mk('The name of the cell in column B, row 3','B3','3B','C2','B:3'),
 mk('A horizontal line of cells','Row','Column','Range','Sheet'),
 mk('A vertical line of cells','Column','Row','Cell','Tab'),
 mk('Function that counts cells with numbers','COUNT','SUM','MAX','ROUND')]},
-{id:'b-earth',levels:['shs'],subject:'Science',title:'Earth and Life Science',prompt:'',items:[
+{id:'b-earth',pro:true,levels:['shs'],subject:'Science',title:'Earth and Life Science',prompt:'',items:[
 mk('The outermost layer of the Earth, where we live','Crust','Mantle','Outer core','Inner core'),
 mk('The hottest layer of the Earth','Inner core','Crust','Mantle','Lithosphere'),
 mk('Rock formed when magma or lava cools','Igneous rock','Sedimentary rock','Metamorphic rock','Fossil'),
@@ -1252,7 +1252,7 @@ mk('Rock changed by heat and pressure','Metamorphic rock','Igneous rock','Sedime
 mk('The theory that Earth’s outer shell is made of moving plates','Plate tectonics','Big Bang theory','Cell theory','Evolution'),
 mk('The basic unit of life','Cell','Atom','Tissue','Organ'),
 mk('How plants make food using sunlight','Photosynthesis','Respiration','Digestion','Transpiration')]},
-{id:'b-genmath',levels:['shs'],subject:'Math',title:'Functions and Interest',prompt:'',items:[
+{id:'b-genmath',pro:true,levels:['shs'],subject:'Math',title:'Functions and Interest',prompt:'',items:[
 mk('If f(x) = 2x + 1, what is f(3)?','7','6','5','9'),
 mk('The set of all possible inputs of a function','Domain','Range','Slope','Intercept'),
 mk('The set of all possible outputs of a function','Range','Domain','Origin','Asymptote'),
@@ -1261,7 +1261,7 @@ mk('If f(x) = x², what is f(−3)?','9','−9','6','−6'),
 mk('A relation where each input has exactly one output','Function','Equation','Inequality','Sequence'),
 mk('Simple interest formula','I = Prt','I = P + r + t','I = P/rt','I = P(1 + r)'),
 mk('Simple interest on ₱1,000 at 5% per year for 2 years','₱100','₱50','₱1,100','₱200')]},
-{id:'b-mil',levels:['shs'],subject:'Media Literacy',title:'Media and Information Literacy',prompt:'',items:[
+{id:'b-mil',pro:true,levels:['shs'],subject:'Media Literacy',title:'Media and Information Literacy',prompt:'',items:[
 mk('False information spread on purpose to deceive','Disinformation','Misinformation','Satire','Opinion'),
 mk('False information shared without meaning to deceive','Misinformation','Disinformation','Propaganda','Fact'),
 mk('Checking whether a claim is true','Fact-checking','Plagiarism','Copyright','Clickbait'),
@@ -1288,7 +1288,7 @@ mk('What is the mean of 2, 4 and 6?','4','6','12','3'),
 mk('What is the median of 3, 7 and 9?','7','3','9','6'),
 mk('Measures how spread out the data is from the mean','Standard deviation','Median','Mode','Frequency'),
 mk('A smaller group chosen to represent a population','Sample','Census','Parameter','Variable')]},
-{id:'b-const',levels:['college','shs'],subject:'Political Science',title:'The 1987 Philippine Constitution',prompt:'',items:[
+{id:'b-const',pro:true,levels:['college','shs'],subject:'Political Science',title:'The 1987 Philippine Constitution',prompt:'',items:[
 mk('The three branches of the Philippine government','Executive, Legislative, Judicial','National, Regional, Local','Senate, House, Cabinet','Civil, Military, Police'),
 mk('Term of the President of the Philippines','6 years, no reelection','4 years, one reelection','5 years, one reelection','6 years, one reelection'),
 mk('Number of senators in the Philippine Senate','24','12','30','48'),
