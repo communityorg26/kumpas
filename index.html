@@ -658,6 +658,7 @@ body.playing .top,#vPlay{zoom:1}
 .pod{display:grid;justify-items:center;gap:2px;min-width:110px;padding:12px 14px 0;border-radius:18px 18px 0 0;background:var(--tc);color:#fff;box-shadow:0 6px 0 #0003}
 .pod b{font:800 20px var(--disp)}.pod span{font:800 30px/1 var(--disp)}.pod i{font-style:normal;font:800 40px/1.4 var(--disp);opacity:.5}
 .pod.p0{order:2;min-height:170px}.pod.p1{order:1;min-height:135px}.pod.p2{order:3;min-height:110px}
+.tmRank{list-style:none;margin:14px auto 0;padding:0;max-width:380px;display:grid;gap:6px}.tmRank li{display:flex;gap:10px;align-items:center;background:#fff;color:#1f2937;border-radius:12px;padding:8px 14px;font:800 18px var(--disp)}.tmRank li span{flex:1;text-align:left}
 body.kiosk .mainNav,body.kiosk #acctBtn,body.kiosk [data-act=join],body.kiosk #acctMenu{display:none!important}
 body.kiosk .logo{pointer-events:none}
 .kPanel{display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:center;border-color:color-mix(in srgb,var(--plum) 40%,var(--line))}
@@ -1296,7 +1297,52 @@ mk('Minimum age to run for President','40','35','30','45'),
 mk('The article of the 1987 Constitution that holds the Bill of Rights','Article III','Article I','Article VII','Article X'),
 mk('The legislative branch of the Philippines is called','Congress','Cabinet','Supreme Court','Senate only'),
 mk('Head of the judicial branch','Chief Justice','President','Senate President','Ombudsman'),
-mk('Year the current Philippine Constitution was ratified','1987','1986','1935','1973')]}
+mk('Year the current Philippine Constitution was ratified','1987','1986','1935','1973')]},
+{id:'n-living',levels:['elem'],subject:'Science',title:'Living and Nonliving Things',prompt:'',items:[
+mk('Which is a living thing?','Dog','Rock','Chair','Water'),
+mk('Which is a nonliving thing?','Stone','Fish','Tree','Mango'),
+mk('Living things need this to grow','Food','Paint','Sand','Glass'),
+mk('Plants make their own food using','Sunlight','Rocks','Soil only','Metal'),
+mk('Which one can grow and reproduce?','Cat','Table','Pencil','Car'),
+mk('Which one is nonliving?','Bicycle','Bird','Bee','Frog'),
+mk('Living things breathe, grow and','Reproduce','Sleep forever','Melt','Shine'),
+mk('Which is a living thing found in water?','Fish','Pebble','Sand','Bottle')]},
+{id:'n-mult',levels:['elem'],subject:'Math',title:'Multiplication Facts',prompt:'',items:[
+mk('What is 3 × 4?','12','7','9','15'),
+mk('What is 5 × 6?','30','11','56','25'),
+mk('What is 2 × 9?','18','11','72','16'),
+mk('What is 7 × 3?','21','10','37','24'),
+mk('What is 4 × 8?','32','12','48','28'),
+mk('What is 6 × 6?','36','12','42','30'),
+mk('What is 9 × 5?','45','14','54','40'),
+mk('What is 8 × 7?','56','15','49','64')]},
+{id:'n-keyboard',levels:['elem','jhs'],subject:'Computer',title:'Keyboard Basics',prompt:'',items:[
+mk('Which key removes the character before the cursor?','Backspace','Enter','Shift','Tab'),
+mk('Which key starts a new line?','Enter','Space','Caps Lock','Esc'),
+mk('Which key adds a space?','Spacebar','Shift','Ctrl','Alt'),
+mk('Which key turns on capital letters?','Caps Lock','Tab','Delete','Insert'),
+mk('Which key moves the cursor to the next field or indent?','Tab','Esc','Print Screen','Home'),
+mk('Which key cancels an action or closes a menu?','Esc','Enter','Shift','Backspace'),
+mk('Which key copies selected text on most computers?','Ctrl + C','Ctrl + X','Ctrl + V','Ctrl + Z'),
+mk('Which key pastes copied text on most computers?','Ctrl + V','Ctrl + C','Ctrl + Z','Ctrl + S')]},
+{id:'n-symbols',levels:['elem'],subject:'Araling Panlipunan',title:'Philippine National Symbols',prompt:'',items:[
+mk('The national flower of the Philippines','Sampaguita','Rose','Orchid','Sunflower'),
+mk('The national bird of the Philippines','Philippine Eagle','Maya','Parrot','Pigeon'),
+mk('The national tree of the Philippines','Narra','Mango','Coconut','Acacia'),
+mk('The national animal of the Philippines','Carabao','Tamaraw','Horse','Cow'),
+mk('The national fish of the Philippines','Bangus','Tilapia','Tuna','Salmon'),
+mk('The national anthem of the Philippines is called','Lupang Hinirang','Bayang Magiliw','Ang Bayan Ko','Pilipinas Kong Mahal'),
+mk('The national hero of the Philippines','Jose Rizal','Andres Bonifacio','Emilio Aguinaldo','Apolinario Mabini'),
+mk('The national colors of the Philippines are blue, red, white and','Yellow','Green','Black','Orange')]},
+{id:'n-synant',levels:['elem','jhs'],subject:'English',title:'Synonyms and Antonyms',prompt:'',items:[
+mk('A synonym of “happy” is','Glad','Sad','Angry','Tired'),
+mk('An antonym of “hot” is','Cold','Warm','Spicy','Heavy'),
+mk('A synonym of “big” is','Large','Tiny','Thin','Short'),
+mk('An antonym of “begin” is','End','Start','Open','Build'),
+mk('A synonym of “quick” is','Fast','Slow','Late','Soft'),
+mk('An antonym of “brave” is','Scared','Strong','Kind','Bold'),
+mk('A synonym of “smart” is','Clever','Silly','Lazy','Plain'),
+mk('An antonym of “full” is','Empty','Heavy','Wide','Round')]}
 ];
 if(Array.isArray(window.KUMPAS_MORE))BUILTIN.push(...window.KUMPAS_MORE.filter(x=>x&&x.id&&Array.isArray(x.items)&&!BUILTIN.some(b=>b.id===x.id)));
 const LEVELS=[{k:'elem',name:'Elementary',sub:'Grades 1–6'},{k:'jhs',name:'Junior High',sub:'Grades 7–10'},{k:'shs',name:'Senior High',sub:'Grades 11–12'},{k:'college',name:'College',sub:''}];
@@ -1589,11 +1635,11 @@ function endGame(correct,total){
   cleanup();S.qnav=null;qnavUI();S.ended=true;{const tp=$('#turnPop');if(tp)tp.remove()}
   let head,sub,st=0;
   if(S.tm){const t=S.tm,ord=t.names.map((n,k)=>({n,k,s:t.score[k]})).sort((a,b)=>b.s-a.s),top=ord.filter(x=>x.s===ord[0].s);
-    head=top.length>1?'It’s a tie!':ord[0].n+' win!';sub=ord.map((x,r)=>`${r+1}. ${x.n} · ${x.s}`).join('   ');S.tmEnd=ord}
+    head=top.length>1?'It’s a tie!':ord[0].n+' win!';sub='';S.tmEnd=ord}
   else if(two()){const[a,b]=S.scores;head=a===b?'It’s a tie!':(a>b?'Red':'Blue')+' wins!';sub=`Red ${a} points · Blue ${b} points`}
   else{const r=total?correct/total:0;st=r>=1?3:r>=.7?2:r>=.4?1:0;head=S.scores[0]+' points';sub=correct+' of '+total+' correct'}
   const star=(x,on)=>`<path transform="translate(${x} 0)" d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29L8 37l29-4z" fill="${on?'#ffc21a':'#ffffff00'}" stroke="${on?'#e0a400':'currentColor'}" stroke-opacity="${on?1:.3}" stroke-width="4" stroke-linejoin="round"/>`;
-  stage().innerHTML=`<div class="end">${S.tm?`<div class="tmPodium">${S.tmEnd.slice(0,3).map((x,r)=>`<div class="pod p${r}" style="--tc:${TEAM_COLS[x.k]}"><b>${esc(x.n)}</b><span>${x.s}</span><i>${r+1}</i></div>`).join('')}</div>`:two()?'':`<div class="stars"><svg viewBox="0 0 300 96">${star(0,st>0)}${star(100,st>1)}${star(200,st>2)}</svg></div>`}
+  stage().innerHTML=`<div class="end">${S.tm?`<div class="tmPodium">${S.tmEnd.slice(0,3).map((x,r)=>`<div class="pod p${r}" style="--tc:${TEAM_COLS[x.k]}"><b>${esc(x.n)}</b><span>${x.s}</span><i>${r+1}</i></div>`).join('')}</div>${S.tm.names&&S.tmEnd.length>3?`<ol class="tmRank">${S.tmEnd.map((x,r)=>`<li><b>${r+1}</b><span style="color:${TEAM_COLS[x.k]}">${esc(x.n)}</span><b>${x.s}</b></li>`).join('')}</ol>`:''}`:two()?'':`<div class="stars"><svg viewBox="0 0 300 96">${star(0,st>0)}${star(100,st>1)}${star(200,st>2)}</svg></div>`}
   <h2>${head}</h2><p>${sub}</p>
   <div class="row" style="justify-content:center;margin-top:8px">${S.kiosk?`<button class="big" data-act="k-next">Done · next student</button>`:`<button class="big" data-act="again">Play again</button><button class="big alt" data-act="modes">Another game</button><button class="big alt" data-act="home">All sets</button>`}</div></div>`;
   setProg('Finished');sfx.win();recordResult(correct,total);
