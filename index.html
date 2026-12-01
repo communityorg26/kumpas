@@ -3332,12 +3332,30 @@ async function openResults(){
   try{await loadSessions()}catch(e){console.error(e);toast('Could not load your results.')}
   if($('#vResults').classList.contains('show'))renderResults(false);
 }
+function resBar(){
+  const sel=S.ressel||[];
+  return `<div class="hBar"><button class="mini" data-act="res-selall">${sel.length&&sel.length===U.sessions.length?'Clear selection':'Select all'}</button>${sel.length?`<button class="mini hDel" data-act="res-delsel" style="width:auto;padding:6px 12px">Delete selected (${sel.length})</button>`:''}</div>`;
+}
+async function deleteSessions(codes){
+  for(const code of codes){
+    const ref=U.db.collection('sessions').doc(code);
+    for(const sub of ['players','results']){
+      const snap=await ref.collection(sub).get();
+      for(let i=0;i<snap.docs.length;i+=400){
+        const batch=U.db.batch();
+        snap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));
+        await batch.commit();
+      }
+    }
+    await ref.delete();
+  }
+}
 function renderResults(loading){
   const when=t=>{const m=tsMs(t);return m?new Date(m).toLocaleString([], {month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):''};
   const gname=k=>(MODES.find(m=>m.k===k)||{name:k}).name;
   $('#vResults').innerHTML=`<div class="wrap"><button class="btn alt" data-act="home">← Home</button>
   <div class="mHead"><h1>My Results</h1><p>Every game code you share gets a report. Open one to see each student’s score, or download it.</p></div>
-  ${loading?'<p class="small">Loading…</p>':U.sessions.length?`<ul class="resList">${U.sessions.map(h=>`<li><button class="resRow" data-act="host-view" data-id="${esc(h.code)}"><span class="resMain"><b>${esc(h.set.title)}</b><span>${esc(gname(h.mode))} · ${esc(when(h.createdAt))}</span></span><span class="resCode">${esc(fmtCode(h.code))}</span><i class="plan st ${h.open?'pro':''}">${h.open?'Open':'Ended'}</i><span class="resGo">View report →</span></button></li>`).join('')}</ul>`
+  ${loading?'<p class="small">Loading…</p>':U.sessions.length?`${resBar()}<ul class="resList">${U.sessions.map(h=>`<li><input type="checkbox" class="hChk" data-act="res-tick" data-id="${esc(h.code)}" ${(S.ressel||[]).includes(h.code)?'checked':''} aria-label="Select ${esc(h.set.title)}"><button class="resRow" data-act="host-view" data-id="${esc(h.code)}"><span class="resMain"><b>${esc(h.set.title)}</b><span>${esc(gname(h.mode))} · ${esc(when(h.createdAt))}</span></span><span class="resCode">${esc(fmtCode(h.code))}</span><i class="plan st ${h.open?'pro':''}">${h.open?'Open':'Ended'}</i><span class="resGo">View report →</span></button></li>`).join('')}</ul>`
   :'<div class="empty">No results yet. Open a set, choose <b>Assign with a game code</b>, and share the code with your students. Their scores show up here.</div>'}</div>`;
 }
 function downloadReport(h){
@@ -3581,6 +3599,10 @@ document.addEventListener('click',e=>{
   else if(a==='folder-ren'){const f=U.folders.find(x=>x.id===S.folder);if(f)openModal(`<h2>Rename folder</h2><form id="renFolder" class="nfForm"><input id="rfName" maxlength="40" value="${esc(f.name)}" aria-label="Folder name"><button class="btn" type="submit">Save</button></form>`)}
   else if(a==='qnext'){if(S.qnav)S.qnav.next()}
   else if(a==='qprev'){if(S.qnav)S.qnav.prev()}
+  else if(a==='res-tick'){const s=new Set(S.ressel||[]);s.has(id)?s.delete(id):s.add(id);S.ressel=[...s];renderResults(false)}
+  else if(a==='res-selall'){const all=U.sessions.map(h=>h.code);S.ressel=(S.ressel||[]).length===all.length?[]:all;renderResults(false)}
+  else if(a==='res-delsel'){const sel=S.ressel||[];if(!sel.length)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete '+sel.length+' for good';b.classList.add('warn');return}
+    b.disabled=true;deleteSessions(sel).then(()=>{U.sessions=U.sessions.filter(h=>!sel.includes(h.code));S.ressel=[];renderResults(false);toast('Deleted '+sel.length+' game report(s).')}).catch(err=>{console.error(err);b.disabled=false;toast('Could not delete everything. Try again.')})}
   else if(a==='hist-tick'){const s=new Set(S.hsel||[]);s.has(id)?s.delete(id):s.add(id);S.hsel=[...s];renderHistory()}
   else if(a==='hist-selall'){const q=(S.hq||'').toLowerCase(),vis=histList().filter(r=>!q||(r.title||'').toLowerCase().includes(q)).map(r=>r.h);const every=vis.length&&vis.every(h=>(S.hsel||[]).includes(h));S.hsel=every?[]:vis;renderHistory()}
   else if(a==='hist-delsel'){const sel=S.hsel||[];if(!sel.length)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete '+sel.length;b.classList.add('warn');return}
