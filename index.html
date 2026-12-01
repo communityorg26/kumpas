@@ -782,6 +782,10 @@ body.kiosk .logo{pointer-events:none}
 .ship .frogSvg{filter:drop-shadow(0 0 8px #74c0fc88)}
 .ship .fire{opacity:.5}.ship.thrust .fire{opacity:1;animation:blink .15s infinite}
 body.noRing .cur{opacity:0!important}
+.ordRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:4px 0 14px}.ordRow>span{font-weight:800}.ordRow small{color:var(--soft);font-weight:600;flex-basis:100%}
+.ordSw{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 6px 6px;font:800 14px var(--body)}
+.ordSw i{width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}.ordSw i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .2s}
+.ordSw.on{border-color:var(--leaf)}.ordSw.on i{background:var(--leaf)}.ordSw.on i::after{transform:translateX(14px)}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -1578,7 +1582,8 @@ const SPK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><p
 const AUDP=new Audio();
 function playAud(src){try{if(TTS.ok)speechSynthesis.cancel();AUDP.pause();AUDP.src=src;AUDP.currentTime=0;AUDP.play().catch(()=>{})}catch(e){}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.aBtn');if(!a||!a.dataset.src)return;e.stopPropagation();e.preventDefault();playAud(a.dataset.src)},true);
-function optsOf(it){return shuffle(it.c.map((t,k)=>({t,ok:k===it.a})))}
+function optsOf(it){const o=it.c.map((t,k)=>({t,ok:k===it.a}));return S.set&&S.set.order&&S.set.order.a===false?o:shuffle(o)}
+const qOrder=a=>S.set&&S.set.order&&S.set.order.q===false?a.slice():shuffle(a);
 function promptHTML(){return S.set.prompt?`<p class="prompt">${esc(S.set.prompt)}</p>`:''}
 function endGame(correct,total){
   cleanup();S.qnav=null;qnavUI();S.ended=true;{const tp=$('#turnPop');if(tp)tp.remove()}
@@ -1638,14 +1643,14 @@ function board(host,{head,opts,cls,timed,explain,onDone}){
 /* ---------- Games ---------- */
 const GAMES={
 quiz(){
-  const list=shuffle(S.set.items);let i=0,correct=0;
+  const list=qOrder(S.set.items);let i=0,correct=0;
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{if((i=NAV.pick(i))<0)return endGame(correct,list.length);const it=list[i];setProg('Question '+(i+1)+' of '+list.length);
     board(stage(),{head:`${qPic(it)}<h2 class="q">${esc(it.q)}</h2>`,opts:optsOf(it),timed:true,explain:'The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}})};
   next();
 },
 tf(){
-  const list=shuffle(S.set.items);let i=0,correct=0;
+  const list=qOrder(S.set.items);let i=0,correct=0;
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
@@ -1657,7 +1662,7 @@ tf(){
   next();
 },
 match(){
-  const all=shuffle(S.set.items),pages=[];for(let i=0;i<all.length;i+=5)pages.push(all.slice(i,i+5));
+  const all=qOrder(S.set.items),pages=[];for(let i=0;i<all.length;i+=5)pages.push(all.slice(i,i+5));
   if(pages.length>1&&pages[pages.length-1].length<2){pages[pages.length-2].push(...pages.pop())}
   let pi=0,miss=0,matched=0;
   const NAV=qNav(()=>pages.length,()=>pi,v=>{pi=v},()=>next(),'rounds');
@@ -1716,7 +1721,7 @@ wheel(){
   draw();
 },
 pop(){
-  const list=shuffle(S.set.items);let i=0,correct=0,bl=[],last=0,W=0,H=0;
+  const list=qOrder(S.set.items);let i=0,correct=0,bl=[],last=0,W=0,H=0;
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
     cancelAnimationFrame(raf);
@@ -1749,7 +1754,7 @@ pop(){
   next();
 },
 catch(){
-  const list=shuffle(S.set.items);let i=0,correct=0;
+  const list=qOrder(S.set.items);let i=0,correct=0;
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
     cancelAnimationFrame(raf);
@@ -1792,7 +1797,7 @@ catch(){
   next();
 },
 mole(){
-  const list=shuffle(S.set.items);let i=0,correct=0;
+  const list=qOrder(S.set.items);let i=0,correct=0;
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
   const next=()=>{
     if((i=NAV.pick(i))<0)return endGame(correct,list.length);
@@ -1820,7 +1825,7 @@ mole(){
   next();
 },
 memory(){
-  const all=shuffle(S.set.items),pages=[];for(let k=0;k<all.length;k+=6)pages.push(all.slice(k,k+6));
+  const all=qOrder(S.set.items),pages=[];for(let k=0;k<all.length;k+=6)pages.push(all.slice(k,k+6));
   if(pages.length>1&&pages[pages.length-1].length<2)pages[pages.length-2].push(...pages.pop());
   let pi=0,tries=0,found=0;
   const NAV=qNav(()=>pages.length,()=>pi,v=>{pi=v},()=>next(),'rounds');
@@ -1844,7 +1849,7 @@ memory(){
   next();
 },
 flash(){
-  let queue=shuffle(S.set.items).map(it=>({it,seen:0})),known=0;const total=queue.length;
+  let queue=qOrder(S.set.items).map(it=>({it,seen:0})),known=0;const total=queue.length;
   const next=()=>{
     if(!queue.length)return endGame(known,total);
     const cur=queue[0],it=cur.it;let flipped=false;
@@ -1862,7 +1867,7 @@ spell(){
   /* Spell It: put the scrambled letters in order to spell the answer */
   const LET=/[\p{L}\p{N}]/u;
   let list=shuffle(S.set.items.filter(it=>{const n=[...answerOf(it)].filter(ch=>/\p{L}/u.test(ch)).length;return n>=2&&n<=16&&!/\d/.test(answerOf(it))}));
-  if(!list.length)list=shuffle(S.set.items);
+  if(!list.length)list=qOrder(S.set.items);
   let i=0,correct=0;const freeHear=S.set.game==='spell'||/spell/i.test((S.set.title||'')+' '+(S.set.subject||''))||S.set.items.some(x=>x.q==='Listen and spell the word.');
   const fil=/filipino|tagalog/i.test(S.set.subject||'');
   const say=t=>speak(t,fil);
@@ -1921,7 +1926,7 @@ guess(){
   /* Word Guess: pick letters to uncover the answer before the balloons run out */
   const LET=/[\p{L}\p{N}]/u,norm=ch=>ch.toLocaleUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   let list=shuffle(S.set.items.filter(it=>{const n=[...answerOf(it)].filter(ch=>/\p{L}/u.test(ch)).length;return n>=2&&n<=22&&!/\d/.test(answerOf(it))}));
-  if(!list.length)list=shuffle(S.set.items);
+  if(!list.length)list=qOrder(S.set.items);
   let i=0,correct=0;
   const LIVES=6,BC=['#ef4a2f','#1f8fe8','#ffc21a','#11a464','#7c3aed','#ff8fa3'];
   const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
@@ -1962,7 +1967,7 @@ guess(){
 },
 drag(){
   /* Drag & Drop: drag each answer into the blank of its question */
-  const all=shuffle(S.set.items),pages=[];for(let i=0;i<all.length;i+=3)pages.push(all.slice(i,i+3));
+  const all=qOrder(S.set.items),pages=[];for(let i=0;i<all.length;i+=3)pages.push(all.slice(i,i+3));
   if(pages.length>1&&pages[pages.length-1].length<2)pages[pages.length-2].push(...pages.pop());
   let pi=0,right=0,miss=0;
   const NAV=qNav(()=>pages.length,()=>pi,v=>{pi=v},()=>next(),'rounds');
@@ -1996,7 +2001,7 @@ drag(){
 },
 box(){
   /* Open the Box: pick a numbered box, answer what is inside */
-  const items=shuffle(S.set.items).slice(0,24),state=items.map(()=>null);let correct=0;
+  const items=qOrder(S.set.items).slice(0,24),state=items.map(()=>null);let correct=0;
   const cols=['#ef4a2f','#1f8fe8','#ffc21a','#11a464','#7c3aed','#0b9aab'];
   const gift=(k,st)=>`<svg viewBox="0 0 100 90" aria-hidden="true"><rect x="10" y="34" width="80" height="52" rx="6" fill="${cols[k%6]}"/><rect x="10" y="34" width="80" height="10" fill="#0002"/><rect x="44" y="34" width="12" height="52" fill="#fff" opacity=".85"/>
     <g class="lid"><rect x="4" y="20" width="92" height="18" rx="5" fill="${cols[k%6]}"/><rect x="4" y="20" width="92" height="6" rx="3" fill="#fff" opacity=".3"/><rect x="44" y="20" width="12" height="18" fill="#fff" opacity=".85"/><path d="M50 20C38 2 24 8 32 16c4 4 12 4 18 4M50 20C62 2 76 8 68 16c-4 4-12 4-18 4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg>`;
@@ -2055,7 +2060,7 @@ search(){
 race(){
   /* Team Race: split screen, every team answers the same question at the same time */
   const kind=S.mode,cfg=teamCfg(),max=kind==='tug'?2:isPro()?4:2;let n=Math.min(Math.max(2,cfg.n),max);
-  const list=shuffle(S.set.items),tm={n,names:cfg.names.slice(0,n),score:Array(n).fill(0),turn:-1,started:true};S.tm=tm;
+  const list=qOrder(S.set.items),tm={n,names:cfg.names.slice(0,n),score:Array(n).fill(0),turn:-1,started:true};S.tm=tm;
   let i=0,round=null,swap=store.get('kumpas.raceSwap',1),T=20000;const per=Array(n).fill(0);
   S.race={n,active:false};setHands();renderScore();
   const GOAL=kind==='tug'?4:Math.min(6,Math.max(3,list.length)),pos=Array(n).fill(0);let rope=0,won=null;
@@ -2227,7 +2232,7 @@ tug(){return GAMES.race()},
 fruit(){return GAMES.race()},
 rocket(){return GAMES.race()},
 rapid(){
-  const list=shuffle(S.set.items),T=60000,t0=performance.now();let i=0,correct=0,answered=0,over=false;
+  const list=qOrder(S.set.items),T=60000,t0=performance.now();let i=0,correct=0,answered=0,over=false;
   const finish=()=>{if(over)return;over=true;endGame(correct,Math.max(answered,1))};
   const next=()=>{
     if(over)return;if(i>=list.length)return finish();teamTurn();
@@ -2261,8 +2266,8 @@ const FMT_INFO={
 };
 const isTF=it=>it.c.length===2&&it.c[0]==='True'&&it.c[1]==='False';
 function openEditor(src,asCopy){
-  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),game:src.game||'',items:src.items.map(it=>({q:/^(Listen and spell the word\.|What is in the picture\?|Listen\. What is it\?)$/.test(it.q)?'':it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a,img:it.img||'',aud:it.aud||''}))}
-    :{id:null,title:'',subject:'',prompt:'',level:(S.level&&S.level!=='all')?S.level:'',visibility:'public',game:'',items:[blank(),blank(),blank()]};
+  ed=src?{id:asCopy?null:src.id,title:src.title+(asCopy?' (my copy)':''),subject:src.subject||'',prompt:src.prompt||'',level:src.level||(levelsOf(src)[0]||''),visibility:asCopy?'public':(src.visibility||'public'),game:src.game||'',order:{q:!(src.order&&src.order.q===false),a:!(src.order&&src.order.a===false)},items:src.items.map(it=>({q:/^(Listen and spell the word\.|What is in the picture\?|Listen\. What is it\?)$/.test(it.q)?'':it.q,c:[0,1,2,3].map(k=>it.c[k]||''),a:it.a,img:it.img||'',aud:it.aud||''}))}
+    :{id:null,title:'',subject:'',prompt:'',level:(S.level&&S.level!=='all')?S.level:'',visibility:'public',game:'',order:{q:true,a:true},items:[blank(),blank(),blank()]};
   ed.folder=null;ed.step=src?'items':'pick';show('vEdit');renderEditor();
 }
 function setEdGame(g){
@@ -2309,6 +2314,10 @@ function renderEditor(){
   <div class="edGame" style="--mc:${gm?MODE_COL[gm.k]:'var(--blue)'}"><i>${gm?PICT[gm.k]:'<b class="gpAny">★</b>'}</i><span><small>Game</small><b>${gm?esc(gm.name):'Any game'}</b><em>${esc(also)}</em></span><button class="btn alt" data-act="ed-change">Change game</button></div>
   <p class="err" id="edErr"></p>
   <p class="small edHint">${esc(F.hint)}</p>
+  <div class="ordRow"><span>Order</span>
+    <button class="ordSw${ed.order.q?' on':''}" data-act="ed-shq" role="switch" aria-checked="${ed.order.q}"><i></i>Shuffle ${word}</button>
+    ${fmt==='mc'?`<button class="ordSw${ed.order.a?' on':''}" data-act="ed-sha" role="switch" aria-checked="${ed.order.a}"><i></i>Shuffle answer choices</button>`:''}
+    <small>${ed.order.q?'A new order every game.':'Played in the order you typed them.'}${fmt==='mc'&&!ed.order.a?' Answers stay in the order you typed them.':''}</small></div>
   <details class="panel quick"><summary>Quick add: paste many at once</summary>
     <p>One per line:<br><code>${esc(F.quick)}</code></p>
     <textarea id="edQuick" rows="6" placeholder="${esc(F.ph)}"></textarea>
@@ -2425,7 +2434,7 @@ function checkItems(){
   return items;
 }
 function finishSave(items){
-  const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',game:ed.game||'',items,visibility:ed.visibility==='private'?'private':'public'};
+  const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',game:ed.game||'',...((!ed.order.q||(FMT_OF(ed.game)==='mc'&&!ed.order.a))?{order:{q:!!ed.order.q,a:FMT_OF(ed.game)==='mc'?!!ed.order.a:true}}:{}),items,visibility:ed.visibility==='private'?'private':'public'};
   const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
   saveCustom([set]);
   const fd=ed.folder&&U.folders.find(x=>x.id===ed.folder);
@@ -2668,11 +2677,11 @@ async function onUser(u){
 }
 function localSets(){const v=store.get('kumpas.sets.v1',[]);return Array.isArray(v)?v:[]}
 function newId(){const r=new Uint32Array(2);crypto.getRandomValues(r);return'u'+Date.now().toString(36)+r[0].toString(36)}
-function fromDoc(id,d){return{id,title:d.title,subject:d.subject||'',prompt:d.prompt||'',level:d.level||'',game:typeof d.game==='string'?d.game:'',items:Array.isArray(d.items)?d.items:[],visibility:d.visibility==='private'?'private':'public',ownerName:d.ownerName||''}}
+function fromDoc(id,d){return{id,title:d.title,subject:d.subject||'',prompt:d.prompt||'',level:d.level||'',game:typeof d.game==='string'?d.game:'',order:d.order&&typeof d.order==='object'?{q:d.order.q!==false,a:d.order.a!==false}:null,items:Array.isArray(d.items)?d.items:[],visibility:d.visibility==='private'?'private':'public',ownerName:d.ownerName||''}}
 function saveCloud(changed=[],removed=[]){
   const db=U.db,uid=U.user.uid,b=db.batch(),ts=firebase.firestore.FieldValue.serverTimestamp();
   b.set(db.collection('libraries').doc(uid),{ids:custom.map(x=>x.id),updatedAt:ts});
-  changed.forEach(st=>b.set(db.collection('sets').doc(st.id),{ownerId:uid,ownerName:U.user.displayName||'Kumpas user',title:st.title,subject:st.subject||'',prompt:st.prompt||'',level:st.level||'',game:st.game||'',
+  changed.forEach(st=>b.set(db.collection('sets').doc(st.id),{ownerId:uid,ownerName:U.user.displayName||'Kumpas user',title:st.title,subject:st.subject||'',prompt:st.prompt||'',level:st.level||'',game:st.game||'',...(st.order?{order:{q:!!st.order.q,a:!!st.order.a}}:{}),
     items:st.items.map(it=>Object.assign({q:it.q,c:it.c.slice(),a:it.a},it.img?{img:it.img}:{},it.aud?{aud:it.aud}:{})),visibility:st.visibility==='private'?'private':'public',updatedAt:ts}));
   removed.forEach(id=>b.delete(db.collection('sets').doc(id)));
   return b.commit().then(()=>{U.communityLoaded=false})
@@ -2986,7 +2995,7 @@ const canCreate=()=>!!U.user&&['teacher','parent','other'].includes(U.role);
 const isTeacher=()=>!!U.user&&U.role==='teacher';
 const classLimit=()=>isMax()?MAX_CLASS_LIMIT:isPro()?PRO_CLASS_LIMIT:FREE_CLASS_LIMIT;
 const now=()=>firebase.firestore.FieldValue.serverTimestamp();
-const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',game:s.game||'',items:s.items.map(it=>Object.assign({q:it.q,c:it.c.slice(),a:it.a},it.img?{img:it.img}:{},it.aud?{aud:it.aud}:{}))});
+const cleanSet=s=>({id:s.id,title:s.title,subject:s.subject||'',prompt:s.prompt||'',game:s.game||'',...(s.order?{order:{q:!!s.order.q,a:!!s.order.a}}:{}),items:s.items.map(it=>Object.assign({q:it.q,c:it.c.slice(),a:it.a},it.img?{img:it.img}:{},it.aud?{aud:it.aud}:{}))});
 const userName=()=>U.user.isAnonymous?(S.playerName||'Player'):(U.user.displayName||U.user.email||'Student').trim();
 let roleResolve=null;
 function pickRole(){return new Promise(res=>{roleResolve=res;openModal(`<h2>Welcome to Kumpas!</h2><p>Who will use this account? This sets up the right tools for you.</p>
@@ -3660,6 +3669,8 @@ document.addEventListener('click',e=>{
   else if(a==='ed-del'){ed.items.splice(+b.dataset.i,1);if(!ed.items.length)ed.items.push(blank());renderEditor()}
   else if(a==='ed-quick')quickAdd();
   else if(a==='ed-save'||a==='ed-publish')saveEditor();
+  else if(a==='ed-shq'){ed.order.q=!ed.order.q;renderEditor()}
+  else if(a==='ed-sha'){ed.order.a=!ed.order.a;renderEditor()}
   else if(a==='ed-change'){ed.step='pick';renderEditor();window.scrollTo(0,0)}
   else if(a==='ed-back'){ed.step='items';renderEditor();window.scrollTo(0,0)}
   else if(a==='ed-cancel'){if(REC)REC.stop();const back=ed&&ed.folder;ed=null;if(back){show('vFolders');renderFoldersPage()}else{show('vHome');renderHome()}}
