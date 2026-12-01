@@ -1060,7 +1060,7 @@ const PRICES={pro:4,max:8},PRICE_CUR='$',PRICE_PER='month';
 const PAY_LINKS={pro:'https://paypal.me/kumpasclassgame/4USD',max:'https://paypal.me/kumpasclassgame/8USD'};
 const payOn=pl=>!!PAY_LINKS[pl];
 const priceTxt=pl=>PRICE_CUR+PRICES[pl];
-const UPGRADE_NOTE='Pay with a Visa or Mastercard, GCash, Maya or online banking. Use the same email as your Kumpas account. Your plan turns on as soon as the Kumpas team sees your payment.';
+const UPGRADE_NOTE='Pay with PayPal (a PayPal account or a card). Use the same email as your Kumpas account. Your plan turns on once the Kumpas team confirms your payment.';
 const UPGRADE_NOTE_REQ='Send a request and the Kumpas team will contact you to set up payment and turn on your plan.';
 /* ===================================================== */
 {
@@ -2934,7 +2934,7 @@ function upgradeModal(reason){
     <div class="planCard max"><b>Max</b><span class="pcPrice">${priceTxt('max')}<small> / ${PRICE_PER}</small></span><ul><li>Everything in Pro</li>${st?'':`<li>Up to ${MAX_SET_LIMIT} of your own sets</li>`}${tc?`<li>Up to ${MAX_CLASS_LIMIT} classes</li>`:''}<li>Up to ${MAX_FOLDERS} private folders</li>${st?'':`<li>Up to ${MAX_ITEMS} questions in one set</li>`}</ul>${btn('max')}</div>
   </div>
   <p class="small planTerm"><b>Plans last 1 month.</b> Renew every month to keep yours. Want a different plan? Pick it above; the new plan starts a fresh month. If you don’t renew, your account goes back to Free on the end date. Your sets are kept.</p>
-  <p class="small payNote">${payOn('pro')||payOn('max')?`<span class="payIcons" aria-hidden="true"><i>VISA</i><i>Mastercard</i><i>GCash</i><i>Maya</i></span>`:''}${esc(payOn('pro')||payOn('max')?UPGRADE_NOTE:UPGRADE_NOTE_REQ)}</p>
+  <p class="small payNote">${payOn('pro')||payOn('max')?`<span class="payIcons" aria-hidden="true"><i>PayPal</i></span>`:''}${esc(payOn('pro')||payOn('max')?UPGRADE_NOTE:UPGRADE_NOTE_REQ)}</p>
   ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>':U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}`);
 }
 async function requestPro(plan,paying){
