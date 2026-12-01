@@ -768,6 +768,19 @@ body.kiosk .logo{pointer-events:none}
 .hwItem{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--blue) 6%,var(--card))}
 .hwItem i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--blue);color:#fff}
 .hwItem b{font:800 16px var(--disp)}.hwItem p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.space{position:relative;flex:1;min-height:clamp(240px,44vh,560px);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 80% 15%,#3b5bdb33,transparent 40%),linear-gradient(#0b0f3a,#1c1f5e 60%,#364fc7);touch-action:none;cursor:crosshair}
+.space .stars{position:absolute;inset:-50% 0 0;background:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 70%,#fff,transparent),radial-gradient(2px 2px at 55% 35%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 80%,#fff,transparent),radial-gradient(2px 2px at 90% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 90%,#fff,transparent);background-size:100% 50%;animation:starfall 6s linear infinite}
+@keyframes starfall{to{transform:translateY(50%)}}
+.planet{position:absolute;width:clamp(64px,7.5vw,112px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:grid;place-items:center;padding:8px;text-align:center;box-shadow:inset -8px -10px 0 #0003,0 0 0 4px #ffffff30;transition:transform .3s,opacity .3s}
+.planet b{font:800 clamp(10px,1.05vw,16px)/1.05 var(--body);color:#fff;text-shadow:0 1px 2px #0008;overflow-wrap:normal;hyphens:auto}
+.planet.p0{background:radial-gradient(circle at 35% 30%,#ff8787,#e03131)}.planet.p1{background:radial-gradient(circle at 35% 30%,#74c0fc,#1971c2)}.planet.p2{background:radial-gradient(circle at 35% 30%,#ffd43b,#f08c00)}.planet.p3{background:radial-gradient(circle at 35% 30%,#b197fc,#7048e8)}
+.planet.p2 b{color:#2b1d00;text-shadow:none}
+.planet.p0::after,.planet.p3::after{content:"";position:absolute;inset:38% -14%;border-radius:50%;border:3px solid #ffffff70;transform:rotate(-16deg)}
+.planet.hit,.planet.right{box-shadow:0 0 0 6px var(--leaf),0 0 30px #8ce99a}.planet.hit{transform:translate(-50%,-50%) scale(1.15)}
+.planet.boom{opacity:0;transform:translate(-50%,-50%) scale(1.8)}
+.ship{position:absolute;width:clamp(38px,4.2vw,60px);transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.ship .frogSvg{filter:drop-shadow(0 0 8px #74c0fc88)}
+.ship .fire{opacity:.5}.ship.thrust .fire{opacity:1;animation:blink .15s infinite}
 .fActs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}.fActs .btn{display:inline-flex;align-items:center;gap:8px}
 .afSearch{width:100%;margin:4px 0 10px}.afList{max-height:52vh;overflow:auto}
 .edIn{display:flex;align-items:center;gap:6px;font:700 15px var(--body);color:var(--soft);margin-top:4px}.edIn svg{width:18px;height:18px}
@@ -2047,7 +2060,7 @@ race(){
     car:['Car Race','Answer signs come down the road. Steer your car into the lane with the right answer: move your hand left and right (or slide your finger). First team to the finish wins!'],
     fruit:['Fruit Catch','Fruit with answers falls from the tree. Move your basket under the right one: move your hand left and right (or slide your finger). First full basket wins!'],
     frog:['Frog Jump','Lily pads with answers float past. Close your hand (or tap) to jump onto the pad with the right answer. First frog across wins!'],
-    rocket:['Rocket Race','Answer with your team’s buttons. Every right answer launches your rocket higher. The fastest right team gets an extra boost. First to space wins!'],
+    rocket:['Rocket Race','Answer planets float around space. Fly your rocket to the planet with the right answer: move your hand (or drag your finger). Touch a wrong planet and you lose that question. First team to finish wins!'],
     tug:['Tug of War','Every right answer pulls the rope your way. The fastest pulls harder. Pull the flag over your line to win!']}[kind];
   const CAR=c=>`<svg viewBox="0 0 120 56" class="carSvg"><path d="M8 40c0-9 5-13 14-15l14-12c3-3 7-4 11-4h28c5 0 9 2 12 6l9 10c9 1 16 5 16 15v4H8z" fill="${c}"/><path d="M40 16h14v12H32zM60 16h14c3 0 5 1 7 3l7 9H60z" fill="#cfe9ff"/><rect x="96" y="32" width="10" height="6" rx="2" fill="#ffd84d"/><circle class="wh" cx="32" cy="46" r="9" fill="#1b1f3a"/><circle cx="32" cy="46" r="4" fill="#c8cde6"/><circle class="wh" cx="92" cy="46" r="9" fill="#1b1f3a"/><circle cx="92" cy="46" r="4" fill="#c8cde6"/></svg>`;
   const FROG=c=>`<svg viewBox="0 0 80 64" class="frogSvg"><ellipse cx="40" cy="42" rx="28" ry="20" fill="${c}"/><ellipse cx="40" cy="48" rx="18" ry="11" fill="#fff" opacity=".35"/><circle cx="25" cy="22" r="11" fill="${c}"/><circle cx="55" cy="22" r="11" fill="${c}"/><circle cx="25" cy="21" r="6" fill="#fff"/><circle cx="55" cy="21" r="6" fill="#fff"/><circle cx="26" cy="22" r="3.2" fill="#12163a"/><circle cx="56" cy="22" r="3.2" fill="#12163a"/><path d="M30 40q10 8 20 0" stroke="#12163a" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="58" rx="10" ry="4" fill="${c}"/><ellipse cx="64" cy="58" rx="10" ry="4" fill="${c}"/></svg>`;
@@ -2060,7 +2073,7 @@ race(){
   const pond=t=>`<div class="pond space" style="--g:${GOAL}"><div class="pads">${[...Array(GOAL+1)].map((_,k)=>`<i class="pad${k===GOAL?' top':''}"></i>`).join('')}</div><div class="frog" data-t="${t}" style="--y:${pos[t]}">${ROCKET(TEAM_COLS[t])}</div></div>`;
   const panels=()=>[...Array(n)].map((_,t)=>`<section class="rPanel" data-team="${t}" style="--tc:${TEAM_COLS[t]}"><header><b>${esc(tm.names[t])}</b><span class="rPts">${tm.score[t]}</span></header><div class="rBody"></div><div class="rWait" hidden><i>✋</i><b>Waiting for player…</b><span>Stand in the ${['left','middle-left','middle-right','right'][n===2?t*3:n===3?[0,1,3][t]:t]} area and raise your hand.</span></div></section>`).join('');
   /* ---- action rounds: steer (car, fruit) and jump (frog) ---- */
-  const ARC=kind==='car'||kind==='fruit'?'steer':kind==='frog'?'jump':null;
+  const ARC=kind==='car'||kind==='fruit'?'steer':kind==='frog'?'jump':kind==='rocket'?'fly':null;
   const TOPCAR=c=>`<svg viewBox="0 0 50 84" class="tcar"><rect x="4" y="6" width="42" height="74" rx="14" fill="${c}"/><rect x="10" y="18" width="30" height="16" rx="5" fill="#cfe9ff"/><rect x="10" y="54" width="30" height="12" rx="4" fill="#cfe9ff" opacity=".8"/><rect x="0" y="14" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="43" y="14" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="0" y="56" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="43" y="56" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="12" y="4" width="8" height="5" rx="2" fill="#ffd84d"/><rect x="30" y="4" width="8" height="5" rx="2" fill="#ffd84d"/></svg>`;
   const BASKET=c=>`<svg viewBox="0 0 90 56" class="tcar"><path d="M18 16C18 2 72 2 72 16" fill="none" stroke="#8a5a2b" stroke-width="5"/><path d="M4 18h82l-8 34a5 5 0 0 1-5 4H17a5 5 0 0 1-5-4z" fill="#c98a45"/><path d="M4 18h82" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M20 30h50M24 42h42" stroke="#9a5f26" stroke-width="3"/></svg>`;
   const FRUITS=['🍎','🍊','🍋','🍇'];
@@ -2069,30 +2082,50 @@ race(){
   const askArc=()=>{
     if(i>=list.length||won!==null)return finish();
     const it=list[i];setProg('Question '+(i+1)+' of '+list.length);S.race.active=true;
-    const K=Math.min(3,it.c.length),optsFor=()=>{const o=optsOf(it),r=o.filter(x=>x.ok),w=shuffle(o.filter(x=>!x.ok)).slice(0,K-1);return shuffle(r.concat(w))};
+    const K=Math.min(ARC==='fly'?4:3,it.c.length),optsFor=()=>{const o=optsOf(it),r=o.filter(x=>x.ok),w=shuffle(o.filter(x=>!x.ok)).slice(0,K-1);return shuffle(r.concat(w))};
     const per=[...Array(n)].map(()=>({opts:optsFor(),x:.5,tx:.5,res:null}));
     round={it,t0:performance.now(),pick:Array(n).fill(null),done:false};
     stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div><div class="rGrid n${n} k-${kind}">${panels()}</div>`;
     stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const P=per[t],body=pn.querySelector('.rBody');
-      if(ARC==='steer')body.innerHTML=prog(t)+`<div class="road sk-${kind}" data-k="${K}"><div class="lanes">${[...Array(K)].map(()=>'<i></i>').join('')}</div>
+      if(ARC==='fly')body.innerHTML=prog(t)+`<div class="space"><i class="stars"></i>${P.opts.map((o,k)=>`<span class="planet p${k%4}" data-k="${k}"><b>${esc(o.t)}</b></span>`).join('')}<div class="ship">${ROCKET(TEAM_COLS[t])}</div></div><p class="aHint">${Hd.on?'Move your hand to fly':'Drag to fly'}</p>`;
+      else if(ARC==='steer')body.innerHTML=prog(t)+`<div class="road sk-${kind}" data-k="${K}"><div class="lanes">${[...Array(K)].map(()=>'<i></i>').join('')}</div>
         <div class="gates">${P.opts.map((o,k)=>`<span class="gate g${k%4}">${kind==='fruit'?`<i>${FRUITS[k%4]}</i>`:''}<b>${esc(o.t)}</b></span>`).join('')}</div>
         <div class="vehicle">${kind==='car'?TOPCAR(TEAM_COLS[t]):BASKET(TEAM_COLS[t])}</div></div><p class="aHint">${Hd.on?'Move your hand left and right':'Slide left and right'}</p>`;
       else body.innerHTML=prog(t)+`<button class="river" tabindex="-1" aria-label="Jump"><div class="padRow" style="--pk:${P.opts.length}">${[...P.opts,...P.opts].map((o,k)=>`<span class="lpad" data-k="${k%P.opts.length}"><b>${esc(o.t)}</b></span>`).join('')}</div>
         <div class="bank"></div><div class="jfrog">${FROG(TEAM_COLS[t])}</div></button><p class="aHint">${Hd.on?'Close your hand to jump!':'Tap to jump!'}</p>`;
-      if(ARC==='steer'){const road=body.querySelector('.road');const setX=e=>{const r=road.getBoundingClientRect();P.tx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+      if(ARC==='fly'){const sp=body.querySelector('.space');P.sx=.5;P.sy=.85;P.tsx=.5;P.tsy=.85;P.ang=0;
+        const SPOTS=[[.22,.2],[.78,.22],[.3,.56],[.72,.55]];P.pl=shuffle(SPOTS.slice(0,P.opts.length)).map(([x,y],k)=>{const a=Math.random()*Math.PI*2;return{x:x+(Math.random()-.5)*.06,y:y+(Math.random()-.5)*.06,vx:Math.cos(a)*.05,vy:Math.sin(a)*.04}});
+        const setP=e=>{const r=sp.getBoundingClientRect();P.tsx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));P.tsy=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};
+        sp.onpointermove=setP;sp.onpointerdown=setP}
+      else if(ARC==='steer'){const road=body.querySelector('.road');const setX=e=>{const r=road.getBoundingClientRect();P.tx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
         road.onpointermove=setX;road.onpointerdown=setX}
       else{const rv=body.querySelector('.river');rv.onclick=()=>jump(t)}
     });
-    const D=ARC==='steer'?7500:15000,t0=performance.now();
-    const step=now=>{if(round.done||!stage().querySelector('.road,.river'))return;const f=(now-t0)/D;const bar=$('#rT');if(bar)bar.style.width=Math.max(0,1-f)*100+'%';
+    const D=ARC==='steer'?7500:ARC==='fly'?20000:15000,t0=performance.now();
+    const step=now=>{if(round.done||!stage().querySelector('.road,.river,.space'))return;const f=(now-t0)/D;const bar=$('#rT');if(bar)bar.style.width=Math.max(0,1-f)*100+'%';
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const P=per[t];
         if(ARC==='steer'){const c=CU[t],road=pn.querySelector('.road');if(!road)return;
           if(Hd.on&&c&&now-c.seen<500){const r=road.getBoundingClientRect();P.tx=Math.max(0,Math.min(1,(c.cx-r.left)/r.width))}
           P.x+=(P.tx-P.x)*.22;road.style.setProperty('--x',P.x.toFixed(3));if(!P.res)road.style.setProperty('--g',Math.min(1,f).toFixed(3))}
+        else if(ARC==='fly'){const sp=pn.querySelector('.space');if(!sp||P.res)return;const r=sp.getBoundingClientRect(),c=CU[t];
+          if(Hd.on&&c&&now-c.seen<500){P.tsx=Math.max(0,Math.min(1,(c.cx-r.left)/r.width));P.tsy=Math.max(0,Math.min(1,(c.cy-r.top)/r.height))}
+          const dt=Math.min(.05,(now-(P.last||now))/1000);P.last=now;
+          const ox=P.sx,oy=P.sy;P.sx+=(P.tsx-P.sx)*.12;P.sy+=(P.tsy-P.sy)*.12;const dx=(P.sx-ox)*r.width,dy=(P.sy-oy)*r.height;
+          if(Math.hypot(dx,dy)>.6)P.ang=P.ang+((Math.atan2(dx,-dy)*180/Math.PI-P.ang+540)%360-180)*.25;
+          const ship=sp.querySelector('.ship');ship.style.left=P.sx*100+'%';ship.style.top=P.sy*100+'%';ship.style.transform=`translate(-50%,-50%) rotate(${P.ang.toFixed(1)}deg)`;ship.classList.toggle('thrust',Math.hypot(dx,dy)>1);
+          const sw=ship.offsetWidth;
+          sp.querySelectorAll('.planet').forEach((el,k)=>{const q=P.pl[k];q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<.12||q.x>.88)q.vx*=-1;if(q.y<.1||q.y>.62)q.vy*=-1;q.x=Math.max(.12,Math.min(.88,q.x));q.y=Math.max(.1,Math.min(.62,q.y));
+            el.style.left=q.x*100+'%';el.style.top=q.y*100+'%';
+            const pr=el.offsetWidth/2,dist=Math.hypot((q.x-P.sx)*r.width,(q.y-P.sy)*r.height);
+            if(!P.res&&dist<pr+sw*.3){const o=P.opts[k];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok,ms:now-round.t0};el.classList.add(o.ok?'hit':'boom');pn.classList.add('locked');sfx.pop&&sfx.pop()}});
+          /* planets bounce off each other so they never overlap */
+          const pw=(sp.querySelector('.planet')||{offsetWidth:80}).offsetWidth+10;
+          for(let a=0;a<P.pl.length;a++)for(let b2=a+1;b2<P.pl.length;b2++){const A=P.pl[a],B=P.pl[b2],ddx=(B.x-A.x)*r.width,ddy=(B.y-A.y)*r.height,d=Math.hypot(ddx,ddy)||1;
+            if(d<pw){const push=(pw-d)/2,ux=ddx/d,uy=ddy/d;A.x-=ux*push/r.width;A.y-=uy*push/r.height;B.x+=ux*push/r.width;B.y+=uy*push/r.height;[A.vx,B.vx]=[B.vx,A.vx];[A.vy,B.vy]=[B.vy,A.vy]}}}
         else{const row=pn.querySelector('.padRow');if(row&&!P.res)row.style.setProperty('--m',((now/1000*(.11+t*.012))%1).toFixed(4))}
       });
       if(ARC==='steer'&&f>=1)return resolveSteer();
-      if(ARC==='jump'&&(f>=1||per.every(p=>p.res)))return endJump();
+      if((ARC==='jump'||ARC==='fly')&&(f>=1||per.every(p=>p.res)))return endJump();
       loop=raf=requestAnimationFrame(step)};
     const resolveSteer=()=>{stopLoop();per.forEach((P,t)=>{const lane=Math.min(K-1,Math.floor(P.x*K)),o=P.opts[lane];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok}});settle()};
     const jump=t=>{const P=per[t];if(P.res||P.jumping)return;P.jumping=true;const pn=stage().querySelector(`.rPanel[data-team="${t}"]`),fr=pn.querySelector('.jfrog');fr.classList.remove('leap','splash');void fr.offsetWidth;fr.classList.add('leap');sfx.pop&&sfx.pop();
@@ -2102,11 +2135,12 @@ race(){
         pn.classList.add('locked');if(per.every(p=>p.res))endJump()},430)};
     const endJump=()=>{stopLoop();settle()};
     const settle=()=>{if(round.done||!S.race||!stage().querySelector('.rPanel'))return;round.done=true;S.race.active=false;
-      const right=round.pick.map((p,t)=>p&&p.ok?{t,ms:p.ms||0}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms),first=ARC==='jump'&&right[0]?right[0].t:-1;
+      const right=round.pick.map((p,t)=>p&&p.ok?{t,ms:p.ms||0}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms),first=(ARC==='jump'||ARC==='fly')&&right[0]?right[0].t:-1;
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const p=round.pick[t],P=per[t];
         if(ARC==='steer'){const road=pn.querySelector('.road');road.classList.add(p&&p.ok?'hitOk':'hitBad');const lane=Math.min(K-1,Math.floor(P.x*K));road.querySelectorAll('.gate').forEach((g,k)=>g.classList.add(P.opts[k].ok?'right':k===lane?'wrong':'dim'))}
+        else if(ARC==='fly')pn.querySelectorAll('.planet').forEach(pl=>{if(P.opts[+pl.dataset.k].ok)pl.classList.add('right')});
         else pn.querySelectorAll('.lpad').forEach(pd=>{if(P.opts[+pd.dataset.k].ok)pd.classList.add('right')});
-        let pts=0,msg;if(p&&p.ok){pos[t]=Math.min(GOAL,pos[t]+1);pts=100+(t===first?50:0);msg=kind==='car'?'Vroom! +1':kind==='fruit'?'Yum! +1':(t===first?'First hop! +1':'Hop! +1')}else msg=p?'Oops!':'Missed!';
+        let pts=0,msg;if(p&&p.ok){pos[t]=Math.min(GOAL,pos[t]+1);pts=100+(t===first?50:0);msg=kind==='car'?'Vroom! +1':kind==='fruit'?'Yum! +1':kind==='rocket'?(t===first?'First to land! +1':'Landed! +1'):(t===first?'First hop! +1':'Hop! +1')}else msg=p?'Oops!':'Missed!';
         tm.score[t]+=pts;pn.querySelector('.rPts').textContent=tm.score[t];const pg=pn.querySelector('.aProg');if(pg)pg.outerHTML=prog(t);
         pn.querySelector('.rBody').insertAdjacentHTML('beforeend',`<p class="rRes ${p&&p.ok?'good':'no'}">${msg}</p>`)});
       mark(round.it,right.length>0);renderScore();if(right.length)sfx.ok();else sfx.bad();
@@ -2123,7 +2157,7 @@ race(){
       <button class="mini" data-act="teams" type="button">Edit team names</button></div>
       <div class="rGrid n${n}">${panels()}</div>
       <button class="big" id="rGo">Start race</button>${Hd.on?'':'<p class="hint">Tip: turn on Hand control so each team’s player can answer by pointing. Tapping works too.</p>'}</div>`;
-    stage().querySelectorAll('.rBody').forEach((b,t)=>b.innerHTML=(kind==='rocket'?pond(t):'')+'<p class="rReady">Ready</p>');
+    stage().querySelectorAll('.rBody').forEach((b,t)=>b.innerHTML=''+'<p class="rReady">Ready</p>');
     if($('#rN'))$('#rN').onchange=e=>{const k=+e.target.value;store.set('kumpas.teams',{n:k,names:[...Array(k)].map((_,j)=>cfg.names[j]||TEAM_NAMES[j])});startMode(kind)};
     $('#rSwap').onchange=e=>{swap=+e.target.value;store.set('kumpas.raceSwap',swap)};
     $('#rGo').onclick=()=>countdown(ask);
@@ -2137,7 +2171,7 @@ race(){
     const it=list[i],t0=performance.now();setProg('Question '+(i+1)+' of '+list.length);S.race.active=true;
     round={it,t0,pick:Array(n).fill(null),done:false};
     stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}<div class="rGrid n${n} k-${kind}">${panels()}</div>`;
-    stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const opts=optsOf(it);pn.querySelector('.rBody').innerHTML=(kind==='rocket'?pond(t):'')+`<div class="rTiles">${opts.map((o,k)=>`<button class="tile t${k%4}" data-ok="${o.ok?1:0}"><span>${esc(o.t)}</span></button>`).join('')}</div>`});
+    stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const opts=optsOf(it);pn.querySelector('.rBody').innerHTML=''+`<div class="rTiles">${opts.map((o,k)=>`<button class="tile t${k%4}" data-ok="${o.ok?1:0}"><span>${esc(o.t)}</span></button>`).join('')}</div>`});
     stage().onclick=e=>{const b=e.target.closest('.rTiles .tile');if(!b||round.done)return;const pn=b.closest('.rPanel'),t=+pn.dataset.team;if(round.pick[t])return;
       round.pick[t]={ok:b.dataset.ok==='1',ms:performance.now()-t0,el:b};pn.classList.add('locked');b.classList.add('chosen');pn.querySelectorAll('.tile').forEach(x=>x.disabled=true);sfx.pop&&sfx.pop();
       pn.querySelector('header').insertAdjacentHTML('beforeend','<em class="rLock">Locked in</em>');
@@ -2166,7 +2200,7 @@ race(){
   const playerChange=()=>{
     setProg('Change players');
     stage().innerHTML=`<div class="rLobby"><h2>Next players, come up!</h2><p>${Hd.on?'Each new player stands in their team’s area and raises a hand.':'Pass the device to the next player on each team.'}</p>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}<div class="rGrid n${n} k-${kind}">${panels()}</div><button class="big" id="rGo">Next question</button></div>`;
-    stage().querySelectorAll('.rBody').forEach((b,t)=>b.innerHTML=(kind==='rocket'?pond(t):'')+'<p class="rReady">Next player</p>');
+    stage().querySelectorAll('.rBody').forEach((b,t)=>b.innerHTML=''+'<p class="rReady">Next player</p>');
     $('#rGo').onclick=()=>countdown(ask);watchPlayers(true);
   };
   const finish=()=>{stopLoop();if(won===null&&kind!=='race'){let best=-1;if(kind==='tug'){if(rope!==0)best=rope<0?0:1}else{const m=Math.max(...pos);const lead=pos.map((v,t)=>v===m?t:-1).filter(t=>t>=0);if(m>0&&lead.length===1)best=lead[0]}if(best>=0)tm.score[best]+=500}
