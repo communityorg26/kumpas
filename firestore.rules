@@ -3,7 +3,7 @@ rules_version = '2';
 //
 // users/{uid}         plan ("free"/"pro"/"max") with planUntil (end of the paid month) and role ("teacher"/"student"/"parent"/"other").
 //                     Users pick their role once. Only you (in the Firebase console) can change plan or role.
-// libraries/{uid}     ids of a user's own sets. Students can't have one. Free = 3 sets, Pro = 500, Max = 2000.
+// libraries/{uid}     ids of a user's own sets. Students can't have one. Free = 5 sets, Pro = 500, Max = 2000.
 // sets/{id}           the sets themselves. Public by default (shown in Community); private needs Pro.
 // classes/{code}      a teacher's class. The document id IS the 6-character join code.
 //   members/{uid}     students who joined (they add themselves, the teacher can remove them)
@@ -26,7 +26,7 @@ service cloud.firestore {
     function planActive() { return me().get('planUntil', request.time + duration.value(1, 'd')) > request.time; }
     function isPro() { return ownerEmail() || (me().plan in ['pro', 'max', 'student', 'parent'] && planActive()); }
     function isMax() { return ownerEmail() || (me().plan == 'max' && planActive()); }
-    function maxSets() { return (isMax() || (me().plan in ['student', 'parent'] && planActive())) ? 2000 : (isPro() ? 500 : 3); }
+    function maxSets() { return (isMax() || (me().plan in ['student', 'parent'] && planActive())) ? 2000 : (isPro() ? 500 : 5); }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
     function isAdmin() { return ownerEmail() || (signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('admin', false) == true); }

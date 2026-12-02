@@ -1057,7 +1057,7 @@ input[type=email],input[type=password]{width:100%;font-size:16px;padding:10px 12
    1. Firebase console > Project settings > Your apps > Web app > copy the config values here.
    2. Leave apiKey empty to run without login (sets save in this browser only). */
 const FIREBASE_CONFIG={apiKey:"AIzaSyByvUAqn3k4GtaGkxsLZQ-4v_0jLhLQeeU",authDomain:"kumpas-a8705.firebaseapp.com",projectId:"kumpas-a8705",storageBucket:"kumpas-a8705.firebasestorage.app",messagingSenderId:"341582693891",appId:"1:341582693891:web:590fd1b6457be95c98b036",measurementId:"G-WSKR7053XR"};
-const FREE_SET_LIMIT=3,PRO_SET_LIMIT=500,MAX_SET_LIMIT=2000;
+const FREE_SET_LIMIT=5,PRO_SET_LIMIT=500,MAX_SET_LIMIT=2000;
 const OWNER_EMAILS=['campomanescamille10@gmail.com'];   /* app owner: always Pro and admin (Gmail ignores dots) */
 const normEmail=e=>{e=String(e||'').trim().toLowerCase();const at=e.lastIndexOf('@');if(at<0)return e;let l=e.slice(0,at),d=e.slice(at+1);if(d==='gmail.com'||d==='googlemail.com'){l=l.split('+')[0].replace(/\./g,'');d='gmail.com'}return l+'@'+d};
 const GUEST_SETS=['b-fos','b-comp','b-math'];   /* sets guests can play without logging in */
