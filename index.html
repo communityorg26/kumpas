@@ -848,7 +848,7 @@ body.playing .mainNav{display:none}
 .planCard{border:2px solid var(--line);border-radius:18px;padding:14px}
 .planCard b{font:800 24px/1 var(--disp)}
 .planCard ul{margin:10px 0 0;padding-left:18px;font-size:15px;display:grid;gap:4px}
-.planCard.pro{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,transparent)}.gcash{display:flex;gap:14px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.gcashQr{width:140px;height:140px;object-fit:contain;flex:none;background:#fff}.gcash ul{margin:6px 0 0;padding-left:18px}
+.planCard.pro{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,transparent)}.payQrs{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:12px 0}.payQr{margin:0;text-align:center;font:600 13px/1.3 Nunito,system-ui,sans-serif}.payQr img{display:block;width:130px;height:130px;background:#fff;border-radius:10px;margin:0 auto 6px}
 .usage{display:grid;gap:8px;background:var(--bg);border-radius:16px;padding:14px}
 .usage div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .usage span{color:var(--soft)}
@@ -1065,8 +1065,6 @@ const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=500,MAX_CLASS_LIMIT=2000;const PRO_ITEM
    PayMongo links take Visa, Mastercard, GCash, Maya, GrabPay and online banking.
    Leave a link empty ('') to go back to "send a request". */
 const PRICES={pro:3,max:7,student:2,parent:4},PRICE_CUR='$',PRICE_PER='month',PARENT_Q_LIMIT=500;
-// GCash (Philippines). Turn on once the QR image and peso prices are filled in.
-const GCASH={on:false,qr:'gcash-qr.png',contact:'',pesos:{pro:null,max:null,student:null,parent:null}};
 const PAY_LINKS={pro:'https://paypal.me/kumpasclassgame/3USD',max:'https://paypal.me/kumpasclassgame/7USD',student:'https://paypal.me/kumpasclassgame/2USD',parent:'https://paypal.me/kumpasclassgame/4USD'};
 const payOn=pl=>!!PAY_LINKS[pl];
 const priceTxt=pl=>PRICE_CUR+PRICES[pl];
@@ -3096,11 +3094,11 @@ function upgradeModal(reason){
     seeParent?`<div class="planCard"><b>Parent/Tutor</b><span class="pcPrice">${priceTxt('parent')}<small> / ${PRICE_PER}</small></span><ul><li>Play every game and hand control</li><li>Create up to ${PARENT_Q_LIMIT} questions in total</li><li>Private sets only you can see</li></ul>${btn('parent')}</div>`:''
   ].filter(Boolean);
   const three=cards.length>=3;
-  const gPlans=[seeTeacher&&'pro',seeTeacher&&'max',seeStudent&&'student',seeParent&&'parent'].filter(k=>k&&GCASH.pesos[k]);
-  const gcashHtml=GCASH.on&&gPlans.length?`<div class="gcash"><img class="gcashQr" src="${GCASH.qr}" alt="GCash QR code"><div><b>Pay with GCash</b><p class="small">Scan the QR code, pay the amount for your plan, then send the receipt to ${esc(GCASH.contact)} with your Kumpas email. Your plan turns on once it is confirmed.</p><ul>${gPlans.map(k=>`<li>${PLAN_NM[k]}: ₱${GCASH.pesos[k]}</li>`).join('')}</ul></div></div>`:'';
+  const qrPlans=[seeTeacher&&'pro',seeTeacher&&'max',seeStudent&&'student',seeParent&&'parent'].filter(k=>k&&payOn(k));
+  const qrHtml=qrPlans.length?`<div class="payQrs">${qrPlans.map(k=>`<figure class="payQr"><img src="qr-${k}.png" alt="Scan to pay for ${PLAN_NM[k]}" width="130" height="130"><figcaption>Scan to pay ${priceTxt(k)} for ${PLAN_NM[k]}</figcaption></figure>`).join('')}</div>`:'';
   openModal(`<h2>Kumpas plans</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
   <div class="plans${three?' three':''}">${cards.join('')}</div>
-  ${gcashHtml}
+  ${qrHtml}
   <p class="small planTerm"><b>Plans last 1 month.</b> Renew every month to keep yours. Want a different plan? Pick it above; the new plan starts a fresh month. If you don’t renew, your account goes back to Free on the end date. Your sets are kept.</p>
   <p class="small payNote">${payOn('pro')||payOn('max')?`<span class="payIcons" aria-hidden="true"><i>PayPal</i></span>`:''}${esc(payOn('pro')||payOn('max')?UPGRADE_NOTE:UPGRADE_NOTE_REQ)}</p>
   ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>':U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}`);
