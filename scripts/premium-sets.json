@@ -1,0 +1,2265 @@
+[
+ {
+  "id": "p-sva",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "English",
+  "title": "Subject-Verb Agreement",
+  "prompt": "Choose the correct verb.",
+  "items": [
+   {
+    "q": "The students ___ ready for the test.",
+    "c": [
+     "are",
+     "is",
+     "was",
+     "be"
+    ],
+    "a": 0
+   },
+   {
+    "q": "My mother and father ___ coming to the program.",
+    "c": [
+     "are",
+     "is",
+     "was",
+     "be"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Each of the girls ___ a notebook.",
+    "c": [
+     "has",
+     "have",
+     "are",
+     "were"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Neither the teacher nor the students ___ late.",
+    "c": [
+     "were",
+     "was",
+     "is",
+     "be"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The box of pencils ___ on the desk.",
+    "c": [
+     "is",
+     "are",
+     "were",
+     "be"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Everybody ___ invited to the party.",
+    "c": [
+     "is",
+     "are",
+     "were",
+     "be"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Tom and Jerry ___ best friends.",
+    "c": [
+     "are",
+     "is",
+     "was",
+     "be"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The list of names ___ on the board.",
+    "c": [
+     "is",
+     "are",
+     "were",
+     "be"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Either the cat or the dogs ___ outside.",
+    "c": [
+     "are",
+     "is",
+     "was",
+     "be"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Physics ___ my favorite subject.",
+    "c": [
+     "is",
+     "are",
+     "were",
+     "be"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-stype",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "English",
+  "title": "Types of Sentences",
+  "prompt": "What type of sentence is it?",
+  "items": [
+   {
+    "q": "Please close the door.",
+    "c": [
+     "Imperative",
+     "Interrogative",
+     "Exclamatory",
+     "Declarative"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Did you finish your homework?",
+    "c": [
+     "Interrogative",
+     "Imperative",
+     "Declarative",
+     "Exclamatory"
+    ],
+    "a": 0
+   },
+   {
+    "q": "What a beautiful sunset!",
+    "c": [
+     "Exclamatory",
+     "Declarative",
+     "Interrogative",
+     "Imperative"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The river flows into the sea.",
+    "c": [
+     "Declarative",
+     "Interrogative",
+     "Imperative",
+     "Exclamatory"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Wow, you won the contest!",
+    "c": [
+     "Exclamatory",
+     "Declarative",
+     "Interrogative",
+     "Imperative"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Turn off the lights when you leave.",
+    "c": [
+     "Imperative",
+     "Declarative",
+     "Interrogative",
+     "Exclamatory"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Bring me a glass of water.",
+    "c": [
+     "Imperative",
+     "Declarative",
+     "Interrogative",
+     "Exclamatory"
+    ],
+    "a": 0
+   },
+   {
+    "q": "How are you feeling today?",
+    "c": [
+     "Interrogative",
+     "Imperative",
+     "Declarative",
+     "Exclamatory"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The students are reading in the library.",
+    "c": [
+     "Declarative",
+     "Interrogative",
+     "Imperative",
+     "Exclamatory"
+    ],
+    "a": 0
+   },
+   {
+    "q": "What an amazing performance that was!",
+    "c": [
+     "Exclamatory",
+     "Declarative",
+     "Interrogative",
+     "Imperative"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-voice",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs",
+   "shs"
+  ],
+  "subject": "English",
+  "title": "Active and Passive Voice",
+  "prompt": "Which sentence is in the passive voice?",
+  "items": [
+   {
+    "q": "The mouse was chased by the cat.",
+    "c": [
+     "The mouse was chased by the cat.",
+     "The mouse chased the cat.",
+     "The cat was chasing the mouse.",
+     "The mouse is chasing the cat."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The letter was written by Maria.",
+    "c": [
+     "The letter was written by Maria.",
+     "The letter wrote Maria.",
+     "Maria was writing the letter.",
+     "The letter is writing Maria."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The bridge was built in 1990.",
+    "c": [
+     "The bridge was built in 1990.",
+     "The bridge built in 1990.",
+     "The bridge is building in 1990.",
+     "They built the bridge in 1990."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The students were praised by the teacher.",
+    "c": [
+     "The students were praised by the teacher.",
+     "The students praised the teacher.",
+     "The students were praising the teacher.",
+     "The students are praising the teacher."
+    ],
+    "a": 0
+   },
+   {
+    "q": "My bag was stolen.",
+    "c": [
+     "My bag was stolen.",
+     "My bag stole someone.",
+     "My bag is stealing.",
+     "Someone was my bag."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The tree was planted by Ana.",
+    "c": [
+     "The tree was planted by Ana.",
+     "The tree planted Ana.",
+     "The tree was planting Ana.",
+     "Ana was planted the tree."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The rice was harvested by the farmers.",
+    "c": [
+     "The rice was harvested by the farmers.",
+     "The farmers harvested the rice.",
+     "The rice is harvesting the farmers.",
+     "The farmers were harvesting the rice."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The wall was painted by the children.",
+    "c": [
+     "The wall was painted by the children.",
+     "The children were painting the wall.",
+     "The wall painted the children.",
+     "The wall is painting the children."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The computers are repaired by Mr. Cruz.",
+    "c": [
+     "The computers are repaired by Mr. Cruz.",
+     "The computers repair Mr. Cruz.",
+     "Mr. Cruz is repaired by the computers.",
+     "The computers are repairing Mr. Cruz."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The bone was buried by the dog.",
+    "c": [
+     "The bone was buried by the dog.",
+     "The dog was buried by the bone.",
+     "The bone buried the dog.",
+     "The bone is burying the dog."
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-conflict",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "English",
+  "title": "Types of Conflict",
+  "prompt": "What kind of conflict is this?",
+  "items": [
+   {
+    "q": "A hero struggles against a raging storm at sea.",
+    "c": [
+     "Man vs. Nature",
+     "Man vs. Man",
+     "Man vs. Self",
+     "Man vs. Society"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Two rivals compete for the same job.",
+    "c": [
+     "Man vs. Man",
+     "Man vs. Nature",
+     "Man vs. Self",
+     "Man vs. Society"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A student must decide whether to tell the truth or keep a secret.",
+    "c": [
+     "Man vs. Self",
+     "Man vs. Man",
+     "Man vs. Nature",
+     "Man vs. Society"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A girl fights against an unfair school rule that everyone must follow.",
+    "c": [
+     "Man vs. Society",
+     "Man vs. Man",
+     "Man vs. Self",
+     "Man vs. Nature"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A traveler is trapped by a flood in the mountains.",
+    "c": [
+     "Man vs. Nature",
+     "Man vs. Man",
+     "Man vs. Self",
+     "Man vs. Society"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A boy struggles with his fear of speaking in public.",
+    "c": [
+     "Man vs. Self",
+     "Man vs. Man",
+     "Man vs. Nature",
+     "Man vs. Society"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A man is stranded on an island with no way home.",
+    "c": [
+     "Man vs. Nature",
+     "Man vs. Man",
+     "Man vs. Self",
+     "Man vs. Society"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A detective hunts a criminal across the city.",
+    "c": [
+     "Man vs. Man",
+     "Man vs. Nature",
+     "Man vs. Self",
+     "Man vs. Society"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A young soldier questions the orders of an unjust government.",
+    "c": [
+     "Man vs. Society",
+     "Man vs. Man",
+     "Man vs. Self",
+     "Man vs. Nature"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A runner struggles to keep going despite exhaustion.",
+    "c": [
+     "Man vs. Self",
+     "Man vs. Man",
+     "Man vs. Nature",
+     "Man vs. Society"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-reported",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "shs"
+  ],
+  "subject": "English",
+  "title": "Reported Speech",
+  "prompt": "Choose the correct reported speech.",
+  "items": [
+   {
+    "q": "She said, “I am tired.”",
+    "c": [
+     "She said that she was tired.",
+     "She said that she is tired.",
+     "She says she was tired.",
+     "She said she tired."
+    ],
+    "a": 0
+   },
+   {
+    "q": "He said, “I will call you tomorrow.”",
+    "c": [
+     "He said that he would call me the next day.",
+     "He said he will call me tomorrow.",
+     "He said he calls me the next day.",
+     "He told he would call me."
+    ],
+    "a": 0
+   },
+   {
+    "q": "They asked, “Where do you live?”",
+    "c": [
+     "They asked where I lived.",
+     "They asked where do I live.",
+     "They asked where I live.",
+     "They asked me I lived where."
+    ],
+    "a": 0
+   },
+   {
+    "q": "Mom said, “Don’t be late.”",
+    "c": [
+     "Mom told me not to be late.",
+     "Mom told me don’t be late.",
+     "Mom said me not be late.",
+     "Mom said not to be late me."
+    ],
+    "a": 0
+   },
+   {
+    "q": "She said, “We went to the market yesterday.”",
+    "c": [
+     "She said that they had gone to the market the day before.",
+     "She said they went to the market yesterday.",
+     "She said that they go to the market the day before.",
+     "She told that we had gone."
+    ],
+    "a": 0
+   },
+   {
+    "q": "He said, “I have finished my work.”",
+    "c": [
+     "He said that he had finished his work.",
+     "He said he has finished his work.",
+     "He said he finished his work.",
+     "He said that he finishes his work."
+    ],
+    "a": 0
+   },
+   {
+    "q": "She said, “I love this song.”",
+    "c": [
+     "She said that she loved that song.",
+     "She said that she loves this song.",
+     "She says she loved this song.",
+     "She said she love that song."
+    ],
+    "a": 0
+   },
+   {
+    "q": "They said, “We are leaving now.”",
+    "c": [
+     "They said that they were leaving then.",
+     "They said that they are leaving now.",
+     "They said we were leaving now.",
+     "They say that they left now."
+    ],
+    "a": 0
+   },
+   {
+    "q": "The teacher said, “Submit your work on Friday.”",
+    "c": [
+     "The teacher told us to submit our work on Friday.",
+     "The teacher told us submit our work on Friday.",
+     "The teacher said us to submit our work on Friday.",
+     "The teacher told us submitting our work on Friday."
+    ],
+    "a": 0
+   },
+   {
+    "q": "He asked, “Are you coming with us?”",
+    "c": [
+     "He asked me if I was coming with them.",
+     "He asked me if I am coming with them.",
+     "He asked me are you coming with them.",
+     "He asked if you are coming with us."
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-ext",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "elem",
+   "jhs"
+  ],
+  "subject": "Computer",
+  "title": "File Types and Extensions",
+  "prompt": "Which file extension matches the file?",
+  "items": [
+   {
+    "q": "Word document",
+    "c": [
+     ".docx",
+     ".xlsx",
+     ".pptx",
+     ".jpg"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Spreadsheet",
+    "c": [
+     ".xlsx",
+     ".docx",
+     ".pdf",
+     ".mp3"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Photo (JPEG)",
+    "c": [
+     ".jpg",
+     ".mp3",
+     ".exe",
+     ".txt"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Presentation slides",
+    "c": [
+     ".pptx",
+     ".xlsx",
+     ".docx",
+     ".mp4"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Music file",
+    "c": [
+     ".mp3",
+     ".jpg",
+     ".pdf",
+     ".html"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Web page",
+    "c": [
+     ".html",
+     ".mp3",
+     ".xlsx",
+     ".zip"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Video file",
+    "c": [
+     ".mp4",
+     ".mp3",
+     ".jpg",
+     ".docx"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Compressed folder",
+    "c": [
+     ".zip",
+     ".exe",
+     ".pdf",
+     ".txt"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Plain text file",
+    "c": [
+     ".txt",
+     ".pdf",
+     ".mp3",
+     ".xlsx"
+    ],
+    "a": 0
+   },
+   {
+    "q": "PDF document",
+    "c": [
+     ".pdf",
+     ".txt",
+     ".exe",
+     ".mp4"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-netiquette",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs",
+   "shs"
+  ],
+  "subject": "Computer",
+  "title": "Digital Ethics and Netiquette",
+  "prompt": "What is the right thing to do online?",
+  "items": [
+   {
+    "q": "You want to post a photo that a friend took.",
+    "c": [
+     "Ask for permission first",
+     "Post it anyway",
+     "Share it without credit",
+     "Save it and reuse it everywhere"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A classmate asks to copy your essay.",
+    "c": [
+     "Say no and help them plan their own work",
+     "Give it so they can copy it",
+     "Submit it together and share the grade",
+     "Change a few words and let them use it"
+    ],
+    "a": 0
+   },
+   {
+    "q": "You get a mean message online.",
+    "c": [
+     "Save it, do not reply, and tell a trusted adult",
+     "Reply with an insult",
+     "Share it with your friends",
+     "Delete your account right away"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A friend asks for your password.",
+    "c": [
+     "Never share your password",
+     "Share it with close friends only",
+     "Share it if they ask nicely",
+     "Write it in a public post"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Why avoid typing in ALL CAPS in chats?",
+    "c": [
+     "It looks like shouting",
+     "It makes the text load slower",
+     "It is required by law",
+     "It protects your privacy"
+    ],
+    "a": 0
+   },
+   {
+    "q": "What is the safest way to get software?",
+    "c": [
+     "From the official website or a trusted store",
+     "From any link shared in a chat",
+     "From a file sent by a stranger",
+     "From a cracked copy online"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Someone spreads a rumor about you.",
+    "c": [
+     "Report it and talk to a trusted adult",
+     "Spread a rumor back",
+     "Post your own rumor",
+     "Delete all your friends"
+    ],
+    "a": 0
+   },
+   {
+    "q": "You find a link that promises free game coins.",
+    "c": [
+     "Do not click it; check the source first",
+     "Click it right away",
+     "Enter your password to claim it",
+     "Share it with everyone"
+    ],
+    "a": 0
+   },
+   {
+    "q": "You want to share a meme from a website.",
+    "c": [
+     "Credit the creator or check the license",
+     "Remove the watermark and claim it",
+     "Post it as your own original",
+     "Sell it online"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Someone is being bullied in a group chat.",
+    "c": [
+     "Tell a teacher or trusted adult, and do not join in",
+     "Laugh along to fit in",
+     "Add more insults",
+     "Share the messages with others"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-io",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "elem"
+  ],
+  "subject": "Computer",
+  "title": "Input and Output Devices",
+  "prompt": "Which device fits the question?",
+  "items": [
+   {
+    "q": "Which is an input device?",
+    "c": [
+     "Keyboard",
+     "Monitor",
+     "Printer",
+     "Speaker"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which is an output device?",
+    "c": [
+     "Printer",
+     "Mouse",
+     "Scanner",
+     "Microphone"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which device records sound?",
+    "c": [
+     "Microphone",
+     "Speaker",
+     "Printer",
+     "Monitor"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which device makes sound come out?",
+    "c": [
+     "Speaker",
+     "Scanner",
+     "Keyboard",
+     "Mouse"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which device turns paper into a digital copy?",
+    "c": [
+     "Scanner",
+     "Printer",
+     "Monitor",
+     "Speaker"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which device shows the picture?",
+    "c": [
+     "Monitor",
+     "Mouse",
+     "Keyboard",
+     "Microphone"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which device moves the pointer on the screen?",
+    "c": [
+     "Mouse",
+     "Printer",
+     "Speaker",
+     "Scanner"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which device prints a copy on paper?",
+    "c": [
+     "Printer",
+     "Scanner",
+     "Keyboard",
+     "Microphone"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which device captures images for a computer?",
+    "c": [
+     "Webcam",
+     "Speaker",
+     "Printer",
+     "Monitor"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Which device lets you talk to someone online?",
+    "c": [
+     "Microphone",
+     "Scanner",
+     "Printer",
+     "Monitor"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-binary",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "Computer",
+  "title": "Binary Numbers",
+  "prompt": "What is the decimal value?",
+  "items": [
+   {
+    "q": "101 (binary)",
+    "c": [
+     "5",
+     "3",
+     "6",
+     "7"
+    ],
+    "a": 0
+   },
+   {
+    "q": "110 (binary)",
+    "c": [
+     "6",
+     "4",
+     "5",
+     "8"
+    ],
+    "a": 0
+   },
+   {
+    "q": "1111 (binary)",
+    "c": [
+     "15",
+     "14",
+     "16",
+     "12"
+    ],
+    "a": 0
+   },
+   {
+    "q": "1000 (binary)",
+    "c": [
+     "8",
+     "4",
+     "6",
+     "10"
+    ],
+    "a": 0
+   },
+   {
+    "q": "11 (binary)",
+    "c": [
+     "3",
+     "2",
+     "4",
+     "5"
+    ],
+    "a": 0
+   },
+   {
+    "q": "10010 (binary)",
+    "c": [
+     "18",
+     "12",
+     "16",
+     "20"
+    ],
+    "a": 0
+   },
+   {
+    "q": "1010 (binary)",
+    "c": [
+     "10",
+     "8",
+     "12",
+     "9"
+    ],
+    "a": 0
+   },
+   {
+    "q": "1100 (binary)",
+    "c": [
+     "12",
+     "10",
+     "14",
+     "11"
+    ],
+    "a": 0
+   },
+   {
+    "q": "111 (binary)",
+    "c": [
+     "7",
+     "5",
+     "6",
+     "8"
+    ],
+    "a": 0
+   },
+   {
+    "q": "100000 (binary)",
+    "c": [
+     "32",
+     "16",
+     "64",
+     "30"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-wp",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "Computer",
+  "title": "Word Processing Shortcuts",
+  "prompt": "Which shortcut does this?",
+  "items": [
+   {
+    "q": "Undo a mistake",
+    "c": [
+     "Ctrl + Z",
+     "Ctrl + P",
+     "Ctrl + B",
+     "Ctrl + S"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Save a file",
+    "c": [
+     "Ctrl + S",
+     "Ctrl + C",
+     "Ctrl + V",
+     "Ctrl + Z"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Copy selected text",
+    "c": [
+     "Ctrl + C",
+     "Ctrl + X",
+     "Ctrl + V",
+     "Ctrl + P"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Paste copied text",
+    "c": [
+     "Ctrl + V",
+     "Ctrl + C",
+     "Ctrl + Z",
+     "Ctrl + A"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Print a document",
+    "c": [
+     "Ctrl + P",
+     "Ctrl + S",
+     "Ctrl + B",
+     "Ctrl + Z"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Make selected text bold",
+    "c": [
+     "Ctrl + B",
+     "Ctrl + I",
+     "Ctrl + U",
+     "Ctrl + Z"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Select all text",
+    "c": [
+     "Ctrl + A",
+     "Ctrl + S",
+     "Ctrl + X",
+     "Ctrl + Z"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Open a new document",
+    "c": [
+     "Ctrl + N",
+     "Ctrl + O",
+     "Ctrl + P",
+     "Ctrl + S"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Open an existing file",
+    "c": [
+     "Ctrl + O",
+     "Ctrl + N",
+     "Ctrl + S",
+     "Ctrl + W"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Find a word in a document",
+    "c": [
+     "Ctrl + F",
+     "Ctrl + Z",
+     "Ctrl + P",
+     "Ctrl + S"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-solar",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "elem"
+  ],
+  "subject": "Science",
+  "title": "Our Solar System",
+  "prompt": "Which is it?",
+  "items": [
+   {
+    "q": "Closest planet to the Sun",
+    "c": [
+     "Mercury",
+     "Venus",
+     "Earth",
+     "Mars"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Largest planet",
+    "c": [
+     "Jupiter",
+     "Saturn",
+     "Neptune",
+     "Earth"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The planet we live on",
+    "c": [
+     "Earth",
+     "Mars",
+     "Venus",
+     "Uranus"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The Red Planet",
+    "c": [
+     "Mars",
+     "Venus",
+     "Jupiter",
+     "Mercury"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The star at the center of our solar system",
+    "c": [
+     "The Sun",
+     "The Moon",
+     "Mars",
+     "Pluto"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Natural satellite of Earth",
+    "c": [
+     "The Moon",
+     "Venus",
+     "Jupiter",
+     "Mercury"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Smallest planet",
+    "c": [
+     "Mercury",
+     "Venus",
+     "Mars",
+     "Neptune"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Planet known for its Great Red Spot",
+    "c": [
+     "Jupiter",
+     "Saturn",
+     "Mars",
+     "Venus"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Planet with the hottest surface",
+    "c": [
+     "Venus",
+     "Mercury",
+     "Mars",
+     "Jupiter"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Planet farthest from the Sun",
+    "c": [
+     "Neptune",
+     "Uranus",
+     "Saturn",
+     "Jupiter"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-digest",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "Science",
+  "title": "The Human Digestive System",
+  "prompt": "Which is it?",
+  "items": [
+   {
+    "q": "Breaks down food with stomach acid",
+    "c": [
+     "Stomach",
+     "Large intestine",
+     "Esophagus",
+     "Gallbladder"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Absorbs most nutrients into the blood",
+    "c": [
+     "Small intestine",
+     "Large intestine",
+     "Stomach",
+     "Mouth"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Absorbs water from undigested waste",
+    "c": [
+     "Large intestine",
+     "Small intestine",
+     "Esophagus",
+     "Pancreas"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Tube that carries food from the mouth to the stomach",
+    "c": [
+     "Esophagus",
+     "Trachea",
+     "Colon",
+     "Liver"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Produces bile to help digest fats",
+    "c": [
+     "Liver",
+     "Stomach",
+     "Spleen",
+     "Kidney"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Releases digestive enzymes into the small intestine",
+    "c": [
+     "Pancreas",
+     "Gallbladder",
+     "Appendix",
+     "Stomach"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Where digestion starts when you chew",
+    "c": [
+     "Mouth",
+     "Stomach",
+     "Esophagus",
+     "Liver"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Stores bile made by the liver",
+    "c": [
+     "Gallbladder",
+     "Pancreas",
+     "Appendix",
+     "Stomach"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Stores waste before it leaves the body",
+    "c": [
+     "Rectum",
+     "Pancreas",
+     "Esophagus",
+     "Liver"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Digestive juice in the mouth that starts breaking down starch",
+    "c": [
+     "Saliva",
+     "Bile",
+     "Gastric acid",
+     "Insulin"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-ecosys",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "Science",
+  "title": "Food Chains and Ecosystems",
+  "prompt": "What is the correct role?",
+  "items": [
+   {
+    "q": "Grass in a food chain",
+    "c": [
+     "Producer",
+     "Consumer",
+     "Decomposer",
+     "Scavenger"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A rabbit that eats grass",
+    "c": [
+     "Primary consumer",
+     "Producer",
+     "Secondary consumer",
+     "Decomposer"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A fox that eats rabbits",
+    "c": [
+     "Secondary consumer",
+     "Producer",
+     "Primary consumer",
+     "Decomposer"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Mushrooms breaking down dead leaves",
+    "c": [
+     "Decomposer",
+     "Producer",
+     "Consumer",
+     "Predator"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The original energy source of most ecosystems",
+    "c": [
+     "The Sun",
+     "The Moon",
+     "The soil",
+     "Rain"
+    ],
+    "a": 0
+   },
+   {
+    "q": "An animal that eats both plants and animals",
+    "c": [
+     "Omnivore",
+     "Herbivore",
+     "Carnivore",
+     "Decomposer"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Bacteria that break down dead matter",
+    "c": [
+     "Decomposer",
+     "Producer",
+     "Predator",
+     "Herbivore"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A lion that hunts zebras",
+    "c": [
+     "Predator",
+     "Producer",
+     "Decomposer",
+     "Scavenger"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A zebra that eats grass",
+    "c": [
+     "Primary consumer",
+     "Secondary consumer",
+     "Producer",
+     "Decomposer"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A vulture that eats dead animals",
+    "c": [
+     "Scavenger",
+     "Producer",
+     "Predator",
+     "Decomposer"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-force",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "Science",
+  "title": "Force and Motion",
+  "prompt": "What is the answer?",
+  "items": [
+   {
+    "q": "The unit of force",
+    "c": [
+     "Newton",
+     "Joule",
+     "Watt",
+     "Meter per second"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A push or pull that can change motion",
+    "c": [
+     "Force",
+     "Friction",
+     "Mass",
+     "Speed"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Force that opposes motion between two surfaces",
+    "c": [
+     "Friction",
+     "Gravity",
+     "Magnetism",
+     "Inertia"
+    ],
+    "a": 0
+   },
+   {
+    "q": "An object at rest stays at rest unless a force acts on it",
+    "c": [
+     "Newton’s First Law",
+     "Newton’s Second Law",
+     "Newton’s Third Law",
+     "Law of gravity"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Force that pulls objects toward Earth",
+    "c": [
+     "Gravity",
+     "Friction",
+     "Tension",
+     "Magnetism"
+    ],
+    "a": 0
+   },
+   {
+    "q": "An object moves 10 m in 2 s. What is its speed?",
+    "c": [
+     "5 m/s",
+     "20 m/s",
+     "12 m/s",
+     "0.2 m/s"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Force that resists motion through air",
+    "c": [
+     "Air resistance",
+     "Gravity",
+     "Magnetism",
+     "Tension"
+    ],
+    "a": 0
+   },
+   {
+    "q": "In F = m × a, what is a?",
+    "c": [
+     "Acceleration",
+     "Velocity",
+     "Mass",
+     "Distance"
+    ],
+    "a": 0
+   },
+   {
+    "q": "For every action there is",
+    "c": [
+     "An equal and opposite reaction",
+     "No reaction",
+     "A stronger reaction",
+     "A delayed reaction"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Mass of an object is measured in",
+    "c": [
+     "Kilograms",
+     "Meters",
+     "Seconds",
+     "Newtons"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-regions",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "elem"
+  ],
+  "subject": "Araling Panlipunan",
+  "title": "Regions of the Philippines",
+  "prompt": "Which region is it?",
+  "items": [
+   {
+    "q": "Region where Manila is located",
+    "c": [
+     "NCR (National Capital Region)",
+     "Region IV-A",
+     "Region I",
+     "CAR"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region in the Cordillera mountains",
+    "c": [
+     "CAR",
+     "Region VIII",
+     "Region X",
+     "NCR"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region where Davao City is located",
+    "c": [
+     "Region XI",
+     "Region VII",
+     "Region IX",
+     "Region XII"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region where Cebu City is located",
+    "c": [
+     "Region VII",
+     "Region VI",
+     "Region VIII",
+     "Region X"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region where Iloilo City is located",
+    "c": [
+     "Region VI",
+     "Region VII",
+     "Region V",
+     "Region IV-B"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region where Cagayan de Oro is located",
+    "c": [
+     "Region X",
+     "Region XI",
+     "Region IX",
+     "Region XII"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region where Baguio City is located",
+    "c": [
+     "CAR",
+     "NCR",
+     "Region I",
+     "Region III"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region where Tacloban City is located",
+    "c": [
+     "Region VIII",
+     "Region VII",
+     "Region X",
+     "Region IX"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region where Zamboanga City is located",
+    "c": [
+     "Region IX",
+     "Region XII",
+     "Region X",
+     "Region VIII"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Region where General Santos City is located",
+    "c": [
+     "Region XII",
+     "Region XI",
+     "Region IX",
+     "Region X"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-notes",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "Music",
+  "title": "Music Symbols and Notes",
+  "prompt": "What does this symbol or term mean?",
+  "items": [
+   {
+    "q": "Symbol at the start of a staff that shows the pitch",
+    "c": [
+     "Clef",
+     "Rest",
+     "Tie",
+     "Fermata"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A note that lasts four beats in 4/4 time",
+    "c": [
+     "Whole note",
+     "Half note",
+     "Quarter note",
+     "Eighth note"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Sign that raises a note by a half step",
+    "c": [
+     "Sharp",
+     "Flat",
+     "Natural",
+     "Fermata"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Sign that holds a note longer than its value",
+    "c": [
+     "Fermata",
+     "Accent",
+     "Rest",
+     "Tie"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Musical term for loud",
+    "c": [
+     "Forte",
+     "Piano",
+     "Crescendo",
+     "Allegro"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Musical term for soft",
+    "c": [
+     "Piano",
+     "Forte",
+     "Largo",
+     "Staccato"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A note that lasts two beats in 4/4 time",
+    "c": [
+     "Half note",
+     "Whole note",
+     "Quarter note",
+     "Eighth note"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A note that lasts one beat in 4/4 time",
+    "c": [
+     "Quarter note",
+     "Half note",
+     "Whole note",
+     "Sixteenth note"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Musical term for slow",
+    "c": [
+     "Lento",
+     "Allegro",
+     "Presto",
+     "Forte"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Musical term for fast",
+    "c": [
+     "Allegro",
+     "Adagio",
+     "Lento",
+     "Piano"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-artel",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "Music",
+  "title": "Elements of Art",
+  "prompt": "Which element of art is it?",
+  "items": [
+   {
+    "q": "A mark made by a moving point",
+    "c": [
+     "Line",
+     "Shape",
+     "Texture",
+     "Value"
+    ],
+    "a": 0
+   },
+   {
+    "q": "How light or dark a color is",
+    "c": [
+     "Value",
+     "Texture",
+     "Shape",
+     "Form"
+    ],
+    "a": 0
+   },
+   {
+    "q": "How a surface feels or looks, rough or smooth",
+    "c": [
+     "Texture",
+     "Value",
+     "Space",
+     "Color"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A flat area enclosed by a line",
+    "c": [
+     "Shape",
+     "Form",
+     "Texture",
+     "Space"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A three-dimensional object with length, width and depth",
+    "c": [
+     "Form",
+     "Shape",
+     "Line",
+     "Value"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The area around or between objects",
+    "c": [
+     "Space",
+     "Value",
+     "Texture",
+     "Color"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The element that describes the quality of a hue",
+    "c": [
+     "Color",
+     "Line",
+     "Shape",
+     "Form"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A shape with straight sides and corners",
+    "c": [
+     "Geometric shape",
+     "Organic shape",
+     "Form",
+     "Line"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A small mark that has position but no size",
+    "c": [
+     "Point",
+     "Texture",
+     "Space",
+     "Form"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The space filled by an object",
+    "c": [
+     "Positive space",
+     "Negative space",
+     "Shape",
+     "Value"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-crop",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "TLE",
+  "title": "Crop Production Basics",
+  "prompt": "Which farm practice is it?",
+  "items": [
+   {
+    "q": "Loosening the soil before planting",
+    "c": [
+     "Tilling",
+     "Pruning",
+     "Harvesting",
+     "Weeding"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Removing unwanted plants that compete for nutrients",
+    "c": [
+     "Weeding",
+     "Tilling",
+     "Irrigation",
+     "Grafting"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Supplying water to crops",
+    "c": [
+     "Irrigation",
+     "Drainage",
+     "Mulching",
+     "Pruning"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Spreading dried leaves on soil to keep it moist",
+    "c": [
+     "Mulching",
+     "Tilling",
+     "Grafting",
+     "Weeding"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Cutting branches to shape a plant",
+    "c": [
+     "Pruning",
+     "Planting",
+     "Harvesting",
+     "Irrigation"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Collecting mature crops",
+    "c": [
+     "Harvesting",
+     "Tilling",
+     "Pruning",
+     "Mulching"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Adding nutrients to the soil",
+    "c": [
+     "Fertilizing",
+     "Mulching",
+     "Pruning",
+     "Harvesting"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Joining a bud from one plant onto another",
+    "c": [
+     "Grafting",
+     "Weeding",
+     "Tilling",
+     "Irrigation"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Removing extra water from fields",
+    "c": [
+     "Drainage",
+     "Irrigation",
+     "Mulching",
+     "Tilling"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Putting seeds into the soil",
+    "c": [
+     "Sowing",
+     "Harvesting",
+     "Pruning",
+     "Grafting"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-vars",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "shs"
+  ],
+  "subject": "Research",
+  "title": "Types of Variables",
+  "prompt": "What kind of variable is it?",
+  "items": [
+   {
+    "q": "The variable the researcher changes on purpose",
+    "c": [
+     "Independent variable",
+     "Dependent variable",
+     "Control variable",
+     "Extraneous variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The variable measured as the result",
+    "c": [
+     "Dependent variable",
+     "Independent variable",
+     "Control variable",
+     "Extraneous variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The variable kept the same to keep the test fair",
+    "c": [
+     "Control variable",
+     "Independent variable",
+     "Dependent variable",
+     "Mediating variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "In a study of study hours and test scores, the test scores",
+    "c": [
+     "Dependent variable",
+     "Independent variable",
+     "Control variable",
+     "Moderator variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "In the same study, the hours a student studies",
+    "c": [
+     "Independent variable",
+     "Dependent variable",
+     "Control variable",
+     "Mediating variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "An outside factor that could affect results but is not studied",
+    "c": [
+     "Extraneous variable",
+     "Independent variable",
+     "Dependent variable",
+     "Control variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "In a study of fertilizer and plant growth, the amount of fertilizer",
+    "c": [
+     "Independent variable",
+     "Dependent variable",
+     "Control variable",
+     "Extraneous variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "In the same study, the height of the plants",
+    "c": [
+     "Dependent variable",
+     "Independent variable",
+     "Control variable",
+     "Extraneous variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "The type of pot and amount of sunlight, kept the same for all plants",
+    "c": [
+     "Control variable",
+     "Independent variable",
+     "Dependent variable",
+     "Extraneous variable"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A variable that passes the effect from cause to outcome",
+    "c": [
+     "Mediating variable",
+     "Independent variable",
+     "Dependent variable",
+     "Control variable"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ {
+  "id": "p-percent",
+  "pro": true,
+  "promax": true,
+  "levels": [
+   "jhs"
+  ],
+  "subject": "Math",
+  "title": "Percentage",
+  "prompt": "What is the answer?",
+  "items": [
+   {
+    "q": "25% of 200",
+    "c": [
+     "50",
+     "25",
+     "75",
+     "20"
+    ],
+    "a": 0
+   },
+   {
+    "q": "10% of 350",
+    "c": [
+     "35",
+     "3.5",
+     "45",
+     "350"
+    ],
+    "a": 0
+   },
+   {
+    "q": "What percent is 30 out of 60?",
+    "c": [
+     "50%",
+     "30%",
+     "25%",
+     "200%"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A 20% increase of 500",
+    "c": [
+     "600",
+     "520",
+     "580",
+     "400"
+    ],
+    "a": 0
+   },
+   {
+    "q": "15% of 80",
+    "c": [
+     "12",
+     "8",
+     "15",
+     "1.2"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A 20% discount on ₱1,000. What is the sale price?",
+    "c": [
+     "₱800",
+     "₱200",
+     "₱1,200",
+     "₱900"
+    ],
+    "a": 0
+   },
+   {
+    "q": "50% of 80",
+    "c": [
+     "40",
+     "30",
+     "50",
+     "80"
+    ],
+    "a": 0
+   },
+   {
+    "q": "1% of 2,500",
+    "c": [
+     "25",
+     "2.5",
+     "250",
+     "5"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A ₱400 item plus 25% tax costs",
+    "c": [
+     "₱500",
+     "₱425",
+     "₱300",
+     "₱450"
+    ],
+    "a": 0
+   },
+   {
+    "q": "40 is what percent of 200?",
+    "c": [
+     "20%",
+     "40%",
+     "5%",
+     "25%"
+    ],
+    "a": 0
+   }
+  ]
+ }
+]

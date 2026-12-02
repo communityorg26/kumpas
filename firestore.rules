@@ -229,6 +229,12 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
 
+    // ready-made Pro/Max sets: only Pro and Max accounts can read them; nobody can write them from the app
+    match /premiumSets/{id} {
+      allow read: if signedIn() && (ownerEmail() || (me().plan in ['pro', 'max'] && planActive()));
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
