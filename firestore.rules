@@ -24,9 +24,9 @@ service cloud.firestore {
     function ownerEmail() { return signedIn() && request.auth.token.email in ['campomanescamille10@gmail.com', 'campomanes.camille10@gmail.com'] && request.auth.token.email_verified == true; }
     // a paid plan counts until its planUntil date (plans last 1 month; no date = no end)
     function planActive() { return me().get('planUntil', request.time + duration.value(1, 'd')) > request.time; }
-    function isPro() { return ownerEmail() || (me().plan in ['pro', 'max'] && planActive()); }
+    function isPro() { return ownerEmail() || (me().plan in ['pro', 'max', 'student', 'parent'] && planActive()); }
     function isMax() { return ownerEmail() || (me().plan == 'max' && planActive()); }
-    function maxSets() { return isMax() ? 2000 : (isPro() ? 500 : 3); }
+    function maxSets() { return (isMax() || (me().plan in ['student', 'parent'] && planActive())) ? 2000 : (isPro() ? 500 : 3); }
     function classDoc(code) { return get(/databases/$(db)/documents/classes/$(code)).data; }
     function isClassTeacher(code) { return signedIn() && classDoc(code).teacherId == request.auth.uid; }
     function isAdmin() { return ownerEmail() || (signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.get('admin', false) == true); }
@@ -60,7 +60,7 @@ service cloud.firestore {
           && request.resource.data.name.size() <= 60)
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan', 'planUntil'])
-          && request.resource.data.plan in ['free', 'pro', 'max']
+          && request.resource.data.plan in ['free', 'pro', 'max', 'student', 'parent']
           && (!('planUntil' in request.resource.data) || request.resource.data.planUntil is timestamp));
       allow delete: if false;
     }
@@ -69,7 +69,7 @@ service cloud.firestore {
     match /libraries/{uid} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid)
-        && me().role != 'student'
+        && (me().role != 'student' || (me().plan == 'student' && planActive()))
         && request.resource.data.keys().hasOnly(['ids', 'updatedAt'])
         && request.resource.data.ids is list
         && request.resource.data.ids.size() <= maxSets();
@@ -80,7 +80,7 @@ service cloud.firestore {
     match /sets/{id} {
       allow read: if resource.data.visibility == 'public'
         || (signedIn() && resource.data.ownerId == request.auth.uid);
-      allow create: if signedIn() && me().role != 'student' && okSet(id);
+      allow create: if signedIn() && (me().role != 'student' || (me().plan == 'student' && planActive())) && okSet(id);
       allow update: if signedIn() && resource.data.ownerId == request.auth.uid && okSet(id);
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
@@ -147,7 +147,7 @@ service cloud.firestore {
         && me().role == 'teacher'
         && request.resource.data.hostId == request.auth.uid
         && request.resource.data.keys().hasOnly(['hostId', 'hostName', 'set', 'mode', 'open', 'classCode', 'createdAt'])
-        && request.resource.data.mode in ['quiz', 'tf', 'match', 'wheel', 'pop', 'catch', 'mole', 'memory', 'flash', 'rapid', 'spell', 'type', 'guess', 'drag', 'box', 'search', 'race', 'car', 'frog', 'tug', 'fruit', 'rocket']
+        && request.resource.data.mode in ['quiz', 'tf', 'match', 'wheel', 'pop', 'catch', 'mole', 'memory', 'flash', 'rapid', 'spell', 'type', 'speed', 'sentence', 'bingo', 'guess', 'drag', 'box', 'search', 'race', 'car', 'frog', 'tug', 'fruit', 'rocket']
         && request.resource.data.open == true;
       allow update: if signedIn()
         && resource.data.hostId == request.auth.uid
@@ -185,7 +185,7 @@ service cloud.firestore {
       allow create: if isOwner(uid)
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'plan', 'status', 'at'])
         && request.resource.data.uid == uid
-        && request.resource.data.get('plan', 'pro') in ['pro', 'max']
+        && request.resource.data.get('plan', 'pro') in ['pro', 'max', 'student', 'parent']
         && request.resource.data.status == 'pending';
       allow update: if (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decidedAt', 'until'])
@@ -193,7 +193,7 @@ service cloud.firestore {
         || (isOwner(uid)
           && resource.data.status in ['declined', 'approved']
           && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'role', 'plan', 'status', 'at'])
-          && request.resource.data.get('plan', 'pro') in ['pro', 'max']
+          && request.resource.data.get('plan', 'pro') in ['pro', 'max', 'student', 'parent']
           && request.resource.data.status == 'pending');
     }
 

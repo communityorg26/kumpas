@@ -659,6 +659,8 @@ body.playing .top,#vPlay{zoom:1}
 .pod b{font:800 20px var(--disp)}.pod span{font:800 30px/1 var(--disp)}.pod i{font-style:normal;font:800 40px/1.4 var(--disp);opacity:.5}
 .pod.p0{order:2;min-height:170px}.pod.p1{order:1;min-height:135px}.pod.p2{order:3;min-height:110px}
 .tmRank{list-style:none;margin:14px auto 0;padding:0;max-width:380px;display:grid;gap:6px}.tmRank li{display:flex;gap:10px;align-items:center;background:#fff;color:#1f2937;border-radius:12px;padding:8px 14px;font:800 18px var(--disp)}.tmRank li span{flex:1;text-align:left}
+.sbBuilt,.sbPool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:56px;margin:12px 0}.sbChip{font:800 20px var(--disp);padding:10px 16px;border-radius:12px;border:2px solid #1d43dc;background:#fff;color:#1d43dc;cursor:pointer}.sbChip.alt{background:#eef2ff}.sbChip:disabled{opacity:.6}
+.bgGrid{display:grid;gap:8px;max-width:440px;margin:14px auto}.bgCell{font:800 18px var(--disp);min-height:64px;padding:8px;border-radius:12px;border:2px solid #f08c00;background:#fff;color:#1f2937;cursor:pointer;word-break:break-word}.bgCell.on{background:#11a464;border-color:#11a464;color:#fff}.bgCell.free{background:#fff3c4;border-color:#fff3c4}.bgCell.ok{outline:4px solid #11a464}.bgCell.bad{background:#ffe3e3;border-color:#e03131}
 body.kiosk .mainNav,body.kiosk #acctBtn,body.kiosk [data-act=join],body.kiosk #acctMenu{display:none!important}
 body.kiosk .logo{pointer-events:none}
 .kPanel{display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:center;border-color:color-mix(in srgb,var(--plum) 40%,var(--line))}
@@ -1057,8 +1059,8 @@ const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=500,MAX_CLASS_LIMIT=2000;const PRO_ITEM
    Make one PayMongo payment link (or page) for each plan, then paste the links below.
    PayMongo links take Visa, Mastercard, GCash, Maya, GrabPay and online banking.
    Leave a link empty ('') to go back to "send a request". */
-const PRICES={pro:3,max:7},PRICE_CUR='$',PRICE_PER='month';
-const PAY_LINKS={pro:'https://paypal.me/kumpasclassgame/3USD',max:'https://paypal.me/kumpasclassgame/7USD'};
+const PRICES={pro:3,max:7,student:2,parent:4},PRICE_CUR='$',PRICE_PER='month',PARENT_Q_LIMIT=500;
+const PAY_LINKS={pro:'https://paypal.me/kumpasclassgame/3USD',max:'https://paypal.me/kumpasclassgame/7USD',student:'https://paypal.me/kumpasclassgame/2USD',parent:'https://paypal.me/kumpasclassgame/4USD'};
 const payOn=pl=>!!PAY_LINKS[pl];
 const priceTxt=pl=>PRICE_CUR+PRICES[pl];
 const UPGRADE_NOTE='Pay with PayPal (a PayPal account or a card). Use the same email as your Kumpas account. Your plan turns on once the Kumpas team confirms your payment.';
@@ -1496,6 +1498,9 @@ const MODES=[
 {k:'rapid',name:'Rapid Fire',desc:'Answer as many as you can in 60 seconds.',min:1},
 {k:'spell',name:'Spell It',desc:'Put the mixed-up letters in order. Tap Hear to hear the word.',min:1},
 {k:'type',name:'Type the Answer',desc:'Type your answer to each question, then press Check.',min:1},
+{k:'bingo',name:'Bingo',desc:'Find each question’s answer on your card. Complete rows or columns for bingo lines.',min:1},
+{k:'speed',name:'Speed Round',desc:'Answer fast. The timer is short, and faster correct answers score more.',min:1},
+{k:'sentence',name:'Sentence Builder',desc:'Tap the scrambled words in order to build the sentence.',min:1},
 {k:'guess',name:'Word Guess',desc:'Pick letters to uncover the hidden answer.',min:1},
 {k:'drag',name:'Drag & Drop',desc:'Drag each answer into the blank of its question.',min:2},
 {k:'box',name:'Open the Box',desc:'Pick a gift box and answer the question inside.',min:1},
@@ -1525,7 +1530,7 @@ function ttsVoice(fil){const vs=TTS.list.length?TTS.list:ttsVoices(),pref=store.
 function speak(t,fil){if(!TTS.ok||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=ttsVoice(fil);if(v){u.voice=v;u.lang=v.lang}else u.lang=fil?'fil-PH':'en-US';u.rate=+store.get('kumpas.vrate',0.9)||0.9;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 function voiceOpts(){const pref=store.get('kumpas.voice',''),vs=ttsVoices().slice().sort((a,b)=>ttsScore(b,false)-ttsScore(a,false));
   return`<option value="">Best voice on this device</option>`+vs.map(v=>`<option value="${esc(v.name)}" ${v.name===pref?'selected':''}>${esc(v.name.replace(/Microsoft |Google /,''))} (${esc(v.lang)})</option>`).join('')}
-const MODE_COL={quiz:'#1d43dc',tf:'#11a464',match:'#7c3aed',wheel:'#ef4a2f',pop:'#1f8fe8',catch:'#ffc21a',mole:'#0f7a4c',memory:'#0b9aab',race:'#c92a2a',car:'#364fc7',frog:'#2f9e44',tug:'#a5551c',fruit:'#e8590c',rocket:'#1c1f5e',spell:'#b4541a',type:'#0f766e',guess:'#c2185b',drag:'#5b3fd6',box:'#d9480f',search:'#2b8a3e',flash:'#e8590c',rapid:'#12163a'};
+const MODE_COL={quiz:'#1d43dc',tf:'#11a464',match:'#7c3aed',wheel:'#ef4a2f',pop:'#1f8fe8',catch:'#ffc21a',mole:'#0f7a4c',memory:'#0b9aab',race:'#c92a2a',car:'#364fc7',frog:'#2f9e44',tug:'#a5551c',fruit:'#e8590c',rocket:'#1c1f5e',spell:'#b4541a',type:'#0f766e',speed:'#e03131',sentence:'#7048e8',bingo:'#f08c00',guess:'#c2185b',drag:'#5b3fd6',box:'#d9480f',search:'#2b8a3e',flash:'#e8590c',rapid:'#12163a'};
 const PICT={
 fruit:`<svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="-10" r="70" fill="#2f9e44"/><text x="58" y="44" font-size="26">🍎</text><text x="104" y="70" font-size="26">🍊</text><text x="140" y="38" font-size="26">🍋</text><g transform="translate(70 80)"><path d="M14 10C14 0 46 0 46 10" fill="none" stroke="#8a5a2b" stroke-width="4"/><path d="M2 12h56l-6 24a4 4 0 0 1-4 3H12a4 4 0 0 1-4-3z" fill="#c98a45"/><path d="M2 12h56" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></svg>`,
 rocket:`<svg viewBox="0 0 200 120" aria-hidden="true"><g fill="#fff"><circle cx="20" cy="20" r="2"/><circle cx="170" cy="30" r="2.5"/><circle cx="60" cy="60" r="1.5"/><circle cx="150" cy="90" r="2"/><circle cx="40" cy="100" r="2"/><circle cx="185" cy="70" r="1.5"/></g><circle cx="160" cy="24" r="12" fill="#ffd43b"/><g transform="translate(76 8) rotate(10)"><path d="M24 2c10 8 14 20 14 34v14H10V36C10 22 14 10 24 2z" fill="#f1f3f5"/><path d="M24 2c5 4 8 9 10 14H14c2-5 5-10 10-14z" fill="#ef4a2f"/><circle cx="24" cy="30" r="6" fill="#74c0fc"/><path d="M10 40l-8 14h8zM38 40l8 14h-8z" fill="#ef4a2f"/><path d="M18 54h12l-6 22z" fill="#ff922b"/></g></svg>`,
@@ -1533,6 +1538,9 @@ car:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="0" y="30" width="200
 frog:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect y="20" width="200" height="70" fill="#4dabf7"/><path d="M0 40q25-8 50 0t50 0 50 0 50 0M0 70q25-8 50 0t50 0 50 0 50 0" stroke="#a5d8ff" stroke-width="3" fill="none"/><g fill="#69db7c"><ellipse cx="40" cy="55" rx="30" ry="12"/><ellipse cx="110" cy="55" rx="30" ry="12"/><ellipse cx="180" cy="55" rx="30" ry="12"/></g><rect y="90" width="200" height="30" fill="#c08850"/><g transform="translate(92 70)"><ellipse cx="18" cy="20" rx="16" ry="11" fill="#ffd43b"/><circle cx="10" cy="9" r="6" fill="#ffd43b"/><circle cx="26" cy="9" r="6" fill="#ffd43b"/><circle cx="10.5" cy="9.5" r="2" fill="#12163a"/><circle cx="26.5" cy="9.5" r="2" fill="#12163a"/></g><path d="M110 66v-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
 tug:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="0" y="92" width="200" height="28" fill="#c08850" opacity=".5"/><path d="M100 30v80" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><path d="M10 70h180" stroke="#f1d6a8" stroke-width="7" stroke-linecap="round"/><path d="M92 70l8 18 8-18z" fill="#ef4a2f"/><g fill="#1f8fe8"><circle cx="30" cy="48" r="8"/><rect x="24" y="56" width="12" height="26" rx="5" transform="rotate(-18 30 69)"/><circle cx="56" cy="50" r="8"/><rect x="50" y="58" width="12" height="24" rx="5" transform="rotate(-18 56 70)"/></g><g fill="#ef4a2f"><circle cx="170" cy="48" r="8"/><rect x="164" y="56" width="12" height="26" rx="5" transform="rotate(18 170 69)"/><circle cx="144" cy="50" r="8"/><rect x="138" y="58" width="12" height="24" rx="5" transform="rotate(18 144 70)"/></g></svg>`,
 race:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="40" y="8" width="120" height="20" rx="7" fill="#fff"/><rect x="58" y="15" width="84" height="6" rx="3" fill="#c92a2a" opacity=".4"/><g transform="translate(14 36)"><rect width="38" height="76" rx="8" fill="#fff" opacity=".95"/><rect width="38" height="12" rx="6" fill="#ef4a2f"/><rect x="5" y="18" width="28" height="11" rx="4" fill="#ef4a2f" opacity=".85"/><rect x="5" y="33" width="28" height="11" rx="4" fill="#ef4a2f" opacity=".45"/><rect x="5" y="48" width="28" height="11" rx="4" fill="#ef4a2f" opacity=".45"/><circle cx="19" cy="68" r="4" fill="#ef4a2f"/></g><g transform="translate(58 36)"><rect width="38" height="76" rx="8" fill="#fff" opacity=".95"/><rect width="38" height="12" rx="6" fill="#1f8fe8"/><rect x="5" y="18" width="28" height="11" rx="4" fill="#1f8fe8" opacity=".85"/><rect x="5" y="33" width="28" height="11" rx="4" fill="#1f8fe8" opacity=".45"/><rect x="5" y="48" width="28" height="11" rx="4" fill="#1f8fe8" opacity=".45"/><circle cx="19" cy="68" r="4" fill="#1f8fe8"/></g><g transform="translate(102 36)"><rect width="38" height="76" rx="8" fill="#fff" opacity=".95"/><rect width="38" height="12" rx="6" fill="#11a464"/><rect x="5" y="18" width="28" height="11" rx="4" fill="#11a464" opacity=".85"/><rect x="5" y="33" width="28" height="11" rx="4" fill="#11a464" opacity=".45"/><rect x="5" y="48" width="28" height="11" rx="4" fill="#11a464" opacity=".45"/><circle cx="19" cy="68" r="4" fill="#11a464"/></g><g transform="translate(146 36)"><rect width="38" height="76" rx="8" fill="#fff" opacity=".95"/><rect width="38" height="12" rx="6" fill="#7c3aed"/><rect x="5" y="18" width="28" height="11" rx="4" fill="#7c3aed" opacity=".85"/><rect x="5" y="33" width="28" height="11" rx="4" fill="#7c3aed" opacity=".45"/><rect x="5" y="48" width="28" height="11" rx="4" fill="#7c3aed" opacity=".45"/><circle cx="19" cy="68" r="4" fill="#7c3aed"/></g></svg>`,
+bingo:`<svg viewBox="0 0 200 120" aria-hidden="true"><g fill="#fff3c4" stroke="#f08c00" stroke-width="4"><rect x="60" y="14" width="34" height="30" rx="6"/><rect x="104" y="14" width="34" height="30" rx="6"/><rect x="60" y="50" width="34" height="30" rx="6"/><rect x="104" y="50" width="34" height="30" rx="6"/></g><path d="M68 28l10 10 14-18" fill="none" stroke="#11a464" stroke-width="5" stroke-linecap="round"/></svg>`,
+speed:`<svg viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="66" r="44" fill="#fff" stroke="#e03131" stroke-width="8"/><path d="M100 66l22-18" stroke="#e03131" stroke-width="7" stroke-linecap="round"/><path d="M30 30l22 14M170 30l-22 14" stroke="#e03131" stroke-width="6" stroke-linecap="round" opacity=".6"/></svg>`,
+sentence:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="14" y="44" width="46" height="34" rx="8" fill="#ede9fe"/><rect x="66" y="44" width="62" height="34" rx="8" fill="#7048e8"/><rect x="134" y="44" width="52" height="34" rx="8" fill="#ede9fe"/><path d="M28 94h144" stroke="#7048e8" stroke-width="5" stroke-linecap="round" opacity=".4"/></svg>`,
 type:`<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="30" y="28" width="140" height="64" rx="12" fill="#e6f4f1"/><text x="100" y="72" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="40" fill="#0f766e">7 + 5 = ?</text><path d="M60 100h80" stroke="#0f766e" stroke-width="6" stroke-linecap="round" opacity=".5"/></svg>`,
 spell:`<svg viewBox="0 0 200 120" aria-hidden="true"><g transform="rotate(-6 50 64)"><rect x="22" y="40" width="50" height="50" rx="9" fill="#f8e2b4"/><rect x="22" y="80" width="50" height="10" rx="5" fill="#d9a46a"/><text x="47" y="77" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#3b2412">C</text></g><g transform="rotate(4 102 60)"><rect x="77" y="34" width="50" height="50" rx="9" fill="#f8e2b4"/><rect x="77" y="74" width="50" height="10" rx="5" fill="#d9a46a"/><text x="102" y="71" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#3b2412">A</text></g><g transform="rotate(-3 156 66)"><rect x="131" y="42" width="50" height="50" rx="9" fill="#fff"/><rect x="131" y="82" width="50" height="10" rx="5" fill="#d9a46a"/><text x="156" y="79" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#b4541a">T</text></g><path d="M40 16h26M86 12h26M134 18h26" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/></svg>`,
 guess:`<svg viewBox="0 0 200 120" aria-hidden="true"><g><path d="M54 52Q70 80 86 96M86 40Q86 70 86 96M118 52Q102 80 86 96" stroke="#fff" stroke-width="1.8" fill="none" opacity=".8"/><ellipse cx="54" cy="38" rx="16" ry="20" fill="#ffc21a"/><ellipse cx="86" cy="26" rx="16" ry="20" fill="#1f8fe8"/><ellipse cx="118" cy="38" rx="16" ry="20" fill="#11a464"/><rect x="72" y="92" width="28" height="20" rx="4" fill="#8a5a2b"/></g><g fill="#fff"><rect x="128" y="70" width="18" height="5" rx="2.5"/><rect x="150" y="70" width="18" height="5" rx="2.5"/><rect x="172" y="70" width="18" height="5" rx="2.5"/></g><text x="137" y="64" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#fff">A</text><g fill="#fff" opacity=".85"><rect x="128" y="86" width="16" height="14" rx="4"/><rect x="148" y="86" width="16" height="14" rx="4"/><rect x="168" y="86" width="16" height="14" rx="4"/></g></svg>`,
@@ -1656,9 +1664,9 @@ function startMode(k){
 }
 
 /* ---------- Answer board (Quiz, True or False, Wheel) ---------- */
-function board(host,{head,opts,cls,timed,explain,onDone}){
+function board(host,{head,opts,cls,timed,explain,onDone,limit=20000}){
   const finish=(v,ms)=>{let fired=false;const f=()=>{if(fired)return;fired=true;if(S.qFinish===f)S.qFinish=null;onDone(v)};S.qFinish=f;later(f,ms)};
-  const T=20000,t0=performance.now(),picks=[null,null],pt=[0,0];let done=false,iv=0;
+  const T=limit,t0=performance.now(),picks=[null,null],pt=[0,0];let done=false,iv=0;
   host.innerHTML=`<div class="qwrap">${timed?'<div class="timer"><i></i></div>':''}${promptHTML()}${head}</div>
   <div class="tiles">${opts.map((o,k)=>`<button class="tile ${cls?cls[k]:'t'+k%4}${o.icon?' tfTile':''}" data-k="${k}">${o.icon?`<i class="tfIco">${o.icon==='yes'?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#11a464" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#ef4a2f" stroke-width="3.4" stroke-linecap="round"/></svg>'}</i>`:`<b>${k+1}</b>`}<span>${esc(o.t)}</span></button>`).join('')}</div><p class="fb">${two()?'Red and Blue: both choose an answer.':''}</p>`;
   const bar=host.querySelector('.timer i'),tiles=[...host.querySelectorAll('.tile')],fb=host.querySelector('.fb');
@@ -1908,6 +1916,72 @@ flash(){
     fc.onclick=()=>{flipped=!flipped;fc.classList.toggle('flip',flipped);yes.disabled=no.disabled=false;sfx.pop()};
     yes.onclick=()=>{mark(it,cur.seen===0);queue.shift();known++;addPts(ACT??0,cur.seen?50:100);sfx.ok();next()};
     no.onclick=()=>{mark(it,false);queue.shift();cur.seen++;if(cur.seen<3)queue.splice(Math.min(queue.length,3),0,cur);next()};
+  };
+  next();
+},
+bingo(){
+  /* Bingo: find each question's answer on your card. Full rows or columns show as bingo lines. */
+  const items=qOrder(S.set.items);
+  const pool=[...new Set(items.map(it=>answerOf(it)))];
+  if(pool.length<4)return GAMES.quiz();
+  const card=shuffle(pool).slice(0,Math.min(9,pool.length));
+  const size=Math.ceil(Math.sqrt(card.length)),cells=Array.from({length:size*size},(_,k)=>card[k]??null);
+  const marked=new Set(cells.map((c,k)=>c===null?k:-1).filter(k=>k>=0));
+  const list=items.filter(it=>card.includes(answerOf(it)));
+  let i=0,correct=0;
+  const lines=()=>{let n=0;for(let r=0;r<size;r++)if([...Array(size).keys()].every(c=>marked.has(r*size+c)))n++;for(let c=0;c<size;c++)if([...Array(size).keys()].every(r=>marked.has(r*size+c)))n++;return n};
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
+  const next=()=>{
+    if((i=NAV.pick(i))<0){toast('Bingo lines: '+lines());return endGame(correct,list.length)}
+    const it=list[i],want=answerOf(it);let done=false;
+    setProg('Question '+(i+1)+' of '+list.length);
+    stage().innerHTML=`<div class="qwrap">${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>
+      <div class="bgGrid" style="grid-template-columns:repeat(${size},1fr)">${cells.map((c,k)=>c===null?'<span class="bgCell free"></span>':`<button class="bgCell${marked.has(k)?' on':''}" data-k="${k}">${esc(c)}</button>`).join('')}</div>
+      <p class="fb" id="bgFb"></p>`;
+    stage().querySelectorAll('.bgCell[data-k]').forEach(b=>b.onclick=()=>{
+      if(done)return;done=true;
+      const k=+b.dataset.k,ok=cells[k]===want;mark(it,ok);const fb=$('#bgFb');
+      if(ok){marked.add(k);b.classList.add('on');correct++;addPts(0,100);sfx.ok();fb.className='fb good';fb.textContent='Bingo square! Lines: '+lines()}
+      else{const right=stage().querySelector('.bgCell[data-k="'+cells.indexOf(want)+'"]');if(right)right.classList.add('ok');b.classList.add('bad');sfx.bad();fb.className='fb no';fb.textContent='Not quite. The answer is '+want+'.'}
+      later(()=>{i++;next()},ok?1100:1800);
+    });
+  };
+  next();
+},
+speed(){
+  /* Speed Round: a quiz with a short timer; faster correct answers score more */
+  const list=qOrder(S.set.items);let i=0,correct=0;
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
+  const next=()=>{if((i=NAV.pick(i))<0)return endGame(correct,list.length);const it=list[i];setProg('Question '+(i+1)+' of '+list.length);
+    board(stage(),{head:`${qPic(it)}<h2 class="q">${esc(it.q)}</h2>`,opts:optsOf(it),timed:true,limit:8000,explain:'The answer is '+answerOf(it)+'.',onDone(ok){mark(it,ok);if(ok)correct++;i++;next()}})};
+  next();
+},
+sentence(){
+  /* Sentence Builder: tap the scrambled words in order to build the sentence */
+  const list=qOrder(S.set.items);let i=0,correct=0;
+  const NAV=qNav(()=>list.length,()=>i,v=>{i=v},()=>next(),'questions');
+  const next=()=>{
+    if((i=NAV.pick(i))<0)return endGame(correct,list.length);
+    const it=list[i],want=answerOf(it).trim().split(/\s+/).join(' ');
+    let pool=shuffle(want.split(' ').map(w=>({w}))),built=[];
+    setProg('Sentence '+(i+1)+' of '+list.length);
+    const draw=()=>{
+      stage().innerHTML=`<div class="qwrap">${qPic(it)}<h2 class="q">Build the sentence</h2></div>
+        <div class="sbBuilt">${built.map((b,p)=>`<button class="sbChip" data-p="${p}">${esc(b.w)}</button>`).join('')||'<span class="small">Tap the words in order</span>'}</div>
+        <div class="sbPool">${pool.map((b,p)=>`<button class="sbChip alt" data-p="${p}">${esc(b.w)}</button>`).join('')}</div>
+        <p class="fb" id="sbFb"></p>
+        <div class="row" style="justify-content:center"><button class="btn alt" id="sbClear">Clear</button><button class="big" id="sbGo"${pool.length?' disabled':''}>Check</button></div>`;
+      stage().querySelectorAll('.sbPool .sbChip').forEach(b=>b.onclick=()=>{built.push(pool.splice(+b.dataset.p,1)[0]);draw()});
+      stage().querySelectorAll('.sbBuilt .sbChip').forEach(b=>b.onclick=()=>{pool.push(built.splice(+b.dataset.p,1)[0]);draw()});
+      $('#sbClear').onclick=()=>{pool=pool.concat(built);built=[];draw()};
+      $('#sbGo').onclick=()=>{
+        const ok=built.map(b=>b.w).join(' ')===want;mark(it,ok);if(ok)correct++;
+        const fb=$('#sbFb');fb.className='fb '+(ok?'good':'no');fb.textContent=ok?'Correct!':'Not quite. The sentence is: '+want;
+        stage().querySelectorAll('button').forEach(b=>b.disabled=true);
+        later(()=>{i++;next()},ok?1100:2400);
+      };
+    };
+    draw();
   };
   next();
 },
@@ -2331,7 +2405,7 @@ rapid(){
 /* ---------- Editor ---------- */
 let ed=null;
 const blank=()=>({q:'',c:['','','',''],a:0});
-const FMT_OF=g=>['spell','guess','search'].includes(g)?'word':['match','memory','flash','drag'].includes(g)?'pair':g==='tf'?'tf':'mc';
+const FMT_OF=g=>['spell','guess','search','sentence'].includes(g)?'word':['match','memory','flash','drag'].includes(g)?'pair':g==='tf'?'tf':'mc';
 const FMT_INFO={
   mc:{one:'Question',hint:'Type the question, the correct answer, and up to 3 wrong answers.',quick:'Question | Correct answer | Wrong answer | Wrong answer | Wrong answer',ph:'Largest planet in our solar system | Jupiter | Saturn | Earth | Mars'},
   pair:{one:'Pair',hint:'Type a question or term, and its answer. No wrong answers needed.',quick:'Question or term | Answer',ph:'Capital of Japan | Tokyo'},
@@ -2376,8 +2450,9 @@ function itemHTML(it,i,fmt){
 const MK_GROUPS=[
   {f:'mc',t:'Quiz games',d:'A question, the right answer, and wrong answers.',ks:['quiz','race','rapid','wheel','box','pop','catch','mole']},
   {f:'math',t:'Math games',d:'Type the answer to each question.',ks:['type']},
+  {f:'quick',t:'Quick games',d:'Questions with a short timer, and a card to fill.',ks:['speed','bingo']},
   {f:'pair',t:'Matching games',d:'A term or question and its answer. No wrong answers needed.',ks:['match','memory','flash','drag']},
-  {f:'word',t:'Word games',d:'Spelling words, with an optional clue or picture.',ks:['spell','guess','search']},
+  {f:'word',t:'Word games',d:'Spelling words, with an optional clue or picture.',ks:['spell','guess','search','sentence']},
   {f:'tf',t:'True or False',d:'Statements that are either true or false.',ks:['tf']}];
 function renderEditor(){
   if(ed.step==='pick')return renderPicker();
@@ -2510,6 +2585,8 @@ function checkItems(){
 }
 function finishSave(items){
   const set={id:ed.id||newId(),title:ed.title.trim(),subject:ed.subject.trim(),prompt:ed.prompt.trim(),level:ed.level||'',game:ed.game||'',...((!ed.order.q||(FMT_OF(ed.game)==='mc'&&!ed.order.a))?{order:{q:!!ed.order.q,a:FMT_OF(ed.game)==='mc'?!!ed.order.a:true}}:{}),items,visibility:ed.visibility==='private'?'private':'public'};
+  const totalQ=custom.filter(s=>s.id!==set.id).reduce((n,s)=>n+(s.items||[]).length,0)+items.length;
+  if(U.plan==='parent'&&!isOwnerAcct()&&totalQ>PARENT_Q_LIMIT){toast('The Parent/Tutor plan allows '+PARENT_Q_LIMIT+' questions in total. Delete some questions to make room.',6000);return}
   const ix=custom.findIndex(s=>s.id===set.id);if(ix<0&&!canAddSet())return;if(ix>=0)custom[ix]=set;else custom.push(set);
   saveCustom([set]);
   const fd=ed.folder&&U.folders.find(x=>x.id===ed.folder);
@@ -2684,20 +2761,20 @@ function moveCursor(c,p,now,dt){
 /* ---------- Accounts: login, cloud saving, Free / Pro ---------- */
 const U={user:null,plan:'free',auth:null,db:null,on:false,signup:false};
 const isOwnerAcct=()=>!!U.user&&!U.user.isAnonymous&&U.user.emailVerified!==false&&OWNER_EMAILS.includes(normEmail(U.user.email));
-const isPro=()=>U.plan==='pro'||U.plan==='max'||isOwnerAcct();
+const isPro=()=>['pro','max','student','parent'].includes(U.plan)||isOwnerAcct();
 const isMax=()=>U.plan==='max'||isOwnerAcct();
 const fmtDate=ms=>new Date(ms).toLocaleDateString([], {month:'long',day:'numeric',year:'numeric'});
 /* one month later, same day (Jan 31 -> Feb 28) */
 const plusMonth=ms=>{const d=new Date(ms),day=d.getDate();d.setMonth(d.getMonth()+1);if(d.getDate()<day)d.setDate(0);return d.getTime()};
 const daysLeft=()=>U.planUntil?Math.ceil((U.planUntil-Date.now())/864e5):null;
-const PLAN_NM={pro:'Pro',max:'Max'};
-const planName=()=>isMax()?'Max':isPro()?'Pro':'Free';
+const PLAN_NM={pro:'Pro',max:'Max',student:'Student',parent:'Parent/Tutor'};
+const planName=()=>isMax()?'Max':PLAN_NM[U.plan]||(isPro()?'Pro':'Free');
 const planCls=()=>isMax()?' max':isPro()?' pro':'';
 const itemLimit=()=>isMax()?MAX_ITEMS:PRO_ITEMS;
 const lim=n=>String(n);
 const isGuest=()=>!U.user||!!U.user.isAnonymous;
 const guestSet=s=>GUEST_SETS.includes(s.id);
-const setLimit=()=>isMax()?MAX_SET_LIMIT:isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
+const setLimit=()=>isMax()||U.plan==='student'||U.plan==='parent'?MAX_SET_LIMIT:isPro()?PRO_SET_LIMIT:FREE_SET_LIMIT;
 const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load '+src));document.head.appendChild(e)});
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 function acctLoading(on){document.documentElement.classList.toggle('acctLoading',!!on)}
@@ -2725,7 +2802,7 @@ async function onUser(u){
     else await ref.update({role});
     d=(await ref.get()).data();
   }
-  {const paid=d.plan==='max'?'max':d.plan==='pro'?'pro':'free',until=tsMs(d.planUntil);U.planUntil=paid==='free'?0:until;
+  {const paid=['pro','max','student','parent'].includes(d.plan)?d.plan:'free',until=tsMs(d.planUntil);U.planUntil=paid==='free'?0:until;
    U.planExpired=paid!=='free'&&until>0&&until<=Date.now()?paid:null;U.plan=U.planExpired?'free':paid;setTimeout(planReminder,1500)}
   U.role=d.role;U.admin=d.admin===true||isOwnerAcct();setTimeout(loadProReqCount,0);store.set('kumpas.signedIn',true);
   loadPractice().then(()=>{if($('#vHome').classList.contains('show'))renderHome();else if($('#vHistory').classList.contains('show'))renderHistory();else if($('#vResults').classList.contains('show')&&!isTeacher())renderMyProgress()});
@@ -3008,16 +3085,20 @@ function upgradeModal(reason){
     <div class="planCard pro"><b>Pro</b><span class="pcPrice">${priceTxt('pro')}<small> / ${PRICE_PER}</small></span><ul><li>Everything in Free</li>${st?'':`<li>Up to ${PRO_SET_LIMIT} of your own sets</li><li>Private sets only you can see</li>`}${tc?`<li>Up to ${PRO_CLASS_LIMIT} classes</li>`:''}<li>Up to ${PRO_FOLDERS} private folders</li><li>2 players: Red vs Blue</li><li>${BUILTIN.filter(s=>s.pro).length} more ready-made sets</li></ul>${btn('pro')}</div>
     <div class="planCard max"><b>Max</b><span class="pcPrice">${priceTxt('max')}<small> / ${PRICE_PER}</small></span><ul><li>Everything in Pro</li>${st?'':`<li>Up to ${MAX_SET_LIMIT} of your own sets</li>`}${tc?`<li>Up to ${MAX_CLASS_LIMIT} classes</li>`:''}<li>Up to ${MAX_FOLDERS} private folders</li>${st?'':`<li>Up to ${MAX_ITEMS} questions in one set</li>`}</ul>${btn('max')}</div>
   </div>
+  <div class="plans three" style="margin-top:12px">
+    <div class="planCard"><b>Student</b><span class="pcPrice">${priceTxt('student')}<small> / ${PRICE_PER}</small></span><ul><li>Play every game and hand control</li><li>Create sets for studying</li><li>Private sets only you can see</li><li>Up to ${MAX_SET_LIMIT} sets</li></ul>${btn('student')}</div>
+    <div class="planCard"><b>Parent/Tutor</b><span class="pcPrice">${priceTxt('parent')}<small> / ${PRICE_PER}</small></span><ul><li>Play every game and hand control</li><li>Create up to ${PARENT_Q_LIMIT} questions in total</li><li>Private sets only you can see</li></ul>${btn('parent')}</div>
+  </div>
   <p class="small planTerm"><b>Plans last 1 month.</b> Renew every month to keep yours. Want a different plan? Pick it above; the new plan starts a fresh month. If you don’t renew, your account goes back to Free on the end date. Your sets are kept.</p>
   <p class="small payNote">${payOn('pro')||payOn('max')?`<span class="payIcons" aria-hidden="true"><i>PayPal</i></span>`:''}${esc(payOn('pro')||payOn('max')?UPGRADE_NOTE:UPGRADE_NOTE_REQ)}</p>
   ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>':U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}`);
 }
 async function requestPro(plan,paying){
-  plan=plan==='max'?'max':'pro';
+  plan=PRICES[plan]!==undefined?plan:'pro';
   try{
     const d={uid:U.user.uid,name:U.user.displayName||'',email:U.user.email||'',role:U.role||'',plan,status:'pending',at:now()};
     await U.db.collection('proRequests').doc(U.user.uid).set(d);
-    U.proReq=d;upgradeModal('');toast(paying?'Finish paying in the new tab. Your '+(plan==='max'?'Max':'Pro')+' month starts once the payment is confirmed.':(plan==='max'?'Max':'Pro')+' request sent. The Kumpas team will contact you at '+(U.user.email||'your email')+'.',7000);
+    U.proReq=d;upgradeModal('');toast(paying?'Finish paying in the new tab. Your '+PLAN_NM[plan]+' month starts once the payment is confirmed.':PLAN_NM[plan]+' request sent. The Kumpas team will contact you at '+(U.user.email||'your email')+'.',7000);
   }catch(e){console.error(e);toast(e.code==='permission-denied'?'Could not send: the database rules in Firebase need to be published again.':'Could not send the request. Check your internet connection.',7000)}
 }
 async function openAdmin(){
@@ -3028,7 +3109,7 @@ async function openAdmin(){
 function renderAdmin(){
   const r=S.adminReqs,when=t=>{const m=tsMs(t);return m?new Date(m).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''};
   const pend=r?r.filter(x=>x.status==='pending'):[],rest=r?r.filter(x=>x.status!=='pending'):[];
-  const row=x=>`<li><span><b>${esc(x.name||'(no name)')}</b><br><span class="small">${esc(x.email)} · ${esc(x.role)} · wants <b>${x.plan==='max'?'Max':'Pro'}</b> · ${esc(when(x.at))}</span></span>${x.status==='pending'?`<span class="row"><button class="btn" data-act="adm-ok" data-id="${esc(x.uid)}">Approve ${x.plan==='max'?'Max':'Pro'}</button><button class="mini" data-act="adm-no" data-id="${esc(x.uid)}">Decline</button></span>`:`<i class="plan ${x.status==='approved'?'pro':''} st">${x.status==='approved'?'Approved'+(tsMs(x.until)?' · until '+esc(fmtDate(tsMs(x.until))):''):'Declined'}</i>`}</li>`;
+  const row=x=>`<li><span><b>${esc(x.name||'(no name)')}</b><br><span class="small">${esc(x.email)} · ${esc(x.role)} · wants <b>${PLAN_NM[x.plan]||'Pro'}</b> · ${esc(when(x.at))}</span></span>${x.status==='pending'?`<span class="row"><button class="btn" data-act="adm-ok" data-id="${esc(x.uid)}">Approve ${PLAN_NM[x.plan]||'Pro'}</button><button class="mini" data-act="adm-no" data-id="${esc(x.uid)}">Decline</button></span>`:`<i class="plan ${x.status==='approved'?'pro':''} st">${x.status==='approved'?'Approved'+(tsMs(x.until)?' · until '+esc(fmtDate(tsMs(x.until))):''):'Declined'}</i>`}</li>`;
   $('#vAdmin').innerHTML=`<div class="wrap"><button class="btn alt" data-act="home">← Home</button>
   <div class="mHead"><span class="chip">Admin</span><h1>Plan requests</h1><p>Each approval gives 1 month (renewing early adds a month to the current end date; switching plans starts a fresh month). Approve a request after the user has paid. Check your PayMongo dashboard for a payment from the same email (Pro ${esc(priceTxt('pro'))}, Max ${esc(priceTxt('max'))}). Their account switches plan the next time they open the app.</p></div>
   <section class="panel"><h2>Waiting (${pend.length})</h2>${r?(pend.length?`<ul class="clist adm">${pend.map(row).join('')}</ul>`:'<p class="small">No new requests.</p>'):'<p class="small">Loading…</p>'}</section>
@@ -3037,13 +3118,13 @@ function renderAdmin(){
 async function decidePro(uid,ok){
   try{
     const b=U.db.batch();
-    const rq=(S.adminReqs||[]).find(y=>y.uid===uid),pl=rq&&rq.plan==='max'?'max':'pro';let until=0;
+    const rq=(S.adminReqs||[]).find(y=>y.uid===uid),pl=rq&&PRICES[rq.plan]!==undefined?rq.plan:'pro';let until=0;
     if(ok){let cur={};try{cur=(await U.db.collection('users').doc(uid).get()).data()||{}}catch(e){}
       const end=tsMs(cur.planUntil),base=cur.plan===pl&&end>Date.now()?end:Date.now();until=plusMonth(base);
       b.update(U.db.collection('users').doc(uid),{plan:pl,planUntil:firebase.firestore.Timestamp.fromMillis(until)})}
     b.update(U.db.collection('proRequests').doc(uid),ok?{status:'approved',decidedAt:now(),until:firebase.firestore.Timestamp.fromMillis(until)}:{status:'declined',decidedAt:now()});
     await b.commit();
-    const x=S.adminReqs.find(y=>y.uid===uid);if(x){x.status=ok?'approved':'declined';if(ok)x.until={toMillis:()=>until}}U.proPending=S.adminReqs.filter(y=>y.status==='pending').length;renderAccount();renderAdmin();toast(ok?'Approved. They have '+(pl==='max'?'Max':'Pro')+' until '+fmtDate(until)+'.':'Request declined.');
+    const x=S.adminReqs.find(y=>y.uid===uid);if(x){x.status=ok?'approved':'declined';if(ok)x.until={toMillis:()=>until}}U.proPending=S.adminReqs.filter(y=>y.status==='pending').length;renderAccount();renderAdmin();toast(ok?'Approved. They have '+PLAN_NM[pl]+' until '+fmtDate(until)+'.':'Request declined.');
   }catch(e){console.error(e);toast('Could not update. Check that the rules are published.',6000)}
 }
 function canAddSet(n=1){
@@ -3066,7 +3147,7 @@ student:`<svg viewBox="0 0 48 48"><rect x="10" y="14" width="28" height="28" rx=
 parent:`<svg viewBox="0 0 48 48"><circle cx="18" cy="14" r="6" fill="#1f8fe8"/><path d="M6 40c0-8 5-14 12-14s12 6 12 14z" fill="#1f8fe8"/><circle cx="34" cy="22" r="5" fill="#ffc21a"/><path d="M26 42c0-6 3.5-10 8-10s8 4 8 10z" fill="#ffc21a"/></svg>`,
 other:`<svg viewBox="0 0 48 48"><path d="M24 5l5.6 11.6 12.8 1.8-9.3 9 2.3 12.6L24 34l-11.4 6 2.3-12.6-9.3-9 12.8-1.8z" fill="#7c3aed"/></svg>`};
 U.role=null;U.classes=[];U.joined=[];
-const canCreate=()=>!!U.user&&['teacher','parent','other'].includes(U.role);
+const canCreate=()=>!!U.user&&(['teacher','parent','other'].includes(U.role)||['student','parent'].includes(U.plan));
 const isTeacher=()=>!!U.user&&U.role==='teacher';
 const classLimit=()=>isMax()?MAX_CLASS_LIMIT:isPro()?PRO_CLASS_LIMIT:FREE_CLASS_LIMIT;
 const now=()=>firebase.firestore.FieldValue.serverTimestamp();
@@ -3713,8 +3794,8 @@ document.addEventListener('click',e=>{
   else if(a==='upgrade')upgradeModal('');
   else if(a==='mclose')closeModal();
   else if(a==='pro-req')requestPro(b.dataset.plan);
-  else if(a==='pro-reopen'){const pl=b.dataset.plan==='max'?'max':'pro';if(!window.open(PAY_LINKS[pl],'_blank','noopener'))location.href=PAY_LINKS[pl]}
-  else if(a==='pro-pay'){const pl=b.dataset.plan==='max'?'max':'pro';const w=window.open(PAY_LINKS[pl],'_blank','noopener');if(!w)location.href=PAY_LINKS[pl];requestPro(pl,true)}
+  else if(a==='pro-reopen'){const pl=PRICES[b.dataset.plan]!==undefined?b.dataset.plan:'pro';if(!window.open(PAY_LINKS[pl],'_blank','noopener'))location.href=PAY_LINKS[pl]}
+  else if(a==='pro-pay'){const pl=PRICES[b.dataset.plan]!==undefined?b.dataset.plan:'pro';const w=window.open(PAY_LINKS[pl],'_blank','noopener');if(!w)location.href=PAY_LINKS[pl];requestPro(pl,true)}
   else if(a==='admin'){closeModal();openAdmin()}
   else if(a==='adm-ok'||a==='adm-no'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=a==='adm-ok'?'Tap again to approve':'Tap again to decline';return}decidePro(id,a==='adm-ok')}
   else if(a==='join')openJoin('',true);
