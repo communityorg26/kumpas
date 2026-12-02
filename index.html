@@ -362,6 +362,10 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .levels.compact .lvl{min-height:0;display:inline-flex;align-items:center;border-radius:999px;padding:6px 12px;font-size:14px;text-align:center}
 .levels.compact .lvl small{display:none}
 .setQ{display:block;width:100%;box-sizing:border-box;margin:0 0 6px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);font:inherit}
+.setLbl{display:block;font-weight:800;margin-bottom:4px}
+.setList{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;margin-bottom:10px}
+.setPick{text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;cursor:pointer}
+.setPick.on{border-color:var(--blue);background:var(--blue);color:#fff}
 .subjSel{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:800;font-size:14px;color:var(--soft)}.subjSel select{margin:0;background:var(--card);color:var(--ink);font-weight:700}
 @media(max-width:700px){.subjSel{margin-left:0;width:100%}.subjSel select{flex:1}}
 .lvl{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-weight:800;display:grid;text-align:left;line-height:1.15}
@@ -3270,7 +3274,7 @@ function renderClass(){
   ${c.live?`<div class="liveBar"><b>Live now</b><span>Game code ${esc(fmtCode(c.live))}</span><button class="btn" data-act="host-view" data-id="${esc(c.live)}">Open live screen</button></div>`:''}
   <section class="assign"><h2>Give your class a set</h2>
     <div class="aGrid">
-      <label for="asSet">Set<input type="search" class="setQ" placeholder="Search sets…" aria-label="Search sets" data-setq="asSet"><select id="asSet">${pool.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select></label>
+      ${setPicker('asSet',pool,'Set')}
       <label for="asMode">Game<select id="asMode">${asModeOpts(pool[0])}</select></label>
       <label for="asDue">Due date (for tasks)<input id="asDue" type="date"></label>
       <div class="aBtns"><button class="btn" data-act="as-task">Assign as task</button><button class="btn alt" data-act="as-live">Start live game</button></div>
@@ -3297,7 +3301,7 @@ function renderClass(){
   </div>
   <section class="panel"><h2>Practice sets</h2><p class="small">Sets your students can play any time, with no due date.</p>
     ${(c.sets||[]).length?`<ul class="clist">${c.sets.map(s=>`<li><span>${esc(s.title)}</span><button class="mini" data-act="cls-rm" data-id="${esc(s.id)}">Remove</button></li>`).join('')}</ul>`:''}
-    <div class="addRow"><input type="search" class="setQ" placeholder="Search sets…" aria-label="Search sets" data-setq="clsAdd"><select id="clsAdd" aria-label="Practice set to add">${pool.filter(s=>!(c.sets||[]).some(x=>x.id===s.id)).map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select><button class="btn alt" data-act="cls-add">Add practice set</button></div>
+    <div class="addRow" style="flex-direction:column;align-items:stretch">${setPicker('clsAdd',pool.filter(s=>!(c.sets||[]).some(x=>x.id===s.id)),'')}<button class="btn alt" data-act="cls-add">Add practice set</button></div>
   </section>
   <section class="panel"><h2>Grades</h2>
     ${res?(res.length?`<div class="scroll"><table class="scores"><thead><tr><th>Student</th><th>Set</th><th>Game</th><th class="num">Score</th><th class="num">Correct</th><th>When</th></tr></thead><tbody>${res.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.setTitle)}${r.taskId?' <i class="plan st">Task</i>':''}</td><td>${esc(gname(r.mode))}</td><td class="num">${esc(r.score)}</td><td class="num">${esc(r.correct)}/${esc(r.total)}</td><td class="nw">${esc(when(r))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">Scores show up here when students finish a task or practice set.</p>'):'<p class="small">Loading…</p>'}
@@ -3309,8 +3313,11 @@ function renderClass(){
 function asModeOpts(st){if(st&&!st.items&&st.id)st=getSet(st.id);if(!st||!st.items)return MODES.map(m=>`<option value="${m.k}">${m.name}</option>`).join('');
   return MODES.filter(m=>st.items.length>=m.min&&modeFits(m,st)).map(m=>`<option value="${m.k}" ${m.k===st.game?'selected':''}>${m.name}${m.k===st.game?' (made for this set)':''}</option>`).join('')}
 document.addEventListener('change',e=>{if(e.target.id==='asSet'){const st=getSet(e.target.value),m=$('#asMode');if(st&&m)m.innerHTML=asModeOpts(st)}});
-// searchable set pickers: typing filters the options of the select next to the search box
-document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.setq;if(!id)return;const sel=document.getElementById(id);if(!sel)return;if(!sel._all)sel._all=[...sel.options].map(o=>o.cloneNode(true));const t=e.target.value.trim().toLowerCase();const hits=sel._all.filter(o=>!t||o.textContent.toLowerCase().includes(t));if(!hits.length)return;const before=sel.value;sel.innerHTML='';hits.forEach(o=>sel.appendChild(o.cloneNode(true)));if(hits.some(o=>o.value===before))sel.value=before;if(sel.value!==before)sel.dispatchEvent(new Event('change',{bubbles:true}))});
+// searchable set pickers: a search box and a list of matching sets; the hidden select keeps the chosen value
+function setPicker(id,list,label){const cur=list[0]?String(list[0].id):'';return `${label?`<span class="setLbl">${label}</span>`:''}<input type="search" class="setQ" placeholder="Search sets…" aria-label="Search sets" data-setq="${id}"><div class="setList" data-setlist="${id}">${setPickItems(id,list.map(s=>({v:String(s.id),t:s.title+(s.mine?' (my set)':'')})),cur,'')}</div><select id="${id}" hidden>${list.map(s=>`<option value="${esc(s.id)}">${esc(s.title)}${s.mine?' (my set)':''}</option>`).join('')}</select>`}
+function setPickItems(id,all,cur,q){const t=(q||'').trim().toLowerCase();const hits=all.filter(o=>!t||o.t.toLowerCase().includes(t));return hits.map(o=>`<button type="button" class="setPick${o.v===cur?' on':''}" data-pick="${id}" data-val="${esc(o.v)}">${esc(o.t)}</button>`).join('')||'<p class="muted">No sets match</p>'}
+document.addEventListener('input',e=>{const id=e.target.dataset&&e.target.dataset.setq;if(!id)return;const sel=document.getElementById(id),box=document.querySelector(`[data-setlist="${id}"]`);if(!sel||!box)return;box.innerHTML=setPickItems(id,[...sel.options].map(o=>({v:o.value,t:o.textContent})),sel.value,e.target.value)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick,sel=document.getElementById(id),box=document.querySelector(`[data-setlist="${id}"]`);if(!sel)return;sel.value=b.dataset.val;sel.dispatchEvent(new Event('change',{bubbles:true}));const q=document.querySelector(`[data-setq="${id}"]`);if(box)box.innerHTML=setPickItems(id,[...sel.options].map(o=>({v:o.value,t:o.textContent})),sel.value,q?q.value:'')});
 function newTaskId(){return't'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 async function assignTask(live){
   const c=curClass(),st=getSet($('#asSet').value),mode=$('#asMode').value,due=$('#asDue').value||null;if(!c||!st)return;
