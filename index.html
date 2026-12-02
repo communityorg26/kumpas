@@ -6,7 +6,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kumpas Class Games</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%231d43dc%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2222%22%20fill%3D%22%23ffc21a%22/%3E%3Cpath%20d%3D%22M26%2031V18a3%203%200%200%201%206%200v11m0-2V15a3%203%200%200%201%206%200v14m0-9a3%203%200%200%201%206%200v15c0%208-5%2013-12%2013s-11-4-12-9l-2.6-7a2.8%202.8%200%200%201%205-2.4L26%2037%22%20fill%3D%22none%22%20stroke%3D%22%231d43dc%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<meta name="description" content="Kumpas is a class game app. Pick a game, then answer by pointing at the screen with your hand.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<meta property="og:image" content="https://playkumpas.com/icon-512.png">
+<meta property="og:site_name" content="Kumpas">
 <meta name="theme-color" content="#1d43dc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -843,7 +848,7 @@ body.playing .mainNav{display:none}
 .planCard{border:2px solid var(--line);border-radius:18px;padding:14px}
 .planCard b{font:800 24px/1 var(--disp)}
 .planCard ul{margin:10px 0 0;padding-left:18px;font-size:15px;display:grid;gap:4px}
-.planCard.pro{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,transparent)}
+.planCard.pro{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 14%,transparent)}.gcash{display:flex;gap:14px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}.gcashQr{width:140px;height:140px;object-fit:contain;flex:none;background:#fff}.gcash ul{margin:6px 0 0;padding-left:18px}
 .usage{display:grid;gap:8px;background:var(--bg);border-radius:16px;padding:14px}
 .usage div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .usage span{color:var(--soft)}
@@ -1060,6 +1065,8 @@ const FREE_CLASS_LIMIT=2,PRO_CLASS_LIMIT=500,MAX_CLASS_LIMIT=2000;const PRO_ITEM
    PayMongo links take Visa, Mastercard, GCash, Maya, GrabPay and online banking.
    Leave a link empty ('') to go back to "send a request". */
 const PRICES={pro:3,max:7,student:2,parent:4},PRICE_CUR='$',PRICE_PER='month',PARENT_Q_LIMIT=500;
+// GCash (Philippines). Turn on once the QR image and peso prices are filled in.
+const GCASH={on:false,qr:'gcash-qr.png',contact:'',pesos:{pro:null,max:null,student:null,parent:null}};
 const PAY_LINKS={pro:'https://paypal.me/kumpasclassgame/3USD',max:'https://paypal.me/kumpasclassgame/7USD',student:'https://paypal.me/kumpasclassgame/2USD',parent:'https://paypal.me/kumpasclassgame/4USD'};
 const payOn=pl=>!!PAY_LINKS[pl];
 const priceTxt=pl=>PRICE_CUR+PRICES[pl];
@@ -3089,8 +3096,11 @@ function upgradeModal(reason){
     seeParent?`<div class="planCard"><b>Parent/Tutor</b><span class="pcPrice">${priceTxt('parent')}<small> / ${PRICE_PER}</small></span><ul><li>Play every game and hand control</li><li>Create up to ${PARENT_Q_LIMIT} questions in total</li><li>Private sets only you can see</li></ul>${btn('parent')}</div>`:''
   ].filter(Boolean);
   const three=cards.length>=3;
+  const gPlans=[seeTeacher&&'pro',seeTeacher&&'max',seeStudent&&'student',seeParent&&'parent'].filter(k=>k&&GCASH.pesos[k]);
+  const gcashHtml=GCASH.on&&gPlans.length?`<div class="gcash"><img class="gcashQr" src="${GCASH.qr}" alt="GCash QR code"><div><b>Pay with GCash</b><p class="small">Scan the QR code, pay the amount for your plan, then send the receipt to ${esc(GCASH.contact)} with your Kumpas email. Your plan turns on once it is confirmed.</p><ul>${gPlans.map(k=>`<li>${PLAN_NM[k]}: ₱${GCASH.pesos[k]}</li>`).join('')}</ul></div></div>`:'';
   openModal(`<h2>Kumpas plans</h2>${reason?`<p class="why">${esc(reason)}</p>`:''}
   <div class="plans${three?' three':''}">${cards.join('')}</div>
+  ${gcashHtml}
   <p class="small planTerm"><b>Plans last 1 month.</b> Renew every month to keep yours. Want a different plan? Pick it above; the new plan starts a fresh month. If you don’t renew, your account goes back to Free on the end date. Your sets are kept.</p>
   <p class="small payNote">${payOn('pro')||payOn('max')?`<span class="payIcons" aria-hidden="true"><i>PayPal</i></span>`:''}${esc(payOn('pro')||payOn('max')?UPGRADE_NOTE:UPGRADE_NOTE_REQ)}</p>
   ${!U.user||U.user.isAnonymous?'<button class="btn wide" data-act="acct">Log in first</button>':U.proReq&&U.proReq.status==='declined'?'<p class="small">Your last request was not approved. You can send a new one.</p>':''}`);
