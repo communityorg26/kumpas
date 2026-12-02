@@ -3696,8 +3696,12 @@ function go(page,keepHash){
   if(!PAGES.includes(page))page='home';
   if(page!=='home'&&(!U.user||U.user.isAnonymous))page='home';
   if(page==='folders'&&!isPro())page='home';
+  // each page keeps its own search text, so home and Community searches never mix
+  S.qByPage=S.qByPage||{};
+  S.qByPage[S.page==='community'?'community':'home']=S.q||'';
   S.page=page;
   if(page==='home'||page==='community'){
+    S.q=S.qByPage[page==='community'?'community':'home']||'';$('#searchIn').value=S.q;
     if(page==='community')S.filter='community';else if(S.filter==='community')S.filter='all';
     show('vHome');renderHome();
   }else if(page==='classes'){show('vClasses');renderClassesPage()}
