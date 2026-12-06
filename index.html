@@ -709,6 +709,7 @@ body.kiosk .logo{pointer-events:none}
 .kName.done{border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 10%,var(--card))}.kName.done i{background:var(--leaf)}
 .kFoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;color:var(--soft);font-weight:700}
 @media(max-width:600px){.kPanel{grid-template-columns:1fr}}
+.rNum{margin:0 0 4px;text-align:center;font:800 clamp(16px,2.4vh,26px) var(--disp);color:var(--soft)}
 .rLobby{display:grid;gap:16px;justify-items:center;text-align:center;margin:auto 0}.rLobby>h2{font-size:clamp(32px,4.4vw,54px)}.rLobby>p{margin:0;color:var(--soft);font-weight:700;max-width:46em}
 .rCfg{display:flex;gap:14px;flex-wrap:wrap;align-items:end;justify-content:center}.rCfg label{display:grid;gap:4px;text-align:left}
 .rGrid{display:grid;gap:12px;width:100%;flex:1}.rGrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.rGrid.n3{grid-template-columns:repeat(3,minmax(0,1fr))}.rGrid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -2306,7 +2307,7 @@ race(){
     const K=Math.min(ARC==='fly'?4:3,it.c.length),optsFor=()=>{const o=optsOf(it),r=o.filter(x=>x.ok),w=shuffle(o.filter(x=>!x.ok)).slice(0,K-1);return shuffle(r.concat(w))};
     const per=[...Array(n)].map(()=>({opts:optsFor(),x:.5,tx:.5,res:null}));
     round={it,t0:performance.now(),pick:Array(n).fill(null),done:false};
-    stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div><div class="rGrid n${n} k-${kind}">${panels()}</div>`;
+    stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div><p class="rNum">Question ${i+1} of ${list.length}</p>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div><div class="rGrid n${n} k-${kind}">${panels()}</div>`;
     stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const P=per[t],body=pn.querySelector('.rBody');
       if(ARC==='fly')body.innerHTML=prog(t)+`<div class="space"><i class="stars"></i>${P.opts.map((o,k)=>`<span class="planet p${k%4}" data-k="${k}"><b>${esc(o.t)}</b></span>`).join('')}<div class="ship">${ROCKET(TEAM_COLS[t])}</div></div><p class="aHint">${Hd.on?'Move your hand to fly':'Drag to fly'}</p>`;
       else if(ARC==='steer')body.innerHTML=prog(t)+`<div class="road sk-${kind}" data-k="${K}"><div class="lanes">${[...Array(K)].map(()=>'<i></i>').join('')}</div>
@@ -2396,7 +2397,7 @@ race(){
     if(i>=list.length||won!==null)return finish();
     const it=list[i],t0=performance.now();setProg('Question '+(i+1)+' of '+list.length);S.race.active=true;
     round={it,t0,pick:Array(n).fill(null),done:false};
-    stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}<div class="rGrid n${n} k-${kind}">${panels()}</div>`;
+    stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div><p class="rNum">Question ${i+1} of ${list.length}</p>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}<div class="rGrid n${n} k-${kind}">${panels()}</div>`;
     stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const opts=optsOf(it);pn.querySelector('.rBody').innerHTML=''+`<div class="rTiles">${opts.map((o,k)=>`<button class="tile t${k%4}" data-ok="${o.ok?1:0}"><span>${esc(o.t)}</span></button>`).join('')}</div>`});
     stage().onclick=e=>{const b=e.target.closest('.rTiles .tile');if(!b||round.done)return;const pn=b.closest('.rPanel'),t=+pn.dataset.team;if(round.pick[t])return;
       round.pick[t]={ok:b.dataset.ok==='1',ms:performance.now()-t0,el:b};pn.classList.add('locked');b.classList.add('chosen');pn.querySelectorAll('.tile').forEach(x=>x.disabled=true);sfx.pop&&sfx.pop();
