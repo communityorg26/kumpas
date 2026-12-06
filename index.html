@@ -771,8 +771,7 @@ body.kiosk .logo{pointer-events:none}
 .road{--x:.5;--g:0;position:relative;flex:1;min-height:clamp(220px,40vh,520px);border-radius:14px;overflow:hidden;background:#495057;touch-action:none;cursor:ew-resize}
 .road.sk-fruit{background:linear-gradient(#a5d8ff,#d3f9d8 70%,#8ce99a)}
 .lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--k,3),1fr)}.road[data-k="2"]{--k:2}.road[data-k="3"]{--k:3}
-.road.sk-car .lanes i{border-right:3px dashed #ffffff70;background:repeating-linear-gradient(#ffffff2e 0 22px,transparent 22px 56px);background-size:100% 56px;animation:roadFwd .5s linear infinite}
-@keyframes roadFwd{from{background-position:0 0}to{background-position:0 56px}}.road.sk-car .lanes i:last-child{border-right:0}
+.road.sk-car .lanes i{border-right:3px dashed #ffffff70;background:repeating-linear-gradient(transparent 0 30px,#0000 30px 60px)}.road.sk-car .lanes i:last-child{border-right:0}
 .road.sk-car{background:#495057 repeating-linear-gradient(0deg,transparent 0 46px,#ffffff10 46px 50px)}
 .road.sk-fruit .lanes i{border-right:2px dotted #ffffff90}.road.sk-fruit .lanes i:last-child{border-right:0}
 .gates{position:absolute;left:0;right:0;top:calc(-14% + var(--g) * 74%);display:grid;grid-template-columns:repeat(var(--k,3),1fr);gap:6px;padding:0 6px;transition:top .05s linear}
@@ -784,6 +783,7 @@ body.kiosk .logo{pointer-events:none}
 .vehicle{position:absolute;bottom:4%;left:calc(var(--x) * 100%);width:clamp(44px,5.5vw,74px);transform:translateX(-50%);transition:transform .2s}
 .road.sk-fruit .vehicle{width:clamp(64px,8vw,110px)}
 .tcar{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 3px #0005)}
+.road.sk-car .vehicle{bottom:calc(4% + var(--f,0) * 40%);transition:transform .2s,bottom .6s ease}
 .road.hitOk .vehicle{animation:yay .5s}.road.hitBad .vehicle{animation:spinOut .8s ease}
 @keyframes spinOut{50%{transform:translateX(-50%) rotate(200deg)}100%{transform:translateX(-50%) rotate(360deg)}}
 .river{position:relative;flex:1;min-height:clamp(220px,40vh,520px);width:100%;border:0;padding:0;border-radius:14px;overflow:hidden;background:linear-gradient(#74c0fc,#339af0);cursor:pointer}
@@ -2301,7 +2301,7 @@ race(){
       if(ARC==='fly')body.innerHTML=prog(t)+`<div class="space"><i class="stars"></i>${P.opts.map((o,k)=>`<span class="planet p${k%4}" data-k="${k}"><b>${esc(o.t)}</b></span>`).join('')}<div class="ship">${ROCKET(TEAM_COLS[t])}</div></div><p class="aHint">${Hd.on?'Move your hand to fly':'Drag to fly'}</p>`;
       else if(ARC==='steer')body.innerHTML=prog(t)+`<div class="road sk-${kind}" data-k="${K}"><div class="lanes">${[...Array(K)].map(()=>'<i></i>').join('')}</div>
         <div class="gates">${P.opts.map((o,k)=>`<span class="gate g${k%4}">${kind==='fruit'?`<i>${FRUITS[k%4]}</i>`:''}<b>${esc(o.t)}</b></span>`).join('')}</div>
-        <div class="vehicle">${kind==='car'?TOPCAR(TEAM_COLS[t]):BASKET(TEAM_COLS[t])}</div></div><p class="aHint">${Hd.on?'Move your hand left and right':'Slide left and right'}</p>`;
+        <div class="vehicle" style="${kind==='car'?`--f:${pos[t]/GOAL}`:''}">${kind==='car'?TOPCAR(TEAM_COLS[t]):BASKET(TEAM_COLS[t])}</div></div><p class="aHint">${Hd.on?'Move your hand left and right':'Slide left and right'}</p>`;
       else body.innerHTML=prog(t)+`<button class="river" tabindex="-1" aria-label="Jump"><div class="padRow" style="--pk:${P.opts.length}">${[...P.opts,...P.opts].map((o,k)=>`<span class="lpad" data-k="${k%P.opts.length}"><b>${esc(o.t)}</b></span>`).join('')}</div>
         <div class="bank"></div><div class="jfrog">${FROG(TEAM_COLS[t])}</div></button><p class="aHint">${Hd.on?'Close your hand to jump!':'Tap to jump!'}</p>`;
       if(ARC==='fly'){const sp=body.querySelector('.space');P.sx=.5;P.sy=.85;P.tsx=.5;P.tsy=.85;P.ang=0;
@@ -2350,7 +2350,7 @@ race(){
     const settle=()=>{document.body.classList.remove('noRing');if(round.done||!S.race||!stage().querySelector('.rPanel'))return;round.done=true;S.race.active=false;
       const right=round.pick.map((p,t)=>p&&p.ok?{t,ms:p.ms||0}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms),first=(ARC==='jump'||ARC==='fly')&&right[0]?right[0].t:-1;
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const p=round.pick[t],P=per[t];
-        if(ARC==='steer'){const road=pn.querySelector('.road');road.classList.add(p&&p.ok?'hitOk':'hitBad');const lane=Math.min(K-1,Math.floor(P.x*K));road.querySelectorAll('.gate').forEach((g,k)=>g.classList.add(P.opts[k].ok?'right':k===lane?'wrong':'dim'))}
+        if(ARC==='steer'){const road=pn.querySelector('.road');road.classList.add(p&&p.ok?'hitOk':'hitBad');if(kind==='car'){const v=pn.querySelector('.vehicle');if(v)v.style.setProperty('--f',((p&&p.ok)?Math.min(GOAL,pos[t]+1):pos[t])/GOAL)}const lane=Math.min(K-1,Math.floor(P.x*K));road.querySelectorAll('.gate').forEach((g,k)=>g.classList.add(P.opts[k].ok?'right':k===lane?'wrong':'dim'))}
         else if(ARC==='fly')pn.querySelectorAll('.planet').forEach(pl=>{if(P.opts[+pl.dataset.k].ok)pl.classList.add('right')});
         else pn.querySelectorAll('.lpad').forEach(pd=>{if(P.opts[+pd.dataset.k].ok)pd.classList.add('right')});
         let pts=0,msg;if(p&&p.ok){pos[t]=Math.min(GOAL,pos[t]+1);pts=100+(t===first?50:0);msg=kind==='car'?'Vroom! +1':kind==='fruit'?'Yum! +1':kind==='rocket'?(t===first?'First to land! +1':'Landed! +1'):(t===first?'First hop! +1':'Hop! +1')}else msg=p?'Oops!':'Missed!';
