@@ -510,7 +510,8 @@ html.acctLoading #classBand,html.acctLoading #setGrid,html.acctLoading #tabs,htm
 .ddChip.gone{visibility:hidden}
 @media(max-width:600px){.ddRow{grid-template-columns:1fr}}
 /* ---- Open the Box ---- */
-.boxGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(96px,12vw,140px),1fr));gap:14px}
+.boxGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.boxGrid>.gbox{flex:0 0 calc((100% - (var(--bc,4) - 1) * 14px) / var(--bc,4));max-width:clamp(96px,12vw,140px)}
 .gbox{position:relative;border:0;background:none;padding:0;display:grid;justify-items:center;transition:transform .15s}
 .gbox svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 0 #0002)}
 .gbox .lid{transition:transform .4s cubic-bezier(.3,1.6,.5,1);transform-origin:10px 30px}
@@ -2210,7 +2211,7 @@ box(){
   const draw=()=>{
     const left=state.filter(x=>x===null).length;setProg('Opened '+(items.length-left)+' of '+items.length);
     stage().innerHTML=`<p class="hint">Pick any box to see the question inside.</p>
-    <div class="boxGrid">${items.map((it,k)=>`<button class="gbox${state[k]===null?'':state[k]?' won':' lost'}" data-b="${k}" ${state[k]===null?'':'disabled'}>${gift(k)}<b>${state[k]===null?k+1:state[k]?'✓':'✗'}</b></button>`).join('')}</div>
+    <div class="boxGrid" style="--bc:${Math.min(5,Math.ceil(items.length/Math.ceil(items.length/5)))}">${items.map((it,k)=>`<button class="gbox${state[k]===null?'':state[k]?' won':' lost'}" data-b="${k}" ${state[k]===null?'':'disabled'}>${gift(k)}<b>${state[k]===null?k+1:state[k]?'✓':'✗'}</b></button>`).join('')}</div>
     <div class="qpanel" id="qp" hidden></div>`;
     stage().querySelectorAll('.gbox:not(:disabled)').forEach(b=>b.onclick=()=>{const k=+b.dataset.b;teamTurn();b.classList.add('opening');sfx.pop&&sfx.pop();
       later(()=>{const qp=$('#qp');qp.hidden=false;board(qp,{head:`<p class="prompt">Box ${k+1}</p>${qPic(items[k])}<h2 class="q">${esc(items[k].q)}</h2>`,opts:optsOf(items[k]),timed:false,explain:'The answer is '+answerOf(items[k])+'.',
