@@ -371,9 +371,9 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .kpadTab{min-height:40px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:800 16px var(--disp);cursor:pointer}
 .kpadTab.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .kpadKeys{display:flex;flex-direction:column;gap:6px;align-items:center}
+.kpadSplit{display:flex;justify-content:center;gap:clamp(28px,8vw,70px);width:100%}
+.kpadHalf{display:flex;flex-direction:column;gap:6px;flex:1;max-width:260px;align-items:center}
 .kpadRow{display:flex;gap:6px;justify-content:center;width:100%}
-.kpadRow:nth-child(2){padding:0 5%}
-.kpadRow:nth-child(3){padding:0 2%}
 .kpadKey.kpadSpace{flex:0 0 55%;max-width:none;min-height:44px;font-size:15px;text-transform:lowercase}
 .kpadKey{flex:1;max-width:58px;min-height:48px;border-radius:10px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);font:800 19px var(--disp);color:var(--ink);cursor:pointer;user-select:none;touch-action:manipulation;box-shadow:0 2px 0 #0001}
 .kpadKey:active{transform:translateY(2px);border-bottom-width:2px}
@@ -771,7 +771,8 @@ body.kiosk .logo{pointer-events:none}
 .road{--x:.5;--g:0;position:relative;flex:1;min-height:clamp(220px,40vh,520px);border-radius:14px;overflow:hidden;background:#495057;touch-action:none;cursor:ew-resize}
 .road.sk-fruit{background:linear-gradient(#a5d8ff,#d3f9d8 70%,#8ce99a)}
 .lanes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--k,3),1fr)}.road[data-k="2"]{--k:2}.road[data-k="3"]{--k:3}
-.road.sk-car .lanes i{border-right:3px dashed #ffffff70;background:repeating-linear-gradient(transparent 0 30px,#0000 30px 60px)}.road.sk-car .lanes i:last-child{border-right:0}
+.road.sk-car .lanes i{border-right:3px dashed #ffffff70;background:repeating-linear-gradient(#ffffff2e 0 22px,transparent 22px 56px);background-size:100% 56px;animation:roadFwd .5s linear infinite}
+@keyframes roadFwd{from{background-position:0 0}to{background-position:0 56px}}.road.sk-car .lanes i:last-child{border-right:0}
 .road.sk-car{background:#495057 repeating-linear-gradient(0deg,transparent 0 46px,#ffffff10 46px 50px)}
 .road.sk-fruit .lanes i{border-right:2px dotted #ffffff90}.road.sk-fruit .lanes i:last-child{border-right:0}
 .gates{position:absolute;left:0;right:0;top:calc(-14% + var(--g) * 74%);display:grid;grid-template-columns:repeat(var(--k,3),1fr);gap:6px;padding:0 6px;transition:top .05s linear}
@@ -2047,8 +2048,8 @@ type(){
       <p class="fb" id="typeFb"></p><button class="big" id="typeGo">Check</button></div>`;
     const inp=$('#typeIn'),fb=$('#typeFb'),go=$('#typeGo');inp.focus();
     /* on-screen keys: work without the device keyboard, including in full screen */
-    const pad=$('#typePad');let kp='abc';const KEYS={abc:[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m','BS']],num:[['1','2','3','4','5','6','7','8','9','0'],['-','.','/',':',',','?','!',"'",'BS']]};
-    const drawKeys=()=>{pad.querySelectorAll('[data-kp]').forEach(b=>b.classList.toggle('on',b.dataset.kp===kp));const key=c=>c==='BS'?'<button type="button" class="kpadKey kpadBs" data-k="BS" aria-label="Backspace">&#9003;</button>':`<button type="button" class="kpadKey" data-k="${c}">${c}</button>`;$('#typeKeys').innerHTML=KEYS[kp].map(r=>`<div class="kpadRow">${r.map(key).join('')}</div>`).join('')+'<div class="kpadRow"><button type="button" class="kpadKey kpadSpace" data-k=" ">space</button></div>'};
+    const pad=$('#typePad');let kp='abc';const KEYS={abc:{L:[['q','w','e','r','t'],['a','s','d','f','g'],['z','x','c','v','b']],R:[['y','u','i','o','p'],['h','j','k','l'],['n','m','BS']]},num:{L:[['1','2','3','4','5'],['-','/',':','?','!']],R:[['6','7','8','9','0'],[',',"'",'.','BS']]}};
+    const drawKeys=()=>{pad.querySelectorAll('[data-kp]').forEach(b=>b.classList.toggle('on',b.dataset.kp===kp));const key=c=>c==='BS'?'<button type="button" class="kpadKey kpadBs" data-k="BS" aria-label="Backspace">&#9003;</button>':`<button type="button" class="kpadKey" data-k="${c}">${c}</button>`;const half=rows=>rows.map(r=>`<div class="kpadRow">${r.map(key).join('')}</div>`).join('');const K=KEYS[kp];$('#typeKeys').innerHTML=`<div class="kpadSplit"><div class="kpadHalf kpadLeft">${half(K.L)}</div><div class="kpadHalf kpadRight">${half(K.R)}</div></div><div class="kpadRow"><button type="button" class="kpadKey kpadSpace" data-k=" ">space</button></div>`};
     drawKeys();pad.onmousedown=e=>e.preventDefault();
     pad.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.kp){kp=b.dataset.kp;drawKeys()}else if(b.dataset.k==='BS')inp.value=inp.value.slice(0,-1);else inp.value+=b.dataset.k;inp.focus()};
     const check=()=>{
