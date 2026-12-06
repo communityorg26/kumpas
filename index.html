@@ -303,6 +303,9 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .settings label{color:var(--soft);font-weight:600;font-size:15px}
 .settings b{display:block;font:800 20px/1.1 var(--disp);color:var(--ink);margin-bottom:2px}
 .fsBtn,.fsExit{display:none!important}
+.amRow{display:flex;gap:8px;align-items:stretch}.amRow .amOut{flex:1}
+.amIcon{flex:0 0 52px;display:grid;place-items:center;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.amIcon svg{width:24px;height:24px}
 .resBtn{display:none}body.isTeacher .resBtn{display:inline-flex}body.playing .resBtn{display:none}
 .dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.dots i{width:10px;height:10px;border-radius:3px;background:var(--leaf)}.dots i.w{background:var(--red)}
 .qcheck{margin-top:14px}
@@ -3055,7 +3058,7 @@ function toggleAcctMenu(){const m=$('#acctMenu');if(!m.hidden)return closeAcctMe
     ${U.admin?it('acAdmin','Pro requests',I('M4 6h16v12H4zM4 7l8 6 8-6'),U.proPending?`<i class="amTag red">${U.proPending}</i>`:''):''}
     </div>
     <div class="amZoom"><span>Text size</span><button id="amZm" data-act="zoom" data-d="-1" aria-label="Smaller text" ${getZoom()===ZOOMS[0]?'disabled':''}>A−</button><b id="amZoomL">${Math.round(getZoom()*100)}%</b><button id="amZp" data-act="zoom" data-d="1" aria-label="Bigger text" ${getZoom()===ZOOMS[ZOOMS.length-1]?'disabled':''}>A+</button></div>
-    <button class="amItem amOut" role="menuitem" data-act="logout">${I('M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11')}<span>Sign out</span></button>`;
+    <div class="amRow"><button class="amItem amOut" role="menuitem" data-act="logout">${I('M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11')}<span>Sign out</span></button><button class="amIcon" type="button" data-act="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>`;
   m.hidden=false;$('#acctBtn').setAttribute('aria-expanded','true');requestAnimationFrame(()=>m.classList.add('open'));
 }
 function closeAcctMenu(){const m=$('#acctMenu');if(!m||m.hidden)return;m.classList.remove('open');m.hidden=true;$('#acctBtn').setAttribute('aria-expanded','false')}
