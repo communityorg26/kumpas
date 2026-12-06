@@ -764,12 +764,12 @@ body.kiosk .logo{pointer-events:none}
 .tug::after{content:"";position:absolute;left:50%;top:10%;bottom:8%;border-left:4px dashed #fff}
 .tugLine{position:absolute;top:10%;bottom:8%;width:4px;background:var(--tc)}.tugLine.l{left:22%}.tugLine.r{right:22%}
 .tugLine b{position:absolute;top:-2px;white-space:nowrap;font:800 13px var(--body);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px;transform:translateX(-50%)}
-.rope{position:absolute;left:calc(-10% + var(--r,0) * 10%);right:calc(-10% - var(--r,0) * 10%);top:52%;height:8px;background:repeating-linear-gradient(90deg,#e9c46a 0 10px,#d4a23d 10px 20px);border-radius:4px;transition:left 3s cubic-bezier(.25,.6,.35,1),right 3s cubic-bezier(.25,.6,.35,1)}
+.rope{position:absolute;left:calc(-10% + var(--r,0) * 10%);right:calc(-10% - var(--r,0) * 10%);top:52%;height:8px;background:repeating-linear-gradient(90deg,#e9c46a 0 10px,#d4a23d 10px 20px);border-radius:4px;transition:left var(--pull,5s) cubic-bezier(.25,.6,.35,1),right var(--pull,5s) cubic-bezier(.25,.6,.35,1)}
 .rope .flag{position:absolute;left:50%;top:-4px;width:0;height:0;border:14px solid transparent;border-top:24px solid #ef4a2f;transform:translateX(-50%)}
-.pullers{position:absolute;top:calc(52% - 34px);display:flex;gap:14%;width:24%;transition:left 3s cubic-bezier(.25,.6,.35,1),right 3s cubic-bezier(.25,.6,.35,1)}.pullers.l{left:calc(12% + var(--r,0) * 10%)}.pullers.r{right:calc(12% - var(--r,0) * 10%);flex-direction:row-reverse}
+.pullers{position:absolute;top:calc(52% - 34px);display:flex;gap:14%;width:24%;transition:left var(--pull,5s) cubic-bezier(.25,.6,.35,1),right var(--pull,5s) cubic-bezier(.25,.6,.35,1)}.pullers.l{left:calc(12% + var(--r,0) * 10%)}.pullers.r{right:calc(12% - var(--r,0) * 10%);flex-direction:row-reverse}
 .pullers s{display:block;width:18px;height:40px;border-radius:9px 9px 4px 4px;background:var(--tc);position:relative;transform:rotate(-14deg)}.pullers.r s{transform:rotate(14deg)}
 .pullers s::before{content:"";position:absolute;top:-16px;left:1px;width:16px;height:16px;border-radius:50%;background:var(--tc)}
-.pullers s{transition:transform .6s ease}.tug.pulling .pullers.l s{transform:rotate(-32deg)}.tug.pulling .pullers.r s{transform:rotate(32deg)}
+.pullers s{transition:transform calc(var(--pull,5s) * .35) ease-in-out}.tug.pulling .pullers.l s{transform:rotate(-32deg)}.tug.pulling .pullers.r s{transform:rotate(32deg)}
 @keyframes tugPull{50%{translate:0 3px}}
 .rWin{font-size:clamp(50px,9vw,120px)!important;color:#fff!important;background:var(--tc);border-radius:30px;padding:10px 40px;white-space:nowrap}
 .aProg{display:flex;align-items:center;gap:4px;justify-content:center}.aProg i{width:16px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--tc) 20%,var(--line))}.aProg i.on{background:var(--tc)}.aProg span{font-size:14px}
@@ -2275,7 +2275,8 @@ race(){
   /* Team Race: split screen, every team answers the same question at the same time */
   const kind=S.mode,cfg=teamCfg(),max=kind==='tug'?2:isPro()?4:2;const solo=kind==='rocket'&&S.players===1;let n=kind==='rocket'?1:Math.min(Math.max(2,cfg.n),max);
   const list=qOrder(S.set.items),tm={n,names:(solo?[S.playerName||'You']:cfg.names).slice(0,n),score:Array(n).fill(0),turn:-1,started:true};S.tm=tm;
-  let i=0,round=null,swap=store.get('kumpas.raceSwap',1),T=qTime(kind==='tug'?30000:20000);const per=Array(n).fill(0);
+  let i=0,round=null,swap=store.get('kumpas.raceSwap',1),T=qTime(kind==='tug'?30000:20000);
+  const PULL=Math.min(5500,Math.max(2500,Math.round(30000/Math.max(1,list.length))));const per=Array(n).fill(0);
   S.race={n,active:false};setHands();renderScore();
   const GOAL=kind==='tug'?4:Math.min(6,Math.max(3,list.length)),pos=Array(n).fill(0);let rope=0,won=null;
   const INFO={race:['Team Race','All teams answer the same question at the same time. Right answers score 100, and the fastest right team gets a +50 bonus.'],
@@ -2288,7 +2289,7 @@ race(){
   const FROG=c=>`<svg viewBox="0 0 80 64" class="frogSvg"><ellipse cx="40" cy="42" rx="28" ry="20" fill="${c}"/><ellipse cx="40" cy="48" rx="18" ry="11" fill="#fff" opacity=".35"/><circle cx="25" cy="22" r="11" fill="${c}"/><circle cx="55" cy="22" r="11" fill="${c}"/><circle cx="25" cy="21" r="6" fill="#fff"/><circle cx="55" cy="21" r="6" fill="#fff"/><circle cx="26" cy="22" r="3.2" fill="#12163a"/><circle cx="56" cy="22" r="3.2" fill="#12163a"/><path d="M30 40q10 8 20 0" stroke="#12163a" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="58" rx="10" ry="4" fill="${c}"/><ellipse cx="64" cy="58" rx="10" ry="4" fill="${c}"/></svg>`;
   const scene=()=>{
     if(kind==='car')return`<div class="track fwd">${tm.names.map((nm,t)=>`<div class="lane"><span class="laneName" style="--tc:${TEAM_COLS[t]}">${esc(nm)}</span><div class="car" data-t="${t}" style="--y:${pos[t]/GOAL};--tc:${TEAM_COLS[t]}"><i class="flame"></i>${TOPCAR(TEAM_COLS[t])}</div></div>`).join('')}<div class="finish"></div></div>`;
-    if(kind==='tug')return`<div class="tug" style="--r:${rope/GOAL}"><div class="tugLine l" style="--tc:${TEAM_COLS[0]}"><b>${esc(tm.names[0])}</b></div><div class="tugLine r" style="--tc:${TEAM_COLS[1]}"><b>${esc(tm.names[1])}</b></div><div class="rope"><span class="flag"></span></div><i class="pullers l" style="--tc:${TEAM_COLS[0]}"><s></s><s></s><s></s></i><i class="pullers r" style="--tc:${TEAM_COLS[1]}"><s></s><s></s><s></s></i></div>`;
+    if(kind==='tug')return`<div class="tug" style="--r:${rope/GOAL};--pull:${PULL}ms"><div class="tugLine l" style="--tc:${TEAM_COLS[0]}"><b>${esc(tm.names[0])}</b></div><div class="tugLine r" style="--tc:${TEAM_COLS[1]}"><b>${esc(tm.names[1])}</b></div><div class="rope"><span class="flag"></span></div><i class="pullers l" style="--tc:${TEAM_COLS[0]}"><s></s><s></s><s></s></i><i class="pullers r" style="--tc:${TEAM_COLS[1]}"><s></s><s></s><s></s></i></div>`;
     return'';
   };
   const ROCKET=c=>`<svg viewBox="0 0 60 90" class="frogSvg"><path d="M30 4c12 10 18 26 18 44v18H12V48C12 30 18 14 30 4z" fill="#f1f3f5"/><path d="M30 4c6 5 10 11 13 18H17c3-7 7-13 13-18z" fill="${c}"/><circle cx="30" cy="40" r="7" fill="#74c0fc" stroke="${c}" stroke-width="3"/><path d="M12 52L2 70h10zM48 52l10 18H48z" fill="${c}"/><path d="M20 66h20l-4 10h-12z" fill="#868e96"/><path class="fire" d="M24 76h12l-6 14z" fill="#ff922b"/></svg>`;
@@ -2418,13 +2419,13 @@ race(){
     mark(round.it,right.length>0);renderScore();if(right.length)sfx.ok();else sfx.bad();
     if(kind==='car')stage().querySelectorAll('.car').forEach(el=>{const t=+el.dataset.t;el.style.setProperty('--y',pos[t]/GOAL);if(round.pick[t]&&round.pick[t].ok){el.classList.remove('drive','boost');void el.offsetWidth;el.classList.add('drive');if(t===first)el.classList.add('boost')}});
     if(kind==='rocket')stage().querySelectorAll('.frog').forEach(el=>{const t=+el.dataset.t,old=+getComputedStyle(el).getPropertyValue('--y');el.style.setProperty('--y',pos[t]);if(pos[t]!==old){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}});
-    if(kind==='tug'){rope=Math.max(-GOAL,Math.min(GOAL,rope));const tg=stage().querySelector('.tug');if(tg){tg.style.setProperty('--r',rope/GOAL);tg.classList.add('pulling');clearTimeout(tg._pt);tg._pt=setTimeout(()=>tg.classList.remove('pulling'),3200)}}
+    if(kind==='tug'){rope=Math.max(-GOAL,Math.min(GOAL,rope));const tg=stage().querySelector('.tug');if(tg){tg.style.setProperty('--r',rope/GOAL);tg.classList.add('pulling');clearTimeout(tg._pt);tg._pt=setTimeout(()=>tg.classList.remove('pulling'),PULL+200)}}
     if(kind==='rocket'){const w=pos.map((v,t)=>({v,t})).filter(x=>x.v>=GOAL).sort((a,b)=>tm.score[b.t]-tm.score[a.t]);if(w.length)won=w[0].t}
     if(kind==='tug'&&Math.abs(rope)>=GOAL)won=rope<0?0:1;
     if(won!==null&&kind==='tug'){const tg=stage().querySelector('.tug');if(tg)tg.style.setProperty('--r',(won===0?-1:1)*1.12)}
-    if(won!==null){const wait=kind==='tug'?3000:900;tm.score[won]+=500;renderScore();later(()=>{const ov=document.createElement('div');ov.className='rCount rWin';ov.style.setProperty('--tc',TEAM_COLS[won]);ov.textContent=tm.names[won]+' win!';stage().appendChild(ov);sfx.ok()},wait);later(finish,wait+2300);return}
+    if(won!==null){const wait=kind==='tug'?PULL:900;tm.score[won]+=500;renderScore();later(()=>{const ov=document.createElement('div');ov.className='rCount rWin';ov.style.setProperty('--tc',TEAM_COLS[won]);ov.textContent=tm.names[won]+' win!';stage().appendChild(ov);sfx.ok()},wait);later(finish,wait+2300);return}
     i++;const change=!solo&&swap&&i<list.length&&i%swap===0;
-    later(()=>{if(change)playerChange();else ask()},2600);
+    later(()=>{if(change)playerChange();else ask()},kind==='tug'?PULL+300:2600);
   };
   const playerChange=()=>{
     setProg('Change players');
