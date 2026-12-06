@@ -733,6 +733,7 @@ body.kiosk .logo{pointer-events:none}
 .rCount.go{animation:turnGo .8s ease forwards}
 @media(max-width:800px){.rGrid.n3,.rGrid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .scene{width:100%}
+.scene.tugTop{position:sticky;top:0;z-index:6;background:#eef4ff;padding:6px 0;margin:-6px 0 0}.scene.tugTop .tug{height:clamp(90px,14vh,150px)}
 .track{position:relative;background:#495057;border-radius:18px;padding:8px 70px 8px 10px;border:5px solid #fff;box-shadow:0 6px 0 #0002;overflow:hidden}
 .lane{position:relative;height:clamp(46px,8vh,84px);border-bottom:3px dashed #ffffff66}.lane:last-of-type{border-bottom:0}
 .laneName{position:absolute;left:4px;top:4px;font:800 12px var(--body);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px;z-index:2}
@@ -2397,7 +2398,7 @@ race(){
     if(i>=list.length||won!==null)return finish();
     const it=list[i],t0=performance.now();setProg('Question '+(i+1)+' of '+list.length);S.race.active=true;
     round={it,t0,pick:Array(n).fill(null),done:false};
-    stage().innerHTML=`<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div><p class="rNum">Question ${i+1} of ${list.length}</p>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}<div class="rGrid n${n} k-${kind}">${panels()}</div>`;
+    stage().innerHTML=`${kind==='tug'?`<div class="scene tugTop">${scene()}</div>`:''}<div class="qwrap rQ"><div class="timer"><i id="rT"></i></div><p class="rNum">Question ${i+1} of ${list.length}</p>${promptHTML()}${qPic(it)}<h2 class="q">${esc(it.q)}</h2></div><div class="rGrid n${n} k-${kind}">${panels()}</div>`;
     stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const opts=optsOf(it);pn.querySelector('.rBody').innerHTML=''+`<div class="rTiles">${opts.map((o,k)=>`<button class="tile t${k%4}" data-ok="${o.ok?1:0}"><span>${esc(o.t)}</span></button>`).join('')}</div>`});
     stage().onclick=e=>{const b=e.target.closest('.rTiles .tile');if(!b||round.done)return;const pn=b.closest('.rPanel'),t=+pn.dataset.team;if(round.pick[t])return;
       round.pick[t]={ok:b.dataset.ok==='1',ms:performance.now()-t0,el:b};pn.classList.add('locked');b.classList.add('chosen');pn.querySelectorAll('.tile').forEach(x=>x.disabled=true);sfx.pop&&sfx.pop();
