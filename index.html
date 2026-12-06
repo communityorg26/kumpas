@@ -784,7 +784,7 @@ body.kiosk .logo{pointer-events:none}
 .vehicle{position:absolute;bottom:4%;left:calc(var(--x) * 100%);width:clamp(44px,5.5vw,74px);transform:translateX(-50%);transition:transform .2s}
 .road.sk-fruit .vehicle{width:clamp(64px,8vw,110px)}
 .tcar{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 3px #0005)}
-.road.sk-car .vehicle{bottom:calc(4% + var(--f,0) * 40%);transition:transform .2s,bottom .6s ease}
+.road.sk-car .vehicle{bottom:calc(4% + var(--f,0) * 60%);transition:transform .2s,bottom .6s ease}
 .road.hitOk .vehicle{animation:yay .5s}.road.hitBad .vehicle{animation:spinOut .8s ease}
 @keyframes spinOut{50%{transform:translateX(-50%) rotate(200deg)}100%{transform:translateX(-50%) rotate(360deg)}}
 .river{position:relative;flex:1;min-height:clamp(220px,40vh,520px);width:100%;border:0;padding:0;border-radius:14px;overflow:hidden;background:linear-gradient(#74c0fc,#339af0);cursor:pointer}
@@ -2262,7 +2262,7 @@ search(){
 },
 race(){
   /* Team Race: split screen, every team answers the same question at the same time */
-  const kind=S.mode,cfg=teamCfg(),max=kind==='tug'?2:isPro()?4:2;const solo=kind==='rocket'&&S.players===1;let n=solo?1:Math.min(Math.max(2,cfg.n),max);
+  const kind=S.mode,cfg=teamCfg(),max=kind==='tug'?2:isPro()?4:2;const solo=kind==='rocket'&&S.players===1;let n=kind==='rocket'?1:Math.min(Math.max(2,cfg.n),max);
   const list=qOrder(S.set.items),tm={n,names:(solo?[S.playerName||'You']:cfg.names).slice(0,n),score:Array(n).fill(0),turn:-1,started:true};S.tm=tm;
   let i=0,round=null,swap=store.get('kumpas.raceSwap',1),T=20000;const per=Array(n).fill(0);
   S.race={n,active:false};setHands();renderScore();
@@ -2367,14 +2367,14 @@ race(){
   const lobby=()=>{
     S.race.active=false;setProg('Get ready');
     stage().innerHTML=`<div class="rLobby"><h2>${INFO[0]}</h2><p>${INFO[1]}</p>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}
-      <div class="rCfg">${kind==='tug'?'':`<label>Teams<select id="rN">`}${kind==='tug'?'':`${[2,3,4].map(k=>`<option value="${k}" ${k===n?'selected':''} ${k>max?'disabled':''}>${k} teams${k>max?' (Pro)':''}</option>`).join('')}</select></label>`}
+      <div class="rCfg">${(kind==='tug'||kind==='rocket')?'':`<label>Teams<select id="rN">`}${(kind==='tug'||kind==='rocket')?'':`${[2,3,4].map(k=>`<option value="${k}" ${k===n?'selected':''} ${k>max?'disabled':''}>${k} teams${k>max?' (Pro)':''}</option>`).join('')}</select></label>`}
       <label>Change players<select id="rSwap">${[[1,'After every question'],[3,'After every 3 questions'],[0,'Never']].map(([v,t])=>`<option value="${v}" ${v==swap?'selected':''}>${t}</option>`).join('')}</select></label>
       <button class="mini" data-act="teams" type="button">Edit team names</button></div>
       <div class="rGrid n${n}">${panels()}</div>
       <button class="big" id="rGo">Start race</button>${Hd.on?'':'<p class="hint">Tip: turn on Hand control so each team’s player can answer by pointing. Tapping works too.</p>'}</div>`;
     stage().querySelectorAll('.rBody').forEach((b,t)=>b.innerHTML=''+'<p class="rReady">Ready</p>');
     if($('#rN'))$('#rN').onchange=e=>{const k=+e.target.value;store.set('kumpas.teams',{n:k,names:[...Array(k)].map((_,j)=>cfg.names[j]||TEAM_NAMES[j])});startMode(kind)};
-    $('#rSwap').onchange=e=>{swap=+e.target.value;store.set('kumpas.raceSwap',swap)};
+    if($('#rSwap'))$('#rSwap').onchange=e=>{swap=+e.target.value;store.set('kumpas.raceSwap',swap)};
     $('#rGo').onclick=()=>countdown(ask);
     watchPlayers();
   };
