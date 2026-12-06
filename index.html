@@ -769,7 +769,7 @@ body.kiosk .logo{pointer-events:none}
 .pullers{position:absolute;top:calc(52% - 34px);display:flex;gap:14%;width:24%;transition:left 3s cubic-bezier(.25,.6,.35,1),right 3s cubic-bezier(.25,.6,.35,1)}.pullers.l{left:calc(12% + var(--r,0) * 10%)}.pullers.r{right:calc(12% - var(--r,0) * 10%);flex-direction:row-reverse}
 .pullers s{display:block;width:18px;height:40px;border-radius:9px 9px 4px 4px;background:var(--tc);position:relative;transform:rotate(-14deg)}.pullers.r s{transform:rotate(14deg)}
 .pullers s::before{content:"";position:absolute;top:-16px;left:1px;width:16px;height:16px;border-radius:50%;background:var(--tc)}
-.tug.pull .pullers s{animation:tugPull 1.2s ease-in-out 2}
+.pullers s{transition:transform .6s ease}.tug.pulling .pullers.l s{transform:rotate(-32deg)}.tug.pulling .pullers.r s{transform:rotate(32deg)}
 @keyframes tugPull{50%{translate:0 3px}}
 .rWin{font-size:clamp(50px,9vw,120px)!important;color:#fff!important;background:var(--tc);border-radius:30px;padding:10px 40px;white-space:nowrap}
 .aProg{display:flex;align-items:center;gap:4px;justify-content:center}.aProg i{width:16px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--tc) 20%,var(--line))}.aProg i.on{background:var(--tc)}.aProg span{font-size:14px}
@@ -2418,7 +2418,7 @@ race(){
     mark(round.it,right.length>0);renderScore();if(right.length)sfx.ok();else sfx.bad();
     if(kind==='car')stage().querySelectorAll('.car').forEach(el=>{const t=+el.dataset.t;el.style.setProperty('--y',pos[t]/GOAL);if(round.pick[t]&&round.pick[t].ok){el.classList.remove('drive','boost');void el.offsetWidth;el.classList.add('drive');if(t===first)el.classList.add('boost')}});
     if(kind==='rocket')stage().querySelectorAll('.frog').forEach(el=>{const t=+el.dataset.t,old=+getComputedStyle(el).getPropertyValue('--y');el.style.setProperty('--y',pos[t]);if(pos[t]!==old){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}});
-    if(kind==='tug'){rope=Math.max(-GOAL,Math.min(GOAL,rope));const tg=stage().querySelector('.tug');if(tg){tg.style.setProperty('--r',rope/GOAL)}}
+    if(kind==='tug'){rope=Math.max(-GOAL,Math.min(GOAL,rope));const tg=stage().querySelector('.tug');if(tg){tg.style.setProperty('--r',rope/GOAL);tg.classList.add('pulling');clearTimeout(tg._pt);tg._pt=setTimeout(()=>tg.classList.remove('pulling'),3200)}}
     if(kind==='rocket'){const w=pos.map((v,t)=>({v,t})).filter(x=>x.v>=GOAL).sort((a,b)=>tm.score[b.t]-tm.score[a.t]);if(w.length)won=w[0].t}
     if(kind==='tug'&&Math.abs(rope)>=GOAL)won=rope<0?0:1;
     if(won!==null&&kind==='tug'){const tg=stage().querySelector('.tug');if(tg)tg.style.setProperty('--r',(won===0?-1:1)*1.12)}
