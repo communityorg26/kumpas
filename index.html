@@ -366,15 +366,19 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .setList{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;margin-bottom:10px}
 .setPick{text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;cursor:pointer}
 .setPick.on{border-color:var(--blue);background:var(--blue);color:#fff}
-.kpad{margin:10px auto 6px;max-width:560px}
+.kpad{margin:12px auto 8px;max-width:620px;padding:10px;border-radius:16px;background:#ffffffaa;border:2px solid var(--line)}
 .kpadTabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
 .kpadTab{min-height:40px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:800 16px var(--disp);cursor:pointer}
 .kpadTab.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.kpadKeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
-.kpadKey{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:800 18px var(--disp);cursor:pointer;user-select:none}
-.kpadKey:active{transform:scale(.95)}
+.kpadKeys{display:flex;flex-direction:column;gap:6px;align-items:center}
+.kpadRow{display:flex;gap:6px;justify-content:center;width:100%}
+.kpadRow:nth-child(2){padding:0 5%}
+.kpadRow:nth-child(3){padding:0 2%}
+.kpadKey.kpadSpace{flex:0 0 55%;max-width:none;min-height:44px;font-size:15px;text-transform:lowercase}
+.kpadKey{flex:1;max-width:58px;min-height:48px;border-radius:10px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);font:800 19px var(--disp);color:var(--ink);cursor:pointer;user-select:none;touch-action:manipulation;box-shadow:0 2px 0 #0001}
+.kpadKey:active{transform:translateY(2px);border-bottom-width:2px}
 .kpadKey:disabled,.kpadTab:disabled{opacity:.5;cursor:default}
-.kpadBs{background:#ffe3e3}
+.kpadBs{background:#ffe3e3;flex:0 0 14%;max-width:none}
 .subjSel{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:800;font-size:14px;color:var(--soft)}.subjSel select{margin:0;background:var(--card);color:var(--ink);font-weight:700}
 @media(max-width:700px){.subjSel{margin-left:0;width:100%}.subjSel select{flex:1}}
 .lvl{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-weight:800;display:grid;text-align:left;line-height:1.15}
@@ -2043,8 +2047,8 @@ type(){
       <p class="fb" id="typeFb"></p><button class="big" id="typeGo">Check</button></div>`;
     const inp=$('#typeIn'),fb=$('#typeFb'),go=$('#typeGo');inp.focus();
     /* on-screen keys: work without the device keyboard, including in full screen */
-    const pad=$('#typePad');let kp='abc';const KEYS={abc:'abcdefghijklmnopqrstuvwxyz',num:'1234567890-.'};
-    const drawKeys=()=>{pad.querySelectorAll('[data-kp]').forEach(b=>b.classList.toggle('on',b.dataset.kp===kp));$('#typeKeys').innerHTML=[...KEYS[kp]].map(c=>`<button type="button" class="kpadKey" data-k="${c}">${c}</button>`).join('')+'<button type="button" class="kpadKey kpadBs" data-k="BS" aria-label="Backspace">&#9003;</button>'};
+    const pad=$('#typePad');let kp='abc';const KEYS={abc:[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m','BS']],num:[['1','2','3','4','5','6','7','8','9','0'],['-','.','/',':',',','?','!',"'",'BS']]};
+    const drawKeys=()=>{pad.querySelectorAll('[data-kp]').forEach(b=>b.classList.toggle('on',b.dataset.kp===kp));const key=c=>c==='BS'?'<button type="button" class="kpadKey kpadBs" data-k="BS" aria-label="Backspace">&#9003;</button>':`<button type="button" class="kpadKey" data-k="${c}">${c}</button>`;$('#typeKeys').innerHTML=KEYS[kp].map(r=>`<div class="kpadRow">${r.map(key).join('')}</div>`).join('')+'<div class="kpadRow"><button type="button" class="kpadKey kpadSpace" data-k=" ">space</button></div>'};
     drawKeys();pad.onmousedown=e=>e.preventDefault();
     pad.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.kp){kp=b.dataset.kp;drawKeys()}else if(b.dataset.k==='BS')inp.value=inp.value.slice(0,-1);else inp.value+=b.dataset.k;inp.focus()};
     const check=()=>{
