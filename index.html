@@ -766,7 +766,7 @@ body.kiosk .logo{pointer-events:none}
 .tugLine b{position:absolute;top:-2px;white-space:nowrap;font:800 13px var(--body);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px;transform:translateX(-50%)}
 .rope{position:absolute;left:-10%;right:-10%;top:52%;height:8px;background:repeating-linear-gradient(90deg,#e9c46a 0 10px,#d4a23d 10px 20px);border-radius:4px;transform:translateX(calc(var(--r) * 28%));transition:transform 1s cubic-bezier(.3,1.4,.5,1)}
 .rope .flag{position:absolute;left:50%;top:-4px;width:0;height:0;border:14px solid transparent;border-top:24px solid #ef4a2f;transform:translateX(-50%)}
-.pullers{position:absolute;top:-34px;display:flex;gap:14%;width:24%}.pullers.l{left:14%}.pullers.r{right:14%;flex-direction:row-reverse}
+.pullers{position:absolute;top:calc(52% - 34px);display:flex;gap:14%;width:24%}.pullers.l{left:14%}.pullers.r{right:14%;flex-direction:row-reverse}
 .pullers s{display:block;width:18px;height:40px;border-radius:9px 9px 4px 4px;background:var(--tc);position:relative;transform:rotate(-14deg)}.pullers.r s{transform:rotate(14deg)}
 .pullers s::before{content:"";position:absolute;top:-16px;left:1px;width:16px;height:16px;border-radius:50%;background:var(--tc)}
 .tug.pull .pullers s{animation:tugPull .5s ease 2}
@@ -1726,7 +1726,7 @@ function startMode(k){
 /* ---------- Answer board (Quiz, True or False, Wheel) ---------- */
 function board(host,{head,opts,cls,timed,explain,onDone,limit=20000}){
   const finish=(v,ms)=>{let fired=false;const f=()=>{if(fired)return;fired=true;if(S.qFinish===f)S.qFinish=null;onDone(v)};S.qFinish=f;later(f,ms)};
-  const T=limit,t0=performance.now(),picks=[null,null],pt=[0,0];let done=false,iv=0;
+  const T=qTime(limit),t0=performance.now(),picks=[null,null],pt=[0,0];let done=false,iv=0;
   host.innerHTML=`<div class="qwrap">${timed?'<div class="timer"><i></i></div>':''}${promptHTML()}${head}</div>
   <div class="tiles">${opts.map((o,k)=>`<button class="tile ${cls?cls[k]:'t'+k%4}${o.icon?' tfTile':''}" data-k="${k}">${o.icon?`<i class="tfIco">${o.icon==='yes'?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#11a464" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#ef4a2f" stroke-width="3.4" stroke-linecap="round"/></svg>'}</i>`:`<b>${k+1}</b>`}<span>${esc(o.t)}</span></button>`).join('')}</div><p class="fb">${two()?'Red and Blue: both choose an answer.':''}</p>`;
   const bar=host.querySelector('.timer i'),tiles=[...host.querySelectorAll('.tile')],fb=host.querySelector('.fb');
@@ -2275,7 +2275,7 @@ race(){
   /* Team Race: split screen, every team answers the same question at the same time */
   const kind=S.mode,cfg=teamCfg(),max=kind==='tug'?2:isPro()?4:2;const solo=kind==='rocket'&&S.players===1;let n=kind==='rocket'?1:Math.min(Math.max(2,cfg.n),max);
   const list=qOrder(S.set.items),tm={n,names:(solo?[S.playerName||'You']:cfg.names).slice(0,n),score:Array(n).fill(0),turn:-1,started:true};S.tm=tm;
-  let i=0,round=null,swap=store.get('kumpas.raceSwap',1),T=20000;const per=Array(n).fill(0);
+  let i=0,round=null,swap=store.get('kumpas.raceSwap',1),T=qTime(20000);const per=Array(n).fill(0);
   S.race={n,active:false};setHands();renderScore();
   const GOAL=kind==='tug'?4:Math.min(6,Math.max(3,list.length)),pos=Array(n).fill(0);let rope=0,won=null;
   const INFO={race:['Team Race','All teams answer the same question at the same time. Right answers score 100, and the fastest right team gets a +50 bonus.'],
@@ -2288,7 +2288,7 @@ race(){
   const FROG=c=>`<svg viewBox="0 0 80 64" class="frogSvg"><ellipse cx="40" cy="42" rx="28" ry="20" fill="${c}"/><ellipse cx="40" cy="48" rx="18" ry="11" fill="#fff" opacity=".35"/><circle cx="25" cy="22" r="11" fill="${c}"/><circle cx="55" cy="22" r="11" fill="${c}"/><circle cx="25" cy="21" r="6" fill="#fff"/><circle cx="55" cy="21" r="6" fill="#fff"/><circle cx="26" cy="22" r="3.2" fill="#12163a"/><circle cx="56" cy="22" r="3.2" fill="#12163a"/><path d="M30 40q10 8 20 0" stroke="#12163a" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="58" rx="10" ry="4" fill="${c}"/><ellipse cx="64" cy="58" rx="10" ry="4" fill="${c}"/></svg>`;
   const scene=()=>{
     if(kind==='car')return`<div class="track fwd">${tm.names.map((nm,t)=>`<div class="lane"><span class="laneName" style="--tc:${TEAM_COLS[t]}">${esc(nm)}</span><div class="car" data-t="${t}" style="--y:${pos[t]/GOAL};--tc:${TEAM_COLS[t]}"><i class="flame"></i>${TOPCAR(TEAM_COLS[t])}</div></div>`).join('')}<div class="finish"></div></div>`;
-    if(kind==='tug')return`<div class="tug" style="--r:${rope/GOAL}"><div class="tugLine l" style="--tc:${TEAM_COLS[0]}"><b>${esc(tm.names[0])}</b></div><div class="tugLine r" style="--tc:${TEAM_COLS[1]}"><b>${esc(tm.names[1])}</b></div><div class="rope"><i class="pullers l" style="--tc:${TEAM_COLS[0]}"><s></s><s></s><s></s></i><span class="flag"></span><i class="pullers r" style="--tc:${TEAM_COLS[1]}"><s></s><s></s><s></s></i></div></div>`;
+    if(kind==='tug')return`<div class="tug" style="--r:${rope/GOAL}"><div class="tugLine l" style="--tc:${TEAM_COLS[0]}"><b>${esc(tm.names[0])}</b></div><div class="tugLine r" style="--tc:${TEAM_COLS[1]}"><b>${esc(tm.names[1])}</b></div><div class="rope"><span class="flag"></span></div><i class="pullers l" style="--tc:${TEAM_COLS[0]}"><s></s><s></s><s></s></i><i class="pullers r" style="--tc:${TEAM_COLS[1]}"><s></s><s></s><s></s></i></div>`;
     return'';
   };
   const ROCKET=c=>`<svg viewBox="0 0 60 90" class="frogSvg"><path d="M30 4c12 10 18 26 18 44v18H12V48C12 30 18 14 30 4z" fill="#f1f3f5"/><path d="M30 4c6 5 10 11 13 18H17c3-7 7-13 13-18z" fill="${c}"/><circle cx="30" cy="40" r="7" fill="#74c0fc" stroke="${c}" stroke-width="3"/><path d="M12 52L2 70h10zM48 52l10 18H48z" fill="${c}"/><path d="M20 66h20l-4 10h-12z" fill="#868e96"/><path class="fire" d="M24 76h12l-6 14z" fill="#ff922b"/></svg>`;
@@ -2324,7 +2324,7 @@ race(){
         road.onpointermove=setX;road.onpointerdown=setX}
       else{const rv=body.querySelector('.river');rv.onclick=()=>jump(t)}
     });
-    const D=ARC==='steer'?7500:ARC==='fly'?20000:15000,t0=performance.now();
+    const D=qTime(ARC==='steer'?7500:ARC==='fly'?20000:15000),t0=performance.now();
     const step=now=>{if(round.done||!stage().querySelector('.road,.river,.space'))return;const f=(now-t0)/D;const bar=$('#rT');if(bar)bar.style.width=Math.max(0,1-f)*100+'%';
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const P=per[t];
         if(ARC==='steer'){const c=CU[t],road=pn.querySelector('.road');if(!road)return;
@@ -2448,7 +2448,7 @@ tug(){return GAMES.race()},
 fruit(){return GAMES.race()},
 rocket(){return GAMES.race()},
 rapid(){
-  const list=qOrder(S.set.items),T=60000,t0=performance.now();let i=0,correct=0,answered=0,over=false;
+  const list=qOrder(S.set.items),T=qTime(60000),t0=performance.now();let i=0,correct=0,answered=0,over=false;
   const finish=()=>{if(over)return;over=true;endGame(correct,Math.max(answered,1))};
   const next=()=>{
     if(over)return;if(i>=list.length)return finish();teamTurn();
@@ -2979,6 +2979,11 @@ async function resetPw(){
 }
 /* ---------- text size ---------- */
 const ZOOMS=[0.85,0.92,1,1.1,1.2,1.35];
+/* answer-time setting: every timed limit is multiplied by this (players who find the timer stressful pick a slower pace) */
+const TIME_MODES=[[1,'Normal'],[1.5,'Relaxed'],[2,'Extra relaxed']];
+const getTimeMode=()=>{const v=+store.get('kumpas.timeMode',1);return TIME_MODES.some(x=>x[0]===v)?v:1};
+const qTime=ms=>Math.round(ms*getTimeMode());
+function cycleTimeMode(){const k=TIME_MODES.findIndex(x=>x[0]===getTimeMode());const n=TIME_MODES[(k+1)%TIME_MODES.length];store.set('kumpas.timeMode',n[0]);const l=$('#amTimeL');if(l)l.textContent=n[1]}
 const getZoom=()=>{const z=+store.get('kumpas.zoom',1);return ZOOMS.includes(z)?z:1};
 function setZoom(z){z=ZOOMS.includes(z)?z:1;store.set('kumpas.zoom',z);document.documentElement.style.setProperty('--uiz',z);const l=$('#amZoomL');if(l)l.textContent=Math.round(z*100)+'%';
   const m=$('#amZm'),p=$('#amZp');if(m)m.disabled=z===ZOOMS[0];if(p)p.disabled=z===ZOOMS[ZOOMS.length-1];const sel=$('#acZoom');if(sel)sel.value=String(z)}
@@ -3063,6 +3068,7 @@ function toggleAcctMenu(){const m=$('#acctMenu');if(!m.hidden)return closeAcctMe
     ${U.admin?it('acAdmin','Pro requests',I('M4 6h16v12H4zM4 7l8 6 8-6'),U.proPending?`<i class="amTag red">${U.proPending}</i>`:''):''}
     </div>
     <div class="amZoom"><span>Text size</span><button id="amZm" data-act="zoom" data-d="-1" aria-label="Smaller text" ${getZoom()===ZOOMS[0]?'disabled':''}>A−</button><b id="amZoomL">${Math.round(getZoom()*100)}%</b><button id="amZp" data-act="zoom" data-d="1" aria-label="Bigger text" ${getZoom()===ZOOMS[ZOOMS.length-1]?'disabled':''}>A+</button></div>
+    <div class="amZoom"><span>Answer time</span><button id="amTime" data-act="tmode" aria-label="Change answer time">Change</button><b id="amTimeL">${TIME_MODES.find(x=>x[0]===getTimeMode())[1]}</b></div>
     <div class="amRow"><button class="amItem amOut" role="menuitem" data-act="logout">${I('M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11')}<span>Sign out</span></button><button class="amIcon" type="button" data-act="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>`;
   m.hidden=false;$('#acctBtn').setAttribute('aria-expanded','true');requestAnimationFrame(()=>m.classList.add('open'));
 }
@@ -3858,6 +3864,7 @@ document.addEventListener('click',e=>{
   else if(a==='open'){const st=getSet(id);if(st&&isGuest()&&!guestSet(st))return loginGate('Log in free to play “'+st.title+'”.');if(st&&setLocked(st))return upgradeModal('“'+st.title+'” is a Pro set.');S.set=st;if(S.set){show('vModes');renderModes()}}
   else if(a==='acct'){U.user&&!U.user.isAnonymous?toggleAcctMenu():loginModal()}
   else if(a==='zoom')stepZoom(+b.dataset.d);
+  else if(a==='tmode')cycleTimeMode();
   else if(a==='howto')howtoModal();
   else if(a==='teams')teamModal();
   else if(a==='tm-n'){const k=+b.dataset.n;if(k>2&&!isPro()){closeModal();return upgradeModal('Up to 6 teams is a Pro feature. Free plans can play with 2 teams.')}const cur=[...document.querySelectorAll('[data-tm]')].map(x=>x.value.trim());const c=teamCfg();store.set('kumpas.teams',{n:c.n,names:cur.length?cur:c.names});teamModal(k)}
