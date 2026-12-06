@@ -1714,7 +1714,8 @@ function startMode(k){
   $('#pTitle').textContent=S.set.title+' · '+MODES.find(m=>m.k===k).name+(two()?' · Red vs Blue':'');
   /* ready screen: the player taps Start before the game begins (race-style modes already have their own Start) */
   const RACE_STYLE=['race','car','frog','tug','fruit','rocket'];
-  if(RACE_STYLE.includes(k))return GAMES[k]();
+  /* solo Rocket Race uses the same one-player Start screen as True or False */
+  if(RACE_STYLE.includes(k)&&!(k==='rocket'&&S.players===1))return GAMES[k]();
   const m=MODES.find(x=>x.k===k);
   stage().innerHTML=`<div class="rLobby"><h2>${esc(m?m.name:'Get ready')}</h2><p>${esc(m&&m.desc||'')}</p><button class="big" id="readyGo" type="button">Start</button></div>`;
   $('#readyGo').onclick=()=>GAMES[k]();
@@ -2374,6 +2375,8 @@ race(){
   };
   const lobby=()=>{
     S.race.active=false;setProg('Get ready');
+    /* solo Rocket Race: the Start screen was already shown by startMode, so go straight to the countdown */
+    if(solo){stage().innerHTML='';countdown(ask);return}
     stage().innerHTML=`<div class="rLobby"><h2>${INFO[0]}</h2><p>${INFO[1]}</p>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}
       <div class="rCfg">${(kind==='tug'||kind==='rocket')?'':`<label>Teams<select id="rN">`}${(kind==='tug'||kind==='rocket')?'':`${[2,3,4].map(k=>`<option value="${k}" ${k===n?'selected':''} ${k>max?'disabled':''}>${k} teams${k>max?' (Pro)':''}</option>`).join('')}</select></label>`}
       ${kind==='rocket'?'':`<label>Change players<select id="rSwap">${[[1,'After every question'],[3,'After every 3 questions'],[0,'Never']].map(([v,t])=>`<option value="${v}" ${v==swap?'selected':''}>${t}</option>`).join('')}</select></label>`}
