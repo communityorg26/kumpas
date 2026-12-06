@@ -2368,7 +2368,7 @@ race(){
     S.race.active=false;setProg('Get ready');
     stage().innerHTML=`<div class="rLobby"><h2>${INFO[0]}</h2><p>${INFO[1]}</p>${kind==='tug'?`<div class="scene">${scene()}</div>`:''}
       <div class="rCfg">${(kind==='tug'||kind==='rocket')?'':`<label>Teams<select id="rN">`}${(kind==='tug'||kind==='rocket')?'':`${[2,3,4].map(k=>`<option value="${k}" ${k===n?'selected':''} ${k>max?'disabled':''}>${k} teams${k>max?' (Pro)':''}</option>`).join('')}</select></label>`}
-      <label>Change players<select id="rSwap">${[[1,'After every question'],[3,'After every 3 questions'],[0,'Never']].map(([v,t])=>`<option value="${v}" ${v==swap?'selected':''}>${t}</option>`).join('')}</select></label>
+      ${kind==='rocket'?'':`<label>Change players<select id="rSwap">${[[1,'After every question'],[3,'After every 3 questions'],[0,'Never']].map(([v,t])=>`<option value="${v}" ${v==swap?'selected':''}>${t}</option>`).join('')}</select></label>`}
       <button class="mini" data-act="teams" type="button">Edit team names</button></div>
       <div class="rGrid n${n}">${panels()}</div>
       <button class="big" id="rGo">Start race</button>${Hd.on?'':'<p class="hint">Tip: turn on Hand control so each team’s player can answer by pointing. Tapping works too.</p>'}</div>`;
