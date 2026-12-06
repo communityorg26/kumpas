@@ -764,12 +764,12 @@ body.kiosk .logo{pointer-events:none}
 .tug::after{content:"";position:absolute;left:50%;top:10%;bottom:8%;border-left:4px dashed #fff}
 .tugLine{position:absolute;top:10%;bottom:8%;width:4px;background:var(--tc)}.tugLine.l{left:22%}.tugLine.r{right:22%}
 .tugLine b{position:absolute;top:-2px;white-space:nowrap;font:800 13px var(--body);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px;transform:translateX(-50%)}
-.rope{position:absolute;left:-10%;right:-10%;top:52%;height:8px;background:repeating-linear-gradient(90deg,#e9c46a 0 10px,#d4a23d 10px 20px);border-radius:4px;transform:translateX(calc(var(--r) * 28%));transition:transform 1s cubic-bezier(.3,1.4,.5,1)}
+.rope{position:absolute;left:-10%;right:-10%;top:52%;height:8px;background:repeating-linear-gradient(90deg,#e9c46a 0 10px,#d4a23d 10px 20px);border-radius:4px;transform:translateX(calc(var(--r) * 28%));transition:transform 3s cubic-bezier(.25,.6,.35,1)}
 .rope .flag{position:absolute;left:50%;top:-4px;width:0;height:0;border:14px solid transparent;border-top:24px solid #ef4a2f;transform:translateX(-50%)}
 .pullers{position:absolute;top:calc(52% - 34px);display:flex;gap:14%;width:24%}.pullers.l{left:14%}.pullers.r{right:14%;flex-direction:row-reverse}
 .pullers s{display:block;width:18px;height:40px;border-radius:9px 9px 4px 4px;background:var(--tc);position:relative;transform:rotate(-14deg)}.pullers.r s{transform:rotate(14deg)}
 .pullers s::before{content:"";position:absolute;top:-16px;left:1px;width:16px;height:16px;border-radius:50%;background:var(--tc)}
-.tug.pull .pullers s{animation:tugPull .5s ease 2}
+.tug.pull .pullers s{animation:tugPull 1.2s ease-in-out 2}
 @keyframes tugPull{50%{translate:0 3px}}
 .rWin{font-size:clamp(50px,9vw,120px)!important;color:#fff!important;background:var(--tc);border-radius:30px;padding:10px 40px;white-space:nowrap}
 .aProg{display:flex;align-items:center;gap:4px;justify-content:center}.aProg i{width:16px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--tc) 20%,var(--line))}.aProg i.on{background:var(--tc)}.aProg span{font-size:14px}
