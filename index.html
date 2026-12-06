@@ -366,6 +366,15 @@ code{background:color-mix(in srgb,var(--blue) 12%,transparent);padding:2px 6px;b
 .setList{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;margin-bottom:10px}
 .setPick{text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:inherit;font-weight:700;cursor:pointer}
 .setPick.on{border-color:var(--blue);background:var(--blue);color:#fff}
+.kpad{margin:10px auto 6px;max-width:560px}
+.kpadTabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.kpadTab{min-height:40px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:800 16px var(--disp);cursor:pointer}
+.kpadTab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.kpadKeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.kpadKey{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font:800 18px var(--disp);cursor:pointer;user-select:none}
+.kpadKey:active{transform:scale(.95)}
+.kpadKey:disabled,.kpadTab:disabled{opacity:.5;cursor:default}
+.kpadBs{background:#ffe3e3}
 .subjSel{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:800;font-size:14px;color:var(--soft)}.subjSel select{margin:0;background:var(--card);color:var(--ink);font-weight:700}
 @media(max-width:700px){.subjSel{margin-left:0;width:100%}.subjSel select{flex:1}}
 .lvl{min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-weight:800;display:grid;text-align:left;line-height:1.15}
@@ -723,6 +732,11 @@ body.kiosk .logo{pointer-events:none}
 .car.drive .wh{animation:spinW .3s linear 4}
 @keyframes spinW{to{transform:rotate(360deg)}}.car .wh{transform-box:fill-box;transform-origin:center}
 .car .flame{position:absolute;left:-26px;bottom:14px;width:30px;height:16px;border-radius:50% 0 0 50%;background:radial-gradient(circle at 100% 50%,#fff3bf,#ffa94d 45%,#f03e3e 70%,transparent 72%);opacity:0}
+.track.fwd{display:flex;height:clamp(300px,52vh,420px);padding:8px;position:relative;background:linear-gradient(#5c677d,#495057 60%,#3d444c)}
+.track.fwd .lane{flex:1;height:auto;position:relative;border-bottom:0;border-right:3px dashed #ffffff66}
+.track.fwd .laneName{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:13px;font-weight:800;color:var(--tc);z-index:2}
+.track.fwd .car{left:50%;bottom:calc(6% + var(--y) * 80%);width:clamp(50px,6vw,72px);transform:translateX(-50%) scale(calc(.7 + .3 * var(--y)));transform-origin:50% 100%;transition:bottom .6s cubic-bezier(.3,.1,.3,1)}
+.track.fwd .finish{display:none}
 .car.boost .flame{animation:flame 1.2s ease}
 @keyframes flame{0%,100%{opacity:0}15%,80%{opacity:1}}
 .finish{position:absolute;right:0;top:0;bottom:0;width:56px;background:repeating-conic-gradient(#fff 0 25%,#12163a 0 50%) 0 0/20px 20px}
@@ -2025,14 +2039,20 @@ type(){
     setProg('Question '+(i+1)+' of '+list.length);
     stage().innerHTML=`<div class="typeQ">${qPic(it)}<h2 class="q">${esc(it.q)}</h2>
       <input id="typeIn" class="bigIn" autocomplete="off" placeholder="Type your answer" aria-label="Your answer">
+      <div class="kpad" id="typePad"><div class="kpadTabs"><button type="button" class="kpadTab on" data-kp="abc">abc</button><button type="button" class="kpadTab" data-kp="num">123</button></div><div class="kpadKeys" id="typeKeys"></div></div>
       <p class="fb" id="typeFb"></p><button class="big" id="typeGo">Check</button></div>`;
     const inp=$('#typeIn'),fb=$('#typeFb'),go=$('#typeGo');inp.focus();
+    /* on-screen keys: work without the device keyboard, including in full screen */
+    const pad=$('#typePad');let kp='abc';const KEYS={abc:'abcdefghijklmnopqrstuvwxyz',num:'1234567890-.'};
+    const drawKeys=()=>{pad.querySelectorAll('[data-kp]').forEach(b=>b.classList.toggle('on',b.dataset.kp===kp));$('#typeKeys').innerHTML=[...KEYS[kp]].map(c=>`<button type="button" class="kpadKey" data-k="${c}">${c}</button>`).join('')+'<button type="button" class="kpadKey kpadBs" data-k="BS" aria-label="Backspace">&#9003;</button>'};
+    drawKeys();pad.onmousedown=e=>e.preventDefault();
+    pad.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.kp){kp=b.dataset.kp;drawKeys()}else if(b.dataset.k==='BS')inp.value=inp.value.slice(0,-1);else inp.value+=b.dataset.k;inp.focus()};
     const check=()=>{
       if(done)return;const got=norm(inp.value);if(!got){inp.focus();return}
       done=true;const ok=got===want;mark(it,ok);
       if(ok){correct++;sfx.ok();fb.className='fb good';fb.textContent='Correct!'}
       else{fb.className='fb bad';fb.textContent='The answer is '+answerOf(it)+'.'}
-      inp.disabled=true;go.disabled=true;
+      inp.disabled=true;go.disabled=true;pad.querySelectorAll('button').forEach(b=>b.disabled=true);
       later(()=>{i++;next()},ok?1000:2200);
     };
     go.onclick=check;
@@ -2250,7 +2270,7 @@ race(){
   const CAR=c=>`<svg viewBox="0 0 120 56" class="carSvg"><path d="M8 40c0-9 5-13 14-15l14-12c3-3 7-4 11-4h28c5 0 9 2 12 6l9 10c9 1 16 5 16 15v4H8z" fill="${c}"/><path d="M40 16h14v12H32zM60 16h14c3 0 5 1 7 3l7 9H60z" fill="#cfe9ff"/><rect x="96" y="32" width="10" height="6" rx="2" fill="#ffd84d"/><circle class="wh" cx="32" cy="46" r="9" fill="#1b1f3a"/><circle cx="32" cy="46" r="4" fill="#c8cde6"/><circle class="wh" cx="92" cy="46" r="9" fill="#1b1f3a"/><circle cx="92" cy="46" r="4" fill="#c8cde6"/></svg>`;
   const FROG=c=>`<svg viewBox="0 0 80 64" class="frogSvg"><ellipse cx="40" cy="42" rx="28" ry="20" fill="${c}"/><ellipse cx="40" cy="48" rx="18" ry="11" fill="#fff" opacity=".35"/><circle cx="25" cy="22" r="11" fill="${c}"/><circle cx="55" cy="22" r="11" fill="${c}"/><circle cx="25" cy="21" r="6" fill="#fff"/><circle cx="55" cy="21" r="6" fill="#fff"/><circle cx="26" cy="22" r="3.2" fill="#12163a"/><circle cx="56" cy="22" r="3.2" fill="#12163a"/><path d="M30 40q10 8 20 0" stroke="#12163a" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="16" cy="58" rx="10" ry="4" fill="${c}"/><ellipse cx="64" cy="58" rx="10" ry="4" fill="${c}"/></svg>`;
   const scene=()=>{
-    if(kind==='car')return`<div class="track">${tm.names.map((nm,t)=>`<div class="lane"><span class="laneName" style="--tc:${TEAM_COLS[t]}">${esc(nm)}</span><div class="car" data-t="${t}" style="--x:${pos[t]/GOAL};--tc:${TEAM_COLS[t]}"><i class="flame"></i>${CAR(TEAM_COLS[t])}</div></div>`).join('')}<div class="finish"></div></div>`;
+    if(kind==='car')return`<div class="track fwd">${tm.names.map((nm,t)=>`<div class="lane"><span class="laneName" style="--tc:${TEAM_COLS[t]}">${esc(nm)}</span><div class="car" data-t="${t}" style="--y:${pos[t]/GOAL};--tc:${TEAM_COLS[t]}"><i class="flame"></i>${TOPCAR(TEAM_COLS[t])}</div></div>`).join('')}<div class="finish"></div></div>`;
     if(kind==='tug')return`<div class="tug" style="--r:${rope/GOAL}"><div class="tugLine l" style="--tc:${TEAM_COLS[0]}"><b>${esc(tm.names[0])}</b></div><div class="tugLine r" style="--tc:${TEAM_COLS[1]}"><b>${esc(tm.names[1])}</b></div><div class="rope"><i class="pullers l" style="--tc:${TEAM_COLS[0]}"><s></s><s></s><s></s></i><span class="flag"></span><i class="pullers r" style="--tc:${TEAM_COLS[1]}"><s></s><s></s><s></s></i></div></div>`;
     return'';
   };
@@ -2377,7 +2397,7 @@ race(){
       tm.score[t]+=pts;per[t]+=p&&p.ok?1:0;pn.querySelector('.rPts').textContent=tm.score[t];
       pn.querySelector('.rBody').insertAdjacentHTML('beforeend',`<p class="rRes ${p&&p.ok?'good':'no'}">${msg}</p>`)});
     mark(round.it,right.length>0);renderScore();if(right.length)sfx.ok();else sfx.bad();
-    if(kind==='car')stage().querySelectorAll('.car').forEach(el=>{const t=+el.dataset.t;el.style.setProperty('--x',pos[t]/GOAL);if(round.pick[t]&&round.pick[t].ok){el.classList.remove('drive','boost');void el.offsetWidth;el.classList.add('drive');if(t===first)el.classList.add('boost')}});
+    if(kind==='car')stage().querySelectorAll('.car').forEach(el=>{const t=+el.dataset.t;el.style.setProperty('--y',pos[t]/GOAL);if(round.pick[t]&&round.pick[t].ok){el.classList.remove('drive','boost');void el.offsetWidth;el.classList.add('drive');if(t===first)el.classList.add('boost')}});
     if(kind==='rocket')stage().querySelectorAll('.frog').forEach(el=>{const t=+el.dataset.t,old=+getComputedStyle(el).getPropertyValue('--y');el.style.setProperty('--y',pos[t]);if(pos[t]!==old){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}});
     if(kind==='tug'){rope=Math.max(-GOAL,Math.min(GOAL,rope));const tg=stage().querySelector('.tug');if(tg){tg.style.setProperty('--r',rope/GOAL);tg.classList.remove('pull');void tg.offsetWidth;tg.classList.add('pull')}}
     if(kind==='rocket'){const w=pos.map((v,t)=>({v,t})).filter(x=>x.v>=GOAL).sort((a,b)=>tm.score[b.t]-tm.score[a.t]);if(w.length)won=w[0].t}
