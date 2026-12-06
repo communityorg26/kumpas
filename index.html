@@ -1517,12 +1517,12 @@ function burst(sky,b,ok){
 const MODES=[
 {k:'quiz',name:'Quiz',desc:'Four answers. Beat the timer for bonus points.',min:1},
 {k:'tf',name:'True or False',desc:'Is the shown answer right? Decide fast.',min:1},
-{k:'match',name:'Match Up',desc:'Pair each question with its answer.',min:2},
-{k:'wheel',name:'Spin the Wheel',desc:'Spin, land on a question, answer it.',min:1},
-{k:'pop',name:'Balloon Pop',desc:'Pop the balloon with the right answer.',min:1},
-{k:'catch',name:'Catch It',desc:'Move the basket to catch the falling right answer.',min:1},
-{k:'mole',name:'Whack-a-Mole',desc:'Hit the mole holding the right answer.',min:1},
-{k:'memory',name:'Memory Pairs',desc:'Flip cards to find each question and its answer.',min:2},
+{k:'match',name:'Pair Up',desc:'Pair each question with its answer.',min:2},
+{k:'wheel',name:'Fortune Spin',desc:'Spin, land on a question, answer it.',min:1},
+{k:'pop',name:'Sky Pop',desc:'Pop the balloon with the right answer.',min:1},
+{k:'catch',name:'Catch the Answer',desc:'Move the basket to catch the falling right answer.',min:1},
+{k:'mole',name:'Burrow Tap',desc:'Hit the mole holding the right answer.',min:1},
+{k:'memory',name:'Recall Pairs',desc:'Flip cards to find each question and its answer.',min:2},
 {k:'flash',name:'Flash Cards',desc:'Flip, check yourself, and review what you missed.',min:1},
 {k:'rapid',name:'Rapid Fire',desc:'Answer as many as you can in 60 seconds.',min:1},
 {k:'spell',name:'Spell It',desc:'Put the mixed-up letters in order. Tap Hear to hear the word.',min:1},
@@ -1532,7 +1532,7 @@ const MODES=[
 {k:'sentence',name:'Sentence Builder',desc:'Tap the scrambled words in order to build the sentence.',min:1},
 {k:'guess',name:'Word Guess',desc:'Pick letters to uncover the hidden answer.',min:1},
 {k:'drag',name:'Drag & Drop',desc:'Drag each answer into the blank of its question.',min:2},
-{k:'box',name:'Open the Box',desc:'Pick a gift box and answer the question inside.',min:1},
+{k:'box',name:'Mystery Box',desc:'Pick a gift box and answer the question inside.',min:1},
 {k:'search',name:'Word Search',desc:'Find the hidden answers in the letter grid.',min:2},
 {k:'race',name:'Team Race',desc:'Split screen: up to 4 teams answer the same question at once.',min:1},
 {k:'car',name:'Car Race',desc:'Steer your team’s car into the lane with the right answer.',min:1},
@@ -3321,7 +3321,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function newTaskId(){return't'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
 async function assignTask(live){
   const c=curClass(),st=getSet($('#asSet').value),mode=$('#asMode').value,due=$('#asDue').value||null;if(!c||!st)return;
-  if(mode==='match'&&st.items.length<2)return toast('Match Up needs at least 2 questions.');
+  if(mode==='match'&&st.items.length<2)return toast('Pair Up needs at least 2 questions.');
   if(live){S.set=st;return hostSession(mode,c.code)}
   if((c.tasks||[]).length>=100)return toast('A class can have up to 100 tasks. Remove old ones first.');
   const t={id:newTaskId(),set:{...cleanSet(st),id:st.srcId||st.id},mode,due,createdAt:Date.now()};
