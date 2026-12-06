@@ -1709,7 +1709,12 @@ function startMode(k){
   if(two()&&!isPro())setPlayers(1);
   S.mode=k;show('vPlay');S.ended=false;S.scores=[0,0];S.tm=null;if(S.race){S.race=null;setHands()}if(teamsOn()){const c=teamCfg();S.tm={n:c.n,names:c.names,score:Array(c.n).fill(0),turn:0,started:false}}renderScore();S.answers=S.set.items.map(()=>null);
   $('#pTitle').textContent=S.set.title+' · '+MODES.find(m=>m.k===k).name+(two()?' · Red vs Blue':'');
-  GAMES[k]();
+  /* ready screen: the player taps Start before the game begins (race-style modes already have their own Start) */
+  const RACE_STYLE=['race','car','frog','tug','fruit','rocket'];
+  if(RACE_STYLE.includes(k))return GAMES[k]();
+  const m=MODES.find(x=>x.k===k);
+  stage().innerHTML=`<div class="rLobby"><h2>${esc(m?m.name:'Get ready')}</h2><p>${esc(m&&m.desc||'')}</p><button class="big" id="readyGo" type="button">Start</button></div>`;
+  $('#readyGo').onclick=()=>GAMES[k]();
 }
 
 /* ---------- Answer board (Quiz, True or False, Wheel) ---------- */
