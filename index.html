@@ -2263,7 +2263,7 @@ search(){
 race(){
   /* Team Race: split screen, every team answers the same question at the same time */
   const kind=S.mode,cfg=teamCfg(),max=kind==='tug'?2:isPro()?4:2;const solo=kind==='rocket'&&S.players===1;let n=solo?1:Math.min(Math.max(2,cfg.n),max);
-  const list=qOrder(S.set.items),tm={n,names:cfg.names.slice(0,n),score:Array(n).fill(0),turn:-1,started:true};S.tm=tm;
+  const list=qOrder(S.set.items),tm={n,names:(solo?[S.playerName||'You']:cfg.names).slice(0,n),score:Array(n).fill(0),turn:-1,started:true};S.tm=tm;
   let i=0,round=null,swap=store.get('kumpas.raceSwap',1),T=20000;const per=Array(n).fill(0);
   S.race={n,active:false};setHands();renderScore();
   const GOAL=kind==='tug'?4:Math.min(6,Math.max(3,list.length)),pos=Array(n).fill(0);let rope=0,won=null;
@@ -2360,7 +2360,7 @@ race(){
       mark(round.it,right.length>0);renderScore();if(right.length)sfx.ok();else sfx.bad();
       const w=pos.map((v,t)=>({v,t})).filter(x=>x.v>=GOAL).sort((a,b)=>tm.score[b.t]-tm.score[a.t]);if(w.length)won=w[0].t;
       if(won!==null){tm.score[won]+=500;renderScore();later(()=>{const ov=document.createElement('div');ov.className='rCount rWin';ov.style.setProperty('--tc',TEAM_COLS[won]);ov.textContent=tm.names[won]+' win!';stage().appendChild(ov);sfx.ok()},700);later(finish,3000);return}
-      i++;const change=swap&&i<list.length&&i%swap===0;later(()=>{if(change)playerChange();else ask()},2200)};
+      i++;const change=!solo&&swap&&i<list.length&&i%swap===0;later(()=>{if(change)playerChange();else ask()},2200)};
     if(ARC==='fly'||ARC==='steer')document.body.classList.add('noRing');
     loop=raf=requestAnimationFrame(step);
   };
@@ -2409,7 +2409,7 @@ race(){
     if(kind==='rocket'){const w=pos.map((v,t)=>({v,t})).filter(x=>x.v>=GOAL).sort((a,b)=>tm.score[b.t]-tm.score[a.t]);if(w.length)won=w[0].t}
     if(kind==='tug'&&Math.abs(rope)>=GOAL)won=rope<0?0:1;
     if(won!==null){tm.score[won]+=500;renderScore();later(()=>{const ov=document.createElement('div');ov.className='rCount rWin';ov.style.setProperty('--tc',TEAM_COLS[won]);ov.textContent=tm.names[won]+' win!';stage().appendChild(ov);sfx.ok()},900);later(finish,3200);return}
-    i++;const change=swap&&i<list.length&&i%swap===0;
+    i++;const change=!solo&&swap&&i<list.length&&i%swap===0;
     later(()=>{if(change)playerChange();else ask()},2600);
   };
   const playerChange=()=>{
