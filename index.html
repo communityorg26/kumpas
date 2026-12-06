@@ -1535,7 +1535,7 @@ const MODES=[
 {k:'box',name:'Mystery Box',desc:'Pick a gift box and answer the question inside.',min:1},
 {k:'search',name:'Word Search',desc:'Find the hidden answers in the letter grid.',min:2},
 {k:'race',name:'Team Race',desc:'Split screen: up to 4 teams answer the same question at once.',min:1},
-{k:'car',name:'Car Race',desc:'Steer your team’s car into the lane with the right answer.',min:1},
+{k:'car',name:'Jeepney Race',desc:'Steer your team’s jeepney into the lane with the right answer.',min:1},
 {k:'fruit',name:'Fruit Catch',desc:'Move your team’s basket under the fruit with the right answer.',min:1},
 {k:'frog',name:'Frog Jump',desc:'Time your jump onto the lily pad with the right answer.',min:1},
 {k:'rocket',name:'Rocket Race',desc:'Right answers launch your team’s rocket into space.',min:1},
@@ -2242,7 +2242,7 @@ race(){
   S.race={n,active:false};setHands();renderScore();
   const GOAL=kind==='tug'?4:Math.min(6,Math.max(3,list.length)),pos=Array(n).fill(0);let rope=0,won=null;
   const INFO={race:['Team Race','All teams answer the same question at the same time. Right answers score 100, and the fastest right team gets a +50 bonus.'],
-    car:['Car Race','Answer signs come down the road. Steer your car into the lane with the right answer: move your hand left and right (or slide your finger). First team to the finish wins!'],
+    car:['Jeepney Race','Answer signs come down the road. Steer your jeepney into the lane with the right answer: move your hand left and right (or slide your finger). First team to the finish wins!'],
     fruit:['Fruit Catch','Fruit with answers falls from the tree. Move your basket under the right one: move your hand left and right (or slide your finger). First full basket wins!'],
     frog:['Frog Jump','Lily pads with answers float past. Close your hand (or tap) to jump onto the pad with the right answer. First frog across wins!'],
     rocket:['Rocket Race','Answer planets float around space. Fly your rocket to the planet with the right answer: move your hand (or drag your finger). Touch a wrong planet and you lose that question. First team to finish wins!'],
@@ -2259,7 +2259,7 @@ race(){
   const panels=()=>[...Array(n)].map((_,t)=>`<section class="rPanel" data-team="${t}" style="--tc:${TEAM_COLS[t]}"><header><b>${esc(tm.names[t])}</b><span class="rPts">${tm.score[t]}</span></header><div class="rBody"></div><div class="rWait" hidden><i>✋</i><b>Waiting for player…</b><span>Stand in the ${['left','middle-left','middle-right','right'][n===2?t*3:n===3?[0,1,3][t]:t]} area and raise your hand.</span></div></section>`).join('');
   /* ---- action rounds: steer (car, fruit) and jump (frog) ---- */
   const ARC=kind==='car'||kind==='fruit'?'steer':kind==='frog'?'jump':kind==='rocket'?'fly':null;
-  const TOPCAR=c=>`<svg viewBox="0 0 50 84" class="tcar"><rect x="4" y="6" width="42" height="74" rx="14" fill="${c}"/><rect x="10" y="18" width="30" height="16" rx="5" fill="#cfe9ff"/><rect x="10" y="54" width="30" height="12" rx="4" fill="#cfe9ff" opacity=".8"/><rect x="0" y="14" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="43" y="14" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="0" y="56" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="43" y="56" width="7" height="16" rx="3" fill="#1b1f3a"/><rect x="12" y="4" width="8" height="5" rx="2" fill="#ffd84d"/><rect x="30" y="4" width="8" height="5" rx="2" fill="#ffd84d"/></svg>`;
+  const TOPCAR=c=>`<svg viewBox="0 0 50 84" class="tcar"><rect x="8" y="4" width="34" height="5" rx="2" fill="#1b1f3a"/><rect x="5" y="9" width="40" height="66" rx="9" fill="${c}"/><rect x="9" y="16" width="32" height="20" rx="4" fill="#cfe9ff"/><rect x="8" y="40" width="34" height="2" fill="#ffffff66"/><rect x="5" y="44" width="8" height="7" rx="2" fill="#e03131"/><rect x="37" y="44" width="8" height="7" rx="2" fill="#e03131"/><rect x="20" y="50" width="10" height="8" rx="1.5" fill="#f8f9fa"/><rect x="5" y="67" width="40" height="5" rx="2" fill="#1b1f3a"/><rect x="0" y="60" width="6" height="16" rx="3" fill="#1b1f3a"/><rect x="44" y="60" width="6" height="16" rx="3" fill="#1b1f3a"/></svg>`;
   const BASKET=c=>`<svg viewBox="0 0 90 56" class="tcar"><path d="M18 16C18 2 72 2 72 16" fill="none" stroke="#8a5a2b" stroke-width="5"/><path d="M4 18h82l-8 34a5 5 0 0 1-5 4H17a5 5 0 0 1-5-4z" fill="#c98a45"/><path d="M4 18h82" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M20 30h50M24 42h42" stroke="#9a5f26" stroke-width="3"/></svg>`;
   const FRUITS=['🍎','🍊','🍋','🍇'];
   const prog=t=>`<div class="aProg" style="--tc:${TEAM_COLS[t]}">${[...Array(GOAL)].map((_,k)=>`<i class="${k<pos[t]?'on':''}"></i>`).join('')}<span>🏁</span></div>`;
@@ -3005,7 +3005,7 @@ function howtoModal(){
   <div class="hwList">${G('Open hand: point','Show an open hand. Moving it moves the ring, and whatever it is on lights up.',H)}
   ${G('Close hand: choose','Close your hand into a fist to choose. Open it again before the next choice.',F)}
   ${G('Closed + move: drag','Keep your fist closed and move to carry a word or letter, then open your hand to drop it. On pages, this scrolls.',D)}
-  ${G('Teams and racing games','Each team’s player stands in their part of the camera view, left to right. Car Race and Fruit Catch: move your hand left and right to steer. Frog Jump: close your hand to jump.',T)}</div>
+  ${G('Teams and racing games','Each team’s player stands in their part of the camera view, left to right. Jeepney Race and Fruit Catch: move your hand left and right to steer. Frog Jump: close your hand to jump.',T)}</div>
   <button class="btn wide" data-act="mclose">Got it</button>`);
 }
 /* ---------- Account menu (floating) ---------- */
