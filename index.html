@@ -763,7 +763,7 @@ body.kiosk .logo{pointer-events:none}
 .tug{position:relative;height:clamp(120px,20vh,220px);border-radius:18px;background:linear-gradient(#d0ebff 60%,#c08850 60%);border:5px solid #fff;box-shadow:0 6px 0 #0002;overflow:hidden}
 .tug::after{content:"";position:absolute;left:50%;top:10%;bottom:8%;border-left:4px dashed #fff}
 .tugLine{position:absolute;top:10%;bottom:8%;width:4px;background:var(--tc)}.tugLine.l{left:22%}.tugLine.r{right:22%}
-.tugLine b{position:absolute;top:-2px;white-space:nowrap;font:800 13px var(--body);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px;transform:translateX(-50%)}
+.tugLine b{position:absolute;top:auto;bottom:4px;white-space:nowrap;font:800 13px var(--body);color:#fff;background:var(--tc);border-radius:999px;padding:1px 8px;transform:translateX(-50%)}
 .rope{position:absolute;left:calc(-10% + var(--r,0) * 10%);right:calc(-10% - var(--r,0) * 10%);top:52%;height:8px;background:repeating-linear-gradient(90deg,#e9c46a 0 10px,#d4a23d 10px 20px);border-radius:4px;transition:left var(--pull,5s) cubic-bezier(.25,.6,.35,1),right var(--pull,5s) cubic-bezier(.25,.6,.35,1)}
 .rope .flag{position:absolute;left:50%;top:-4px;width:0;height:0;border:14px solid transparent;border-top:24px solid #ef4a2f;transform:translateX(-50%)}
 .pullers{position:absolute;top:calc(52% - 34px);display:flex;gap:14%;width:24%;transition:left var(--pull,5s) cubic-bezier(.25,.6,.35,1),right var(--pull,5s) cubic-bezier(.25,.6,.35,1)}.pullers.l{left:calc(12% + var(--r,0) * 10%)}.pullers.r{right:calc(12% - var(--r,0) * 10%);flex-direction:row-reverse}
