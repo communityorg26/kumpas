@@ -753,6 +753,11 @@ body.kiosk .logo{pointer-events:none}
 .k-frog .rPanel,.k-piko .rPanel,.k-luksong .rPanel{min-height:clamp(300px,58vh,700px)}
 .k-piko .lpad{border-radius:10px;border:3px solid #fff}
 .k-luksong .lpad{border-radius:6px 6px 50% 50%;background:linear-gradient(#adb5bd,#495057)!important}
+.pikoCourse{display:grid;justify-items:center;gap:clamp(8px,1.6vh,16px);padding:clamp(8px,1.6vh,18px) 0}
+.pikoSq{width:min(72%,340px);min-height:clamp(64px,11vh,110px);border:0;border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 6px 0 #c2255c55;display:flex;align-items:center;gap:14px;padding:10px 18px;cursor:pointer;font:700 clamp(16px,2.2vw,24px) var(--body)}
+.pikoSq b{flex:none;width:44px;height:44px;border-radius:12px;background:#c2255c;color:#fff;display:grid;place-items:center;font:800 22px var(--disp)}
+.pikoSq span{text-align:left}
+.pikoSq.ok{background:#d3f9d8}.pikoSq.bad{background:#ffe3e3}.pikoSq.right{outline:4px solid #ffd43b}
 .pond{position:relative;height:clamp(150px,28vh,330px);border-radius:16px;background:linear-gradient(#a5d8ff,#4dabf7);overflow:hidden;flex:none}
 .pads{position:absolute;inset:6px 0;display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center}
 .pad{display:block;width:44%;height:12%;max-height:22px;border-radius:50%;background:#51cf66;box-shadow:inset 0 -3px 0 #2f9e44}
@@ -2323,6 +2328,7 @@ race(){
       else if(ARC==='steer')body.innerHTML=prog(t)+`<div class="road sk-${kind}" data-k="${K}"><div class="lanes">${[...Array(K)].map(()=>'<i></i>').join('')}</div>
         <div class="gates">${P.opts.map((o,k)=>`<span class="gate g${k%4}">${kind==='fruit'?`<i>${FRUITS[k%4]}</i>`:''}<b>${esc(o.t)}</b></span>`).join('')}</div>
         <div class="vehicle" style="${kind==='car'?`--f:${pos[t]/GOAL}`:''}">${kind==='car'?TOPCAR(TEAM_COLS[t]):BASKET(TEAM_COLS[t])}</div></div><p class="aHint">${Hd.on?'Move your hand left and right':'Slide left and right'}</p>`;
+      else if(kind==='piko')body.innerHTML=prog(t)+`<div class="pikoCourse">${P.opts.map((o,k)=>`<button class="pikoSq" data-k="${k}"><b>${k+1}</b><span>${esc(o.t)}</span></button>`).join('')}</div><p class="aHint">${Hd.on?'Point at a square to hop':'Tap a square to hop'}</p>`;
       else body.innerHTML=prog(t)+`<button class="river" tabindex="-1" aria-label="Jump"><div class="padRow" style="--pk:${P.opts.length}">${[...P.opts,...P.opts].map((o,k)=>`<span class="lpad" data-k="${k%P.opts.length}"><b>${esc(o.t)}</b></span>`).join('')}</div>
         <div class="bank"></div><div class="jfrog">${FROG(TEAM_COLS[t])}</div></button><p class="aHint">${Hd.on?'Close your hand to jump!':'Tap to jump!'}</p>`;
       if(ARC==='fly'){const sp=body.querySelector('.space');P.sx=.5;P.sy=.85;P.tsx=.5;P.tsy=.85;P.ang=0;
@@ -2331,10 +2337,11 @@ race(){
         sp.onpointermove=setP;sp.onpointerdown=setP}
       else if(ARC==='steer'){const road=body.querySelector('.road');const setX=e=>{const r=road.getBoundingClientRect();P.tx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
         road.onpointermove=setX;road.onpointerdown=setX}
+      else if(kind==='piko'){body.querySelectorAll('.pikoSq').forEach(sq=>{sq.onclick=()=>hopTo(t,+sq.dataset.k)})}
       else{const rv=body.querySelector('.river');rv.onclick=()=>jump(t)}
     });
     const D=qTime(ARC==='steer'?7500:ARC==='fly'?20000:15000),t0=performance.now();
-    const step=now=>{if(round.done||!stage().querySelector('.road,.river,.space'))return;const f=(now-t0)/D;const bar=$('#rT');if(bar)bar.style.width=Math.max(0,1-f)*100+'%';
+    const step=now=>{if(round.done||!stage().querySelector('.road,.river,.space,.pikoCourse'))return;const f=(now-t0)/D;const bar=$('#rT');if(bar)bar.style.width=Math.max(0,1-f)*100+'%';
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const P=per[t];
         if(ARC==='steer'){const c=CU[t],road=pn.querySelector('.road');if(!road)return;
           const byHand=Hd.on&&c&&now-c.seen<500&&c.nx!=null;if(byHand)P.tx=c.nx;
@@ -2368,12 +2375,13 @@ race(){
         const o=P.opts[+pad.dataset.k];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok,ms:performance.now()-round.t0};pad.classList.add(o.ok?'ok':'bad');fr.classList.add(o.ok?'landed':'sink');
         pn.classList.add('locked');if(per.every(p=>p.res))endJump()},430)};
     const endJump=()=>{stopLoop();settle()};
+    const hopTo=(t,k)=>{const P=per[t];if(P.res||P.jumping)return;P.jumping=true;const pn=stage().querySelector(`.rPanel[data-team="${t}"]`);const o=P.opts[k];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok,ms:performance.now()-round.t0};const sq=pn.querySelectorAll('.pikoSq')[k];if(sq)sq.classList.add(o.ok?'ok':'bad');pn.classList.add('locked');if(per.every(p=>p.res))endJump()};
     const settle=()=>{document.body.classList.remove('noRing');if(round.done||!S.race||!stage().querySelector('.rPanel'))return;round.done=true;S.race.active=false;
       const right=round.pick.map((p,t)=>p&&p.ok?{t,ms:p.ms||0}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms),first=(ARC==='jump'||ARC==='fly')&&right[0]?right[0].t:-1;
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const p=round.pick[t],P=per[t];
         if(ARC==='steer'){const road=pn.querySelector('.road');road.classList.add(p&&p.ok?'hitOk':'hitBad');if(kind==='car'){const v=pn.querySelector('.vehicle');if(v)v.style.setProperty('--f',((p&&p.ok)?Math.min(GOAL,pos[t]+1):pos[t])/GOAL)}const lane=Math.min(K-1,Math.floor(P.x*K));road.querySelectorAll('.gate').forEach((g,k)=>g.classList.add(P.opts[k].ok?'right':k===lane?'wrong':'dim'))}
         else if(ARC==='fly')pn.querySelectorAll('.planet').forEach(pl=>{if(P.opts[+pl.dataset.k].ok)pl.classList.add('right')});
-        else pn.querySelectorAll('.lpad').forEach(pd=>{if(P.opts[+pd.dataset.k].ok)pd.classList.add('right')});
+        else pn.querySelectorAll('.lpad,.pikoSq').forEach(pd=>{if(P.opts[+pd.dataset.k].ok)pd.classList.add('right')});
         let pts=0,msg;if(p&&p.ok){pos[t]=Math.min(GOAL,pos[t]+1);pts=100+(t===first?50:0);msg=kind==='car'?'Vroom! +1':kind==='fruit'?'Yum! +1':kind==='rocket'?(t===first?'First to land! +1':'Landed! +1'):(t===first?'First hop! +1':'Hop! +1')}else msg=p?'Oops!':'Missed!';
         tm.score[t]+=pts;pn.querySelector('.rPts').textContent=tm.score[t];const pg=pn.querySelector('.aProg');if(pg)pg.outerHTML=prog(t);
         pn.querySelector('.rBody').insertAdjacentHTML('beforeend',`<p class="rRes ${p&&p.ok?'good':'no'}">${msg}</p>`)});
