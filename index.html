@@ -776,6 +776,8 @@ body.kiosk .logo{pointer-events:none}
 .pikoSq b{position:absolute;left:6px;top:2px;font:800 clamp(12px,1.4vw,16px) var(--disp);opacity:.7}
 .pikoStart{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:min(60%,300px);border-top:4px dashed #fff;text-align:center;color:#fff;font:800 12px var(--disp);letter-spacing:.12em;padding-top:2px;opacity:.85}
 .pikoStone{position:absolute;right:8px;bottom:6px;width:16px;height:11px;border-radius:50%;background:#495057;box-shadow:inset 0 -3px 0 #212529}
+.pikoPick{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#8d6e63;box-shadow:inset -2px -2px 0 #0005,0 2px 0 #0003;z-index:5;pointer-events:none}
+.pikoStone{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#8d6e63;box-shadow:inset -2px -2px 0 #0005;z-index:3;pointer-events:none}
 .pikoSq.ok{background:#2f9e4499}.pikoSq.bad{background:#e0313199}.pikoSq.right{outline:4px solid #ffd43b;outline-offset:-4px}
 .pond{position:relative;height:clamp(150px,28vh,330px);border-radius:16px;background:linear-gradient(#a5d8ff,#4dabf7);overflow:hidden;flex:none}
 .pads{position:absolute;inset:6px 0;display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center}
@@ -2407,9 +2409,21 @@ race(){
     const endJump=()=>{stopLoop();settle()};
     const placeKid=(body,kd,sq,anim)=>{const box=body.querySelector(kd==='piko'?'.pikoCourse':'.lukRow'),kid=body.querySelector(kd==='piko'?'.pikoKid':'.lukKid');if(!box||!kid)return;const c=box.getBoundingClientRect(),w=kid.offsetWidth,h=kid.offsetHeight;let x,y;
       if(!sq){const st=kd==='piko'?body.querySelector('.pikoStart'):null;if(st){const r=st.getBoundingClientRect();x=r.left-c.left+r.width/2-w/2;y=r.top-c.top-h+6}else{x=10;y=c.height*.82-h}kid.style.left=x+'px';kid.style.top=y+'px';return}
-      const r=sq.getBoundingClientRect();if(kd==='piko'){x=r.left-c.left+r.width/2-w/2;y=r.top-c.top+r.height/2-h/2;kid.style.transition='left .55s ease-in-out,top .55s ease-in-out';kid.style.left=x+'px';kid.style.top=y+'px';kid.animate([{translate:'0 0'},{translate:'0 -22px'},{translate:'0 0'}],{duration:550});const st=document.createElement('i');st.className='pikoStone';sq.appendChild(st)}
+      const r=sq.getBoundingClientRect();if(kd==='piko'){x=r.left-c.left+r.width/2-w/2;y=r.top-c.top+r.height/2-h/2;kid.style.transition='left .55s ease-in-out,top .55s ease-in-out';kid.style.left=x+'px';kid.style.top=y+'px';kid.animate([{translate:'0 0'},{translate:'0 -22px'},{translate:'0 0'}],{duration:550});}
       else{const k0=kid.getBoundingClientRect(),dx=r.left+r.width/2-(k0.left+k0.width/2),dy=(r.bottom-r.height*.12)-(k0.bottom)-0;kid.animate([{transform:'translate(0,0)'},{transform:`translate(${dx/2}px,${-Math.max(120,c.height*.55)}px)`},{transform:`translate(${dx}px,${Math.min(0,dy)}px)`}],{duration:750,easing:'ease-in-out',fill:'forwards'})}};
-    const hopTo=(t,k)=>{const P=per[t];if(P.res||P.jumping)return;P.jumping=true;const pn=stage().querySelector(`.rPanel[data-team="${t}"]`);const o=P.opts[k];P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok,ms:performance.now()-round.t0};const sq=pn.querySelectorAll('.pikoSq,.lukSp')[k];if(sq){sq.classList.add(o.ok?'ok':'bad');placeKid(pn,kind,sq)}pn.classList.add('locked');if(per.every(p=>p.res))endJump()};
+    const hopTo=(t,k)=>{const P=per[t];if(P.res||P.jumping)return;P.jumping=true;const pn=stage().querySelector(`.rPanel[data-team="${t}"]`);const o=P.opts[k];const sq=pn.querySelectorAll('.pikoSq,.lukSp')[k];
+      P.res=o.ok?'ok':'bad';round.pick[t]={ok:o.ok,ms:performance.now()-round.t0};pn.classList.add('locked');
+      const finish=()=>{if(per.every(p=>p.res))endJump()};
+      if(kind!=='piko'||!sq){if(sq){sq.classList.add(o.ok?'ok':'bad');placeKid(pn,kind,sq)}finish();return}
+      /* Piko: the kid throws a pick (stone) onto the square; the answer shows where it lands */
+      const box=pn.querySelector('.pikoCourse'),kid=pn.querySelector('.pikoKid');
+      const c=box.getBoundingClientRect(),r=sq.getBoundingClientRect(),k0=kid.getBoundingClientRect();
+      const sx=k0.left+k0.width*.55-c.left,sy=k0.top+k0.height*.3-c.top,ex=r.left+r.width/2-c.left,ey=r.top+r.height/2-c.top;
+      const pick=document.createElement('i');pick.className='pikoPick';pick.style.left=sx+'px';pick.style.top=sy+'px';box.appendChild(pick);
+      pick.animate([{transform:'translate(0,0)'},{transform:`translate(${(ex-sx)/2}px,${(ey-sy)/2-70}px)`},{transform:`translate(${ex-sx}px,${ey-sy}px)`}],{duration:650,easing:'ease-in'});
+      later(()=>{pick.remove();if(round.done)return;const st=document.createElement('i');st.className='pikoStone';sq.appendChild(st);sq.classList.add(o.ok?'ok':'bad');sfx.pop&&sfx.pop();
+        later(()=>{if(round.done)return;placeKid(pn,kind,sq);later(()=>{st.remove();finish()},600)},500)},650);
+    };
     const settle=()=>{document.body.classList.remove('noRing');if(round.done||!S.race||!stage().querySelector('.rPanel'))return;round.done=true;S.race.active=false;
       const right=round.pick.map((p,t)=>p&&p.ok?{t,ms:p.ms||0}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms),first=(ARC==='jump'||ARC==='fly')&&right[0]?right[0].t:-1;
       stage().querySelectorAll('.rPanel').forEach((pn,t)=>{const p=round.pick[t],P=per[t];
