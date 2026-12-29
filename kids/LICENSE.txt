@@ -1,5 +1,2 @@
-Pictures in kids/em: Fluent Emoji, Copyright (c) Microsoft Corporation, MIT License.
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, subject to including this notice. The Software is provided "as is", without warranty of any kind.
-Source: https://github.com/microsoft/fluentui-emoji
-
+Pictures in kids/art, kids/line and kids/scene: drawn by Kumpas. All rights reserved.
 Font in kids/baloo.woff2: Baloo 2, SIL Open Font License 1.1.
